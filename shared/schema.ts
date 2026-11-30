@@ -144,6 +144,13 @@ export const users = pgTable("users", {
   winkCustomizationId: text("wink_customization_id"),
   /** staging | production: WINK's test and live sites have separate accounts. */
   winkEnv: text("wink_env"),
+  /**
+   * The webhook on the creator's WINK account that reports their bookings
+   * (migration 0060). WINK shows its signing secret once; it is kept encrypted
+   * (server/crypto.ts) because anyone holding it could post fake bookings.
+   */
+  winkWebhookId: text("wink_webhook_id"),
+  winkWebhookSecret: text("wink_webhook_secret"),
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`),
 });
 
@@ -881,6 +888,64 @@ export const commissionTransactions = pgTable("commission_transactions", {
  * decides instead, on (stripe_invoice_id, creator_id) — the second insert
  * violates and is caught as "already recorded".
  */
+/**
+ * A hotel stay booked through a creator's WINK account, and the creator's
+ * share of it (migration 0060).
+ *
+ * WINK pays MTRLZD the commission and MTRLZD pays the creator 5% of the stay
+ * (Beth, 27 and 29 Nov 2026), through the same payout engine as sales and
+ * bonuses. WINK reports bookings by webhook: booking.create when it is made,
+ * booking.cancelled and booking.refund.* when it falls through, and
+ * booking.funds.available when WINK's commission can be paid (within a day of
+ * check-in). The share only becomes payable then, because WINK reverses its
+ * commission on a cancellation, refund or no-show, and MTRLZD must not pay a
+ * creator for a stay it will not be paid for.
+ *
+ * WINK reports the total in the hotel's currency; the share is converted to
+ * the payout currency when it becomes payable, and the rate used is kept.
+ *
+ * One row per WINK booking: the unique index makes WINK's repeat deliveries
+ * harmless.
+ */
+export const winkBookings = pgTable("wink_bookings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  bookingIdentifier: text("booking_identifier").notNull(),
+  bookingCode: text("booking_code"),
+  /** The creator whose WINK account the booking was credited to. */
+  creatorId: varchar("creator_id").notNull().references(() => users.id),
+  winkEntityId: text("wink_entity_id").notNull(),
+  winkEnv: text("wink_env").notNull(),
+  hotelName: text("hotel_name"),
+  checkIn: text("check_in"),
+  checkOut: text("check_out"),
+  /** WINK's booking status (PAYMENT_SUCCEEDED, CANCELLED, FULLY_REFUNDED...). */
+  winkStatus: text("wink_status"),
+  /** Gross stay total in the hotel's currency, in its minor units. */
+  totalMinor: integer("total_minor").notNull(),
+  currency: text("currency").notNull(),
+  refundedMinor: integer("refunded_minor").notNull().default(0),
+  ratePct: decimal("rate_pct", { precision: 5, scale: 2 }).notNull(),
+  /** Set when WINK says its commission is available. */
+  fundsAvailableAt: timestamp("funds_available_at"),
+  /** The creator's share in the payout currency, in cents; set when it becomes payable. */
+  amountCents: integer("amount_cents"),
+  payoutCurrency: text("payout_currency"),
+  fxRate: decimal("fx_rate", { precision: 18, scale: 8 }),
+  /** pending until payable, approved, paid, or reversed if the stay fell through. */
+  status: commissionStatusEnum("status").notNull().default("pending"),
+  payoutId: varchar("payout_id").references(() => affiliatePayouts.id),
+  /** A stay that fell through after the creator was already paid, for an admin to recover. */
+  reversedAfterPaidAt: timestamp("reversed_after_paid_at"),
+  lastEventId: text("last_event_id"),
+  createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: timestamp("updated_at").default(sql`CURRENT_TIMESTAMP`),
+}, (t) => ({
+  bookingUniq: uniqueIndex("wink_bookings_booking_uniq").on(t.bookingIdentifier, t.winkEnv),
+  creatorStatusIdx: index("wink_bookings_creator_status_idx").on(t.creatorId, t.status),
+}));
+
+export type WinkBooking = typeof winkBookings.$inferSelect;
+
 export const creatorBonuses = pgTable("creator_bonuses", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   /** Who earns it — the creator who first tagged the brand. */

@@ -6,11 +6,15 @@
  * API response. Kept dependency-free so it's trivially unit-testable.
  */
 
-/** Remove credential/verification fields from a user before sending it to a client. */
+/**
+ * Remove credential/verification fields from a user before sending it to a client.
+ * winkWebhookSecret is stored encrypted, but it signs WINK's booking reports
+ * and has no business in a browser either way.
+ */
 export function sanitizeUser<T extends Record<string, any>>(
   user: T,
-): Omit<T, "password" | "emailVerificationToken" | "emailVerificationExpires"> {
-  const { password, emailVerificationToken, emailVerificationExpires, ...safe } = user;
+): Omit<T, "password" | "emailVerificationToken" | "emailVerificationExpires" | "winkWebhookSecret"> {
+  const { password, emailVerificationToken, emailVerificationExpires, winkWebhookSecret, ...safe } = user;
   return safe;
 }
 

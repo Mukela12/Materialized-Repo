@@ -49,6 +49,9 @@ export const DEFAULT_MIN_TRANSFER_CENTS = MIN_PAYOUT_CENTS;
  */
 export const BONUS_ID_PREFIX = "bonus:";
 
+/** Marks a payable id as a creator's share of a WINK hotel stay (wink_bookings). */
+export const WINK_ID_PREFIX = "wink:";
+
 export interface PayableCommission {
   id: string;
   affiliateId: string;

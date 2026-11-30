@@ -7,7 +7,8 @@
  * money, free to drift apart — and the one that drifts is the unattended one
  * nobody is watching. So both call this.
  */
-import { executePayouts, BONUS_ID_PREFIX, type PayoutRunSummary } from "./payouts";
+import { executePayouts, BONUS_ID_PREFIX, WINK_ID_PREFIX, type PayoutRunSummary } from "./payouts";
+import { approveDueWinkShares, getApprovedWinkShares, markWinkSharesPaid } from "./winkLedger";
 import { storage } from "./storage";
 import { stripeService } from "./stripeService";
 import { centsToAmount, formatMoney } from "./feeConfig";
@@ -43,7 +44,22 @@ export async function runPayouts(): Promise<PayoutRunSummary> {
         commissionAmount: centsToAmount(b.amountCents),
         status: b.status ?? "approved",
       }));
-      return [...commissions, ...bonuses];
+      // Creators' 5% of WINK hotel stays: made payable here, once WINK's own
+      // commission is available, so the same run pays them. A failure here
+      // must not hold up everyone else's sales and bonuses.
+      let hotels: { id: string; affiliateId: string; commissionAmount: string; status: string }[] = [];
+      try {
+        await approveDueWinkShares();
+        hotels = (await getApprovedWinkShares()).map((w) => ({
+          id: `${WINK_ID_PREFIX}${w.id}`,
+          affiliateId: w.creatorId,
+          commissionAmount: centsToAmount(w.amountCents ?? 0),
+          status: "approved",
+        }));
+      } catch (err) {
+        console.error("[wink] hotel shares skipped this run:", (err as Error)?.message);
+      }
+      return [...commissions, ...bonuses, ...hotels];
     },
     getConnectAccount: async (affiliateId) => {
       const u = await storage.getUser(affiliateId);
@@ -63,9 +79,12 @@ export async function runPayouts(): Promise<PayoutRunSummary> {
     markCommissionsPaid: async (ids, payoutId) => {
       const bonusIds = ids.filter((i) => i.startsWith(BONUS_ID_PREFIX))
         .map((i) => i.slice(BONUS_ID_PREFIX.length));
-      const commissionIds = ids.filter((i) => !i.startsWith(BONUS_ID_PREFIX));
+      const winkIds = ids.filter((i) => i.startsWith(WINK_ID_PREFIX))
+        .map((i) => i.slice(WINK_ID_PREFIX.length));
+      const commissionIds = ids.filter((i) => !i.startsWith(BONUS_ID_PREFIX) && !i.startsWith(WINK_ID_PREFIX));
       if (commissionIds.length) await storage.markCommissionsPaid(commissionIds, payoutId);
       if (bonusIds.length) await storage.markCreatorBonusesPaid(bonusIds, payoutId);
+      if (winkIds.length) await markWinkSharesPaid(winkIds, payoutId);
     },
     transfer: async (amountCents, dest, idempotencyKey, metadata) => {
       const t = await stripeService.createTransferCents(amountCents, dest, idempotencyKey, metadata);

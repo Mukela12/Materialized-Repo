@@ -18,6 +18,9 @@ import { publicOrigin } from "./publicOrigin";
 import { winkConfig, winkBookingUrl, isWinkSlug, hotelOverlayFields } from "./integrations/wink/winkHotels";
 import { searchWinkHotels, getWinkHotel } from "./integrations/wink/winkClient";
 import { ensureWinkTalent, creatorCustomizationId } from "./integrations/wink/winkAccounts";
+import { verifyWinkSignature, readBookingEvent } from "./integrations/wink/winkBookings";
+import { creatorForWinkAccount, recordBookingEvent } from "./winkLedger";
+import { decryptSecret } from "./crypto";
 import { carouselPositionEnum } from "@shared/schema";
 
 /** Searches per signed-in user per minute. A search is two calls to WINK. */
@@ -117,6 +120,51 @@ export function registerWinkRoutes(app: Express) {
     } catch (err) {
       console.error("[wink] add hotel failed:", (err as Error)?.message);
       res.status(502).json({ error: "Couldn't add the hotel. Try again in a moment." });
+    }
+  });
+
+  /**
+   * WINK's booking reports, one webhook per creator's WINK account.
+   *
+   * The delivery names the account it is for (ownerIdentifier); that account's
+   * own signing secret must have signed it, so a forged post for one creator
+   * would need that creator's secret. An account this server does not know
+   * (one made on a developer's machine, say) is acknowledged and ignored, so
+   * WINK does not retry it forever. Anything that fails after the signature
+   * checks out returns 500, so WINK delivers it again.
+   */
+  app.post("/api/wink/webhook", async (req: Request, res: Response) => {
+    const cfg = winkConfig();
+    if (!cfg) return res.status(404).json({ error: "Not set up" });
+    const body = req.body ?? {};
+    const owner = typeof body.ownerIdentifier === "string" ? body.ownerIdentifier : null;
+    const creator = owner ? await creatorForWinkAccount(owner, cfg.env).catch(() => null) : null;
+    if (!creator?.winkWebhookSecret) return res.status(200).json({ ignored: true });
+
+    let secret: string;
+    try {
+      secret = decryptSecret(creator.winkWebhookSecret);
+    } catch {
+      console.error("[wink] webhook secret could not be decrypted");
+      return res.status(500).json({ error: "Not ready" });
+    }
+    if (!verifyWinkSignature((req as any).rawBody, req.get("wink-signature") ?? undefined, secret)) {
+      return res.status(401).json({ error: "Bad signature" });
+    }
+    if (body.type === "webhook.test") return res.status(200).json({ ok: true });
+
+    const event = readBookingEvent(body, req.get("wink-event-id"));
+    if (!event) {
+      // Signed, but not a booking event we act on (or one missing its total).
+      console.warn("[wink] webhook not recorded:", String(body.type).slice(0, 60));
+      return res.status(200).json({ ignored: true });
+    }
+    try {
+      await recordBookingEvent(event, creator, cfg.env);
+      res.status(200).json({ ok: true });
+    } catch (err) {
+      console.error("[wink] booking not recorded:", (err as Error)?.message);
+      res.status(500).json({ error: "Try again" });
     }
   });
 
