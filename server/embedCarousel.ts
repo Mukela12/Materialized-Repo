@@ -107,6 +107,7 @@ export function embedCarouselCss(raw: CarouselSettings): string {
     }
     .product-card{ border-radius:${Math.max(0, s.cornerRadius - 4)}px; width:calc(var(--card-w,96px) * ${s.carouselWidth / 100}); }
     .product-card .thumb{ border-radius:${Math.max(0, s.cornerRadius - 7)}px; ${s.showThumbnail ? "" : "display:none;"} }
+    ${s.showThumbnail ? "" : "/* No photo to carry the paid-link pill: say it in text. */ .product-card .aff-text{ display:block; }"}
     .product-name{
       color:${s.productTitleColor};
       font-family:${fontStack(s.titleFont)};

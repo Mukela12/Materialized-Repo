@@ -8838,9 +8838,18 @@ export async function registerRoutes(
     .end-row:hover{background:rgba(255,255,255,.13)}
     .end-row .product-brand{margin-top:0}
     .end-row .product-name{min-height:0;-webkit-line-clamp:1;margin-top:2px}
-    .aff-tag{position:absolute;top:3px;left:3px;z-index:1;max-width:calc(100% - 6px);padding:1px 3px;border-radius:3px;background:rgba(0,0,0,.62);color:#fff;font-weight:600;font-family:system-ui,-apple-system,sans-serif;font-size:clamp(6px,calc(var(--card-w,96px)*.1),9px);line-height:1.25;white-space:nowrap;pointer-events:none}
-    .product-card>.aff-tag{position:static;align-self:flex-start;margin-bottom:3px}
-    .aff-inline{opacity:.7;font-weight:500}
+    /* ── Paid-link disclosure (WINK hotels; WINK's Demand Partner Agreement
+       s.9). A frosted pill on the photo's corner, sized from the PHOTO (a
+       container query), not the screen, so it is the same proportion on a
+       phone and a 4K monitor. Under 64px of photo it reads "Ad", which fits
+       where "Affiliate" would be squeezed. With photos switched off, the
+       .aff-text line under the price carries it instead (embedCarousel.ts). */
+    .product-card .thumb{container-type:inline-size}
+    .aff-tag{position:absolute;top:max(3px,6cqw);left:max(3px,6cqw);z-index:1;display:inline-flex;align-items:center;padding:.3em .62em;border-radius:999px;background:rgba(14,14,18,.46);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28),0 1px 3px rgba(0,0,0,.22);color:rgba(255,255,255,.96);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;font-size:9px;font-size:clamp(6.5px,11.5cqw,10px);line-height:1;letter-spacing:.02em;white-space:nowrap;pointer-events:none}
+    .aff-tag .aff-short{display:none}
+    @container (max-width:63.9px){.aff-tag .aff-long{display:none}.aff-tag .aff-short{display:inline}}
+    .aff-text{display:none;margin-top:3px;font-size:calc(var(--card-price,10px) * .82);font-weight:500;letter-spacing:.02em;opacity:.6;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .end-row .aff-text{display:block;margin-top:3px}
     .end-thumb{width:52px;height:52px;object-fit:cover;border-radius:10px;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
     .end-cta{width:auto;flex:0 0 auto;margin-top:0;padding:0 14px}
     @keyframes mtz-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -8960,13 +8969,15 @@ ${embedCarouselCss(carousel)}
       // The product shot sits in a square frame, cropped to fill it.
       if(p.imageUrl){var th=document.createElement("div");th.className="thumb";var img=document.createElement("img");img.src=p.imageUrl;img.alt=p.name;img.loading="lazy";img.decoding="async";th.appendChild(img);a.appendChild(th);}
       // Paid link: the label sits on the photo, or above the text when there is none.
-      if(p.affiliate){var at=document.createElement("span");at.className="aff-tag";at.textContent=AFF_LABEL;at.title=AFF_TITLE;var host=a.querySelector(".thumb");if(host)host.appendChild(at);else a.appendChild(at);}
+      if(p.affiliate&&p.imageUrl){var at=document.createElement("span");at.className="aff-tag";at.title=AFF_TITLE;at.setAttribute("aria-label",AFF_TITLE);at.innerHTML='<span class="aff-long">'+AFF_LABEL+'</span><span class="aff-short">Ad</span>';a.querySelector(".thumb").appendChild(at);}
       // The brand line. brandTitleColor had nothing of its own to color, so
       // it had been pointed at the price — which is what the client saw as
       // "Brand Title color changes the Price color".
       if(p.brandName){var bd=document.createElement("div");bd.className="product-brand";bd.textContent=p.brandName;a.appendChild(bd);}
       var nameDiv=document.createElement("div");nameDiv.className="product-name";nameDiv.textContent=p.name;a.appendChild(nameDiv);
       if(p.price){var priceDiv=document.createElement("div");priceDiv.className="product-price";priceDiv.textContent=priceText(p.price);a.appendChild(priceDiv);}
+      // The disclosure as text, shown when there is no photo to carry the pill.
+      if(p.affiliate){var tx=document.createElement("div");tx.className="aff-text";tx.textContent=AFF_LABEL+" link";tx.title=AFF_TITLE;if(!p.imageUrl)tx.style.display="block";a.appendChild(tx);}
       a.addEventListener("click",function(){track("click",p.productId?{productId:p.productId}:null)});
       carousel.appendChild(a);
       // Remembered with its window so timeupdate can show and hide it.
@@ -8989,6 +9000,39 @@ ${embedCarouselCss(carousel)}
         a.appendChild(lb);
       }
     });
+
+    /**
+     * Every button label fits its button, whatever the screen and whatever
+     * the creator typed ("BOOK NOW" in a 44px card spilled out of both sides).
+     * A label that is too wide first loses its wide letter-spacing and side
+     * padding, then shrinks just enough to fit, never below 6px. Measured with
+     * the text left-aligned, because centred overflow hides on the left.
+     * Re-run whenever the dock changes size: cards appearing at their moment,
+     * a resize, or the creator's font finishing loading.
+     */
+    function fitButtons(){
+      var bs=carousel.querySelectorAll(".product-card .buy-btn");
+      for(var i=0;i<bs.length;i++){
+        var b=bs[i];
+        if(!b.offsetParent)continue;
+        b.style.letterSpacing="";b.style.paddingLeft="";b.style.paddingRight="";b.style.fontSize="";
+        b.style.justifyContent="flex-start";
+        var over=b.scrollWidth>b.clientWidth+0.5;
+        if(over){
+          b.style.letterSpacing=".02em";b.style.paddingLeft="4px";b.style.paddingRight="4px";
+          if(b.scrollWidth>b.clientWidth+0.5){
+            var fs=parseFloat(getComputedStyle(b).fontSize)||9;
+            var room=b.clientWidth-8,need=b.scrollWidth-8;
+            if(need>0)b.style.fontSize=Math.max(6,Math.floor(fs*room/need*10)/10)+"px";
+          }
+        }
+        b.style.justifyContent="";
+      }
+    }
+    if(window.ResizeObserver){new ResizeObserver(function(){fitButtons();}).observe(carousel);}
+    window.addEventListener("resize",fitButtons);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitButtons);
+    requestAnimationFrame(fitButtons);
 
     /**
      * Show each product only during its own seconds.
@@ -9108,8 +9152,8 @@ ${embedCarouselCss(carousel)}
         var left=document.createElement("div");left.style.cssText="min-width:0;flex:1";
         if(p.brandName){var bn=document.createElement("div");bn.className="product-brand";bn.textContent=p.brandName;left.appendChild(bn);}
         var n=document.createElement("div");n.className="product-name";n.textContent=p.name;left.appendChild(n);
-        if(p.affiliate){var ai=document.createElement("span");ai.className="aff-inline";ai.textContent=" · "+AFF_LABEL;ai.title=AFF_TITLE;n.appendChild(ai);}
         if(p.price){var pr=document.createElement("div");pr.className="product-price";pr.textContent=priceText(p.price);left.appendChild(pr);}
+        if(p.affiliate){var ai=document.createElement("div");ai.className="aff-text";ai.textContent=AFF_LABEL+" link";ai.title=AFF_TITLE;left.appendChild(ai);}
         row.appendChild(left);
         var cta=document.createElement("span");
         cta.className="buy-btn end-cta";
@@ -9190,6 +9234,17 @@ ${embedCarouselCss(carousel)}
   var videoId="${video.id}",utm="${utm.replace(/"/g, "")}",apiBase="${apiBase}",CURRENCY_SYMBOL="${embedCurrencySymbol()}";
   function priceText(v){v=String(v);return /^[0-9]/.test(v)?CURRENCY_SYMBOL+v:v;}
   var AFF_LABEL="Affiliate",AFF_TITLE="Paid link: bookings through it earn a commission";
+  /** Once per page: the paid-link pill (mtz- names so a host page's CSS cannot collide). */
+  function addAffStyles(){
+    if(document.getElementById("mtz-aff-css"))return;
+    var st=document.createElement("style");st.id="mtz-aff-css";
+    st.textContent='.mtz-aff-wrap{position:relative;container-type:inline-size;line-height:0}'
+      +'.mtz-aff-wrap>img{display:block}'
+      +'.mtz-aff-tag{position:absolute;top:max(3px,6cqw);left:max(3px,6cqw);display:inline-flex;align-items:center;padding:.3em .62em;border-radius:999px;background:rgba(14,14,18,.46);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28),0 1px 3px rgba(0,0,0,.22);color:rgba(255,255,255,.96);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;font-size:9px;font-size:clamp(6.5px,11.5cqw,10px);line-height:1;letter-spacing:.02em;white-space:nowrap;pointer-events:none}'
+      +'.mtz-aff-short{display:none}'
+      +'@container (max-width:63.9px){.mtz-aff-long{display:none}.mtz-aff-short{display:inline}}';
+    document.head.appendChild(st);
+  }
   var el=document.getElementById("vc-widget-"+videoId);
   if(!el){console.error("[Materialized] Widget container not found");return;}
   el.style.position="relative";el.style.width="100%";el.style.maxWidth="640px";
@@ -9209,6 +9264,8 @@ ${embedCarouselCss(carousel)}
   el.appendChild(v);
   var products=${JSON.stringify(products)};
   var WSTYLE=${JSON.stringify(widgetStyles)};
+  // Photos switched off: the paid-link label goes in text instead of on the photo.
+  var NO_THUMB=/display:none/.test(WSTYLE.image);
   if(products.length){
     var c=document.createElement("div");
     // Generated from this creator's brand kit and any per-video override,
@@ -9220,8 +9277,21 @@ ${embedCarouselCss(carousel)}
       var a=document.createElement("a");
       a.href=p.productUrl||"#";a.target="_blank";a.rel="noopener";
       a.style.cssText=WSTYLE.card;
-      if(p.imageUrl){var img=document.createElement("img");img.src=p.imageUrl;img.alt=p.name;img.style.cssText=WSTYLE.image;a.appendChild(img);}
-      if(p.affiliate){var at=document.createElement("div");at.textContent=AFF_LABEL;at.title=AFF_TITLE;at.style.cssText="align-self:flex-start;margin:4px 0 2px;padding:2px 5px;border-radius:4px;background:rgba(0,0,0,.62);color:#fff;font:600 9px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:.02em";a.appendChild(at);}
+      if(p.imageUrl){
+        var img=document.createElement("img");img.src=p.imageUrl;img.alt=p.name;img.style.cssText=WSTYLE.image;
+        if(p.affiliate&&!NO_THUMB){
+          // The same frosted pill as the iframe embed, on the photo's corner.
+          // The photo goes in a wrapper so the pill can sit on it; the
+          // wrapper is the size container the pill scales from.
+          addAffStyles();
+          var wrap=document.createElement("div");wrap.className="mtz-aff-wrap";
+          wrap.appendChild(img);
+          var at=document.createElement("span");at.className="mtz-aff-tag";at.title=AFF_TITLE;at.setAttribute("aria-label",AFF_TITLE);
+          at.innerHTML='<span class="mtz-aff-long">'+AFF_LABEL+'</span><span class="mtz-aff-short">Ad</span>';
+          wrap.appendChild(at);a.appendChild(wrap);
+        }else{a.appendChild(img);}
+      }
+      if(p.affiliate&&(!p.imageUrl||NO_THUMB)){var tx=document.createElement("div");tx.textContent=AFF_LABEL+" link";tx.title=AFF_TITLE;tx.style.cssText="margin-top:3px;font-size:10px;font-weight:500;opacity:.6;white-space:nowrap";a.appendChild(tx);}
       if(p.brandName){var bd=document.createElement("div");bd.style.cssText=WSTYLE.brand;bd.textContent=p.brandName;a.appendChild(bd);}
       var nd=document.createElement("div");nd.style.cssText=WSTYLE.name;
       nd.textContent=p.name||"";a.appendChild(nd);

@@ -168,9 +168,26 @@ describe('hotel cards say they are paid links (WINK DPA s.9)', () => {
     const routes = src('server/routes.ts');
     expect(routes.match(/affiliate: o\.source === "wink"/g)?.length).toBe(2);
     expect(routes.match(/var AFF_LABEL="Affiliate"/g)?.length).toBe(2);
-    expect(routes).toMatch(/if\(p\.affiliate\)\{var at=document\.createElement\("span"\);at\.className="aff-tag"/);
-    expect(routes).toMatch(/if\(p\.affiliate\)\{var ai=document\.createElement\("span"\);ai\.className="aff-inline"/);
-    expect(routes).toMatch(/if\(p\.affiliate\)\{var at=document\.createElement\("div"\);at\.textContent=AFF_LABEL/);
+    // On the photo, sized from the photo, with a short form for small photos.
+    expect(routes).toMatch(/\.product-card \.thumb\{container-type:inline-size\}/);
+    expect(routes).toMatch(/@container \(max-width:63\.9px\)\{\.aff-tag \.aff-long\{display:none\}/);
+    expect(routes).toMatch(/at\.className="aff-tag"/);
+    // In text where there is no photo, and in the end-of-video list.
+    expect(routes.match(/className="aff-text"/g)?.length).toBe(2);
+    // The widget's own pill, and its text fallback when photos are off.
+    expect(routes).toMatch(/at\.className="mtz-aff-tag"/);
+    expect(routes).toMatch(/var NO_THUMB=\/display:none\/\.test\(WSTYLE\.image\)/);
+  });
+  it('photos switched off show the disclosure as text', async () => {
+    const { embedCarouselCss } = await import('../../server/embedCarousel');
+    const { CAROUSEL_DEFAULTS: DEFAULT_CAROUSEL_SETTINGS } = await import('../../shared/carousel');
+    expect(embedCarouselCss({ ...DEFAULT_CAROUSEL_SETTINGS, showThumbnail: false })).toMatch(/\.product-card \.aff-text\{ display:block; \}/);
+    expect(embedCarouselCss({ ...DEFAULT_CAROUSEL_SETTINGS, showThumbnail: true })).not.toMatch(/aff-text/);
+  });
+  it('button labels are fitted to their button', () => {
+    const routes = src('server/routes.ts');
+    expect(routes).toMatch(/function fitButtons\(\)/);
+    expect(routes).toMatch(/new ResizeObserver\(function\(\)\{fitButtons\(\);\}\)\.observe\(carousel\)/);
   });
   it('the in-app player marks WINK cards and shows a "from" price as written', () => {
     expect(src('client/src/components/VideoPlayerWithCarousel.tsx')).toMatch(/affiliate: o\.source === "wink"/);
