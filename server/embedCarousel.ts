@@ -98,7 +98,11 @@ export function embedCarouselCss(raw: CarouselSettings): string {
       flex-direction:${stacked ? "column" : "row"};
       overflow-${stacked ? "y" : "x"}:auto;
       scroll-snap-type:${stacked ? "y" : "x"} proximity;
-      align-items:${stacked ? "stretch" : "flex-end"};
+      /* Stretch, not bottom-aligned: every card in a row is the same height,
+         so photos line up along the top and buttons along the bottom (a
+         spacer in each card takes up the difference). Bottom-aligned, a card
+         with a longer name sat higher than its neighbours. */
+      align-items:stretch;
       ${stacked ? "max-height:78%;" : ""}
       background:${panelBackground(s)};
       border-radius:${s.cornerRadius}px;
@@ -106,6 +110,10 @@ export function embedCarouselCss(raw: CarouselSettings): string {
       ${glass ? "-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 18px 40px -18px rgba(0,0,0,.6);" : ""}
     }
     .product-card{ border-radius:${Math.max(0, s.cornerRadius - 4)}px; width:calc(var(--card-w,96px) * ${s.carouselWidth / 100}); }
+    ${s.backgroundOpacity < 25 ? `/* Little or no panel: the text would sit straight on the footage and
+       vanish on a bright frame, so each card carries its own frosted glass. */
+    .product-card{ background:rgba(10,10,14,.4); -webkit-backdrop-filter:blur(14px) saturate(1.4); backdrop-filter:blur(14px) saturate(1.4); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 8px 24px -12px rgba(0,0,0,.5); }
+    .product-card .product-name, .product-card .product-price, .product-card .product-brand, .product-card .aff-text{ text-shadow:0 1px 2px rgba(0,0,0,.35); }` : ""}
     .product-card .thumb{ border-radius:${Math.max(0, s.cornerRadius - 7)}px; ${s.showThumbnail ? "" : "display:none;"} }
     ${s.showThumbnail ? "" : "/* No photo to carry the paid-link pill: say it in text. */ .product-card .aff-text{ display:block; }"}
     .product-name{

@@ -166,7 +166,8 @@ describe('hotel cards say they are paid links (WINK DPA s.9)', () => {
   const src = (f: string) => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');
   it('the iframe embed and the script widget both send the flag and draw the label', () => {
     const routes = src('server/routes.ts');
-    expect(routes.match(/affiliate: o\.source === "wink"/g)?.length).toBe(2);
+    // embed, widget and the downloadable clip
+    expect(routes.match(/affiliate: o\.source === "wink"/g)?.length).toBe(3);
     expect(routes.match(/var AFF_LABEL="Affiliate"/g)?.length).toBe(2);
     // On the photo, sized from the photo, with a short form for small photos.
     expect(routes).toMatch(/\.product-card \.thumb\{container-type:inline-size\}/);
@@ -187,7 +188,9 @@ describe('hotel cards say they are paid links (WINK DPA s.9)', () => {
   it('button labels are fitted to their button', () => {
     const routes = src('server/routes.ts');
     expect(routes).toMatch(/function fitButtons\(\)/);
-    expect(routes).toMatch(/new ResizeObserver\(function\(\)\{fitButtons\(\);\}\)\.observe\(carousel\)/);
+    expect(routes).toMatch(/new ResizeObserver\(function\(\)\{fitButtons\(\);updateFades\(\);\}\)\.observe\(carousel\)/);
+    // Long words in names are fitted before they would be split.
+    expect(routes).toMatch(/function fitNames\(\)/);
   });
   it('the in-app player marks WINK cards and shows a "from" price as written', () => {
     expect(src('client/src/components/VideoPlayerWithCarousel.tsx')).toMatch(/affiliate: o\.source === "wink"/);

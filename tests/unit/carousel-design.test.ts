@@ -30,7 +30,12 @@ describe("the player's carousel", () => {
 
   it("has glass only when the panel is not set fully clear", () => {
     expect(embedCarouselCss({ ...CAROUSEL_DEFAULTS })).toMatch(/backdrop-filter:blur\(18px\)/);
-    expect(embedCarouselCss({ ...CAROUSEL_DEFAULTS, backgroundOpacity: 0 })).not.toMatch(/backdrop-filter/);
+    // A clear panel has no glass of its own; each card carries its own
+    // instead, so text never sits straight on a bright frame.
+    const clear = embedCarouselCss({ ...CAROUSEL_DEFAULTS, backgroundOpacity: 0 });
+    expect(clear).not.toMatch(/#carousel\{[^}]*backdrop-filter/);
+    expect(clear).toMatch(/\.product-card\{ background:rgba\(10,10,14,\.4\); -webkit-backdrop-filter:blur\(14px\)/);
+    expect(embedCarouselCss({ ...CAROUSEL_DEFAULTS })).not.toMatch(/\.product-card\{ background:rgba\(10,10,14/);
   });
 
   it("keeps every creator choice: colours, fonts, sizes, toggles", () => {
@@ -59,24 +64,26 @@ describe("the player's carousel", () => {
 
 describe("the downloaded clip sizes cards exactly as the player does", () => {
   it("uses the player's formulas (fitPlayer) for every size", () => {
-    const fit = embed.slice(embed.indexOf("function fitPlayer"), embed.indexOf("function fitPlayer") + 2500);
+    const fit = embed.slice(embed.indexOf("function fitPlayer"), embed.indexOf("function fitPlayer") + 3200);
     for (const [name, lo, k, hi] of [
       ["--card-pad", 4, 0.012, 7], ["--gap", 3, 0.01, 6], ["--edge", 8, 0.03, 16],
-      ["--card-brand", 6.5, 0.021, 8.5], ["--card-name", 8.5, 0.03, 12], ["--card-price", 8, 0.028, 11],
-      ["--card-buy", 7, 0.022, 9.5], ["--btn-h", 18, 0.062, 26],
+      ["--card-brand", 6.5, 0.021, 9], ["--card-name", 8.5, 0.03, 13], ["--card-price", 8, 0.028, 12],
+      ["--card-buy", 7, 0.022, 10.5], ["--btn-h", 18, 0.062, 30],
     ] as const) {
       expect(fit, name).toContain(`p.style.setProperty("${name}", c(${lo},base*${k},${hi}))`);
     }
-    expect(fit).toContain('p.style.setProperty("--card-w", c(52,Math.min(w*0.24,h*0.15),104))');
+    expect(fit).toContain('p.style.setProperty("--card-w", c(58,Math.min(w*0.24,h*0.15),128))');
     expect(fit).toContain("var base=Math.min(w,h*1.25)");
 
     // And the clip computes the same numbers for the same stage.
     const m = cardMetrics(CAROUSEL_DEFAULTS, 390, 693);
     const base = Math.min(390, 693 * 1.25);
     const c = (lo: number, v: number, hi: number) => Math.max(lo, Math.min(hi, v));
-    expect(m.cardW).toBeCloseTo(c(52, Math.min(390 * 0.24, 693 * 0.15), 104));
-    expect(m.nameFs).toBeCloseTo(c(8.5, base * 0.03, 12));
-    expect(m.btnH).toBeCloseTo(c(18, base * 0.062, 26));
+    expect(m.cardW).toBeCloseTo(c(58, Math.min(390 * 0.24, 693 * 0.15), 128));
+    expect(m.nameFs).toBeCloseTo(c(8.5, base * 0.03, 13));
+    expect(m.btnH).toBeCloseTo(c(18, base * 0.062, 30));
+    // A full-screen desktop stage gets the larger cards too.
+    expect(cardMetrics(CAROUSEL_DEFAULTS, 1920, 1080).cardW).toBeCloseTo(128);
     expect(cardMetrics(CAROUSEL_DEFAULTS, 390, 219).compact).toBe(true);
   });
 });

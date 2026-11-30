@@ -4133,6 +4133,7 @@ export async function registerRoutes(
       // a link with its own button text (see linkButton in the embed).
       buyable: (o.priceCents != null && o.priceCents > 0) || (!!o.buttonLabel && !!o.productUrl),
       buttonLabel: o.buttonLabel || null,
+      affiliate: o.source === "wink",
     }));
     const brandKit = video.creatorId ? await storage.getBrandKit(video.creatorId).catch(() => undefined) : undefined;
     const override = await storage.getVideoCarouselOverride(video.id).catch(() => undefined);
@@ -8820,13 +8821,29 @@ export async function registerRoutes(
        take it rather than squeezing the text. */
     /* Two lines, as fashion sites set product names: one line cut "Sage Linen
        Blazer" to "Sage Linen Bl…". Always two lines tall, so cards align. */
-    .product-name{margin-top:calc(clamp(2px,0.5vw,4px) + 5px);font-weight:500;letter-spacing:-.005em;line-height:1.25;min-height:2.5em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+    /* Long words break at a hyphen ("Trave-liGo"), never mid-word with no
+       mark ("TraveliG / o"), which reads as broken. */
+    .product-name{margin-top:calc(clamp(2px,0.5vw,4px) + 5px);font-weight:500;letter-spacing:-.005em;line-height:1.25;min-height:2.5em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
     /* A short stage (a landscape video in a small frame) gets a compact card:
        no brand line, one line of name, so the products don't cover the picture. */
     #player.compact .product-brand{display:none}
     #player.compact .product-name{-webkit-line-clamp:1;min-height:1.25em;margin-top:4px}
-    #player.compact .buy-btn{margin-top:5px}
-    .product-price{margin-top:2px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em;opacity:.9;line-height:1.25}
+    #player.compact .buy-btn{margin-top:0}
+    /* One line always: "from $1,240" wrapping made its card taller than the rest. */
+    .product-price{margin-top:2px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em;opacity:.9;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    /* Takes up the height difference between cards, so every button in a row
+       sits on the same line, with at least 8px above it (5px when compact). */
+    .card-spacer{flex:1 1 auto;min-height:8px}
+    #player.compact .card-spacer{min-height:5px}
+    .product-card .buy-btn{margin-top:0}
+    /* A dock with more cards than fit fades at the edge it scrolls toward,
+       so the cut-off card reads as "more this way", not as broken. */
+    #carousel.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+    #carousel.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+    #carousel.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+    #carousel.fade-b{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 28px),transparent)}
+    #carousel.fade-t{-webkit-mask-image:linear-gradient(180deg,transparent,#000 28px);mask-image:linear-gradient(180deg,transparent,#000 28px)}
+    #carousel.fade-t.fade-b{-webkit-mask-image:linear-gradient(180deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(180deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
     .buy-btn{margin-top:8px;width:100%;height:var(--btn-h,24px);display:flex;align-items:center;justify-content:center;border:0;padding:0 8px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 2px rgba(0,0,0,.3);transition:filter .2s,transform .2s,background-color .2s}
     .buy-btn:active{transform:scale(.97)}
     /* The end-of-video list (commerce off): the last frame frosted, a small
@@ -8942,16 +8959,20 @@ ${embedCarouselCss(carousel)}
       var base=Math.min(w,h*1.25),c=function(lo,v,hi){return Math.max(lo,Math.min(hi,v))+"px"};
       // Width from the stage, and never so tall a card that the dock covers
       // more than about a third of a landscape frame.
-      p.style.setProperty("--card-w", c(52,Math.min(w*0.24,h*0.15),104));
+      // 58px at the least: below that a button cannot hold "BOOK NOW" at a
+      // readable size.
+      p.style.setProperty("--card-w", c(58,Math.min(w*0.24,h*0.15),128));
       p.classList.toggle("compact", h<320);
       p.style.setProperty("--card-pad", c(4,base*0.012,7));
       p.style.setProperty("--gap", c(3,base*0.01,6));
       p.style.setProperty("--edge", c(8,base*0.03,16));
-      p.style.setProperty("--card-brand", c(6.5,base*0.021,8.5));
-      p.style.setProperty("--card-name", c(8.5,base*0.03,12));
-      p.style.setProperty("--card-price", c(8,base*0.028,11));
-      p.style.setProperty("--card-buy", c(7,base*0.022,9.5));
-      p.style.setProperty("--btn-h", c(18,base*0.062,26));
+      // Upper limits let a full-screen desktop player have cards in
+      // proportion to it (they stopped at 104px, a postage stamp at 1920px).
+      p.style.setProperty("--card-brand", c(6.5,base*0.021,9));
+      p.style.setProperty("--card-name", c(8.5,base*0.03,13));
+      p.style.setProperty("--card-price", c(8,base*0.028,12));
+      p.style.setProperty("--card-buy", c(7,base*0.022,10.5));
+      p.style.setProperty("--btn-h", c(18,base*0.062,30));
     }
     (function(){
       var v=document.getElementById("vid");
@@ -8961,6 +8982,7 @@ ${embedCarouselCss(carousel)}
     })();
 
     var carousel=document.getElementById("carousel");
+    function spacer(){var s=document.createElement("span");s.className="card-spacer";s.setAttribute("aria-hidden","true");return s;}
     /** Each card with the window it belongs to. See syncOverlays below. */
     var timedCards=[];
     products.forEach(function(p){
@@ -8990,11 +9012,13 @@ ${embedCarouselCss(carousel)}
         // The creator's chosen label, not the word "Buy" — this was hard-coded
         // here, so the Button Label setting changed the preview and nothing else.
         // This product's own label when it has one; the video's setting otherwise.
+        a.appendChild(spacer());
         b.className="buy-btn";b.type="button";b.textContent=p.buttonLabel||BUY_LABEL;
         b.addEventListener("click",function(ev){ev.preventDefault();ev.stopPropagation();openPay(p.overlayId);});
         a.appendChild(b);
       }else if(p.linkButton){
         // Inside the card's link, so a tap goes where the card goes.
+        a.appendChild(spacer());
         var lb=document.createElement("span");
         lb.className="buy-btn";lb.textContent=p.buttonLabel;
         a.appendChild(lb);
@@ -9011,6 +9035,7 @@ ${embedCarouselCss(carousel)}
      * a resize, or the creator's font finishing loading.
      */
     function fitButtons(){
+      fitNames();
       var bs=carousel.querySelectorAll(".product-card .buy-btn");
       for(var i=0;i<bs.length;i++){
         var b=bs[i];
@@ -9023,16 +9048,68 @@ ${embedCarouselCss(carousel)}
           if(b.scrollWidth>b.clientWidth+0.5){
             var fs=parseFloat(getComputedStyle(b).fontSize)||9;
             var room=b.clientWidth-8,need=b.scrollWidth-8;
-            if(need>0)b.style.fontSize=Math.max(6,Math.floor(fs*room/need*10)/10)+"px";
+            if(need>0)b.style.fontSize=Math.max(7,Math.floor(fs*room/need*10)/10)+"px";
           }
         }
         b.style.justifyContent="";
       }
     }
-    if(window.ResizeObserver){new ResizeObserver(function(){fitButtons();}).observe(carousel);}
-    window.addEventListener("resize",fitButtons);
+    /**
+     * A name whose longest word is wider than the card ("TraveliGo" in a
+     * narrow card) is set a little smaller, down to 8px, so the word fits on
+     * its line instead of being split with no hyphen. Most names are never
+     * touched: only a word that cannot fit triggers it.
+     */
+    /** Width of the longest word of a name, however the browser has wrapped it. */
+    function longestWord(n){
+      var t=n.firstChild,txt=t.textContent||"",at=0,widest=0,words=txt.split(" ");
+      for(var k=0;k<words.length;k++){
+        var len=words[k].length;
+        // A word with its own hyphen ("Hand-rolled") may break there; judge its parts.
+        var parts=words[k].split("-"),off=at;
+        for(var q=0;q<parts.length;q++){
+          var pl=parts[q].length+(q<parts.length-1?1:0);
+          if(pl>3){var rg=document.createRange();rg.setStart(t,off);rg.setEnd(t,off+pl);
+            var rs=rg.getClientRects(),wsum=0;for(var z=0;z<rs.length;z++)wsum+=rs[z].width;
+            if(wsum>widest)widest=wsum;}
+          off+=pl;
+        }
+        at+=len+1;
+      }
+      return widest;
+    }
+    function fitNames(){
+      var ns=carousel.querySelectorAll(".product-card .product-name");
+      for(var i=0;i<ns.length;i++){
+        var n=ns[i];
+        if(!n.offsetParent||!n.firstChild)continue;
+        n.style.fontSize="";
+        var room=n.clientWidth;if(!room)continue;
+        // Shrink and re-measure until the longest word sits on one line: a
+        // single scale is not exact, since a split word is measured in pieces.
+        for(var pass=0;pass<5;pass++){
+          var widest=longestWord(n);
+          if(widest<=room-1)break;
+          var fs=parseFloat(getComputedStyle(n).fontSize)||10;
+          if(fs<=8)break;
+          n.style.fontSize=Math.max(8,Math.floor(fs*Math.min(0.97,(room-2)/widest)*10)/10)+"px";
+        }
+      }
+    }
+    /** The edge fade, only on the side(s) there is more to scroll to. */
+    function updateFades(){
+      var col=getComputedStyle(carousel).flexDirection==="column";
+      var pos=col?carousel.scrollTop:carousel.scrollLeft;
+      var max=col?carousel.scrollHeight-carousel.clientHeight:carousel.scrollWidth-carousel.clientWidth;
+      carousel.classList.toggle(col?"fade-t":"fade-l",max>2&&pos>2);
+      carousel.classList.toggle(col?"fade-b":"fade-r",max>2&&pos<max-2);
+      carousel.classList.remove(col?"fade-l":"fade-t");carousel.classList.remove(col?"fade-r":"fade-b");
+    }
+    carousel.addEventListener("scroll",updateFades,{passive:true});
+    if(window.ResizeObserver){new ResizeObserver(function(){fitButtons();updateFades();}).observe(carousel);}
+    window.addEventListener("resize",function(){fitButtons();updateFades();});
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitButtons);
-    requestAnimationFrame(fitButtons);
+    requestAnimationFrame(function(){fitButtons();updateFades();});
 
     /**
      * Show each product only during its own seconds.

@@ -49,6 +49,8 @@ export interface ClipProduct {
   /** Has a price, so the player shows its buy button. */
   buyable: boolean;
   buttonLabel: string | null;
+  /** A paid link (a WINK hotel): labelled "Affiliate" as in the player. */
+  affiliate?: boolean;
 }
 
 /** The longest stretch rendered: long editorials would tie the server up for minutes. */
@@ -169,13 +171,13 @@ export function cardMetrics(s: CarouselSettings, w: number, h: number = w * 16 /
     edge: clamp(8, base * 0.03, 16),
     cardGap: clamp(3, base * 0.01, 6),
     // The editor's carousel width (60-160%) scales the size the player picks.
-    cardW: Math.min(clamp(52, Math.min(w * 0.24, h * 0.15), 104) * (s.carouselWidth / 100), w * 0.45),
+    cardW: Math.min(clamp(58, Math.min(w * 0.24, h * 0.15), 128) * (s.carouselWidth / 100), w * 0.45),
     cardPad: clamp(4, base * 0.012, 7),
-    brandFs: clamp(6.5, base * 0.021, 8.5) * title,
-    nameFs: clamp(8.5, base * 0.03, 12) * title,
-    priceFs: clamp(8, base * 0.028, 11) * price,
-    buyFs: clamp(7, base * 0.022, 9.5) * buy,
-    btnH: clamp(18, base * 0.062, 26),
+    brandFs: clamp(6.5, base * 0.021, 9) * title,
+    nameFs: clamp(8.5, base * 0.03, 13) * title,
+    priceFs: clamp(8, base * 0.028, 12) * price,
+    buyFs: clamp(7, base * 0.022, 10.5) * buy,
+    btnH: clamp(18, base * 0.062, 30),
     // The client's "5px more" between the brand line and the name.
     nameTop: clamp(2, 0.005 * w, 4) + 5,
   };
@@ -213,19 +215,43 @@ function cardHeight(p: ClipProduct, s: CarouselSettings, m: Metrics): number {
   if (p.brandName && s.showBrand && !m.compact) h += m.cardPad + 1 + m.brandFs * 1.3;
   if (s.showTitle) h += (m.compact ? 4 : m.nameTop) + m.nameFs * LINE * nameLines(m);
   if (p.price && s.showPrice) h += 2 + m.priceFs * LINE;
+  if (p.affiliate && !(p.imageUrl && s.showThumbnail)) h += 3 + m.priceFs * 0.82 * 1.2;
   if (p.buyable && s.showButton) h += (m.compact ? 5 : 8) + m.btnH;
   return h;
+}
+
+/** The player's price text: a currency sign only before a bare number, so "from $59" stays as it is. */
+function priceLabel(price: string, currency: string): string {
+  return /^[0-9]/.test(price) ? `${currency}${price}` : price;
+}
+
+/** The player's frosted "Affiliate" pill on a photo `size` px square ("Ad" under 64px). */
+function affiliatePill(fonts: Fonts, left: number, top: number, size: number): string {
+  const fs = clamp(6.5, size * 0.115, 10);
+  const text = size < 64 ? "Ad" : "Affiliate";
+  const ls = 0.02;
+  const tw = fonts.semibold.getAdvanceWidth(text, fs, { letterSpacing: ls });
+  const ph = fs * 1.6, pw = tw + fs * 1.24;
+  const off = Math.max(3, size * 0.06);
+  return `<rect x="${left + off}" y="${top + off}" width="${pw}" height="${ph}" rx="${ph / 2}" fill="#0e0e12" fill-opacity="0.46" stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.5"/>` +
+    textPath(fonts.semibold, text, left + off + fs * 0.62, top + off + ph / 2 + fs * 0.36, fs, `fill="#ffffff" fill-opacity="0.96"`, ls);
 }
 
 /** One product card at (x, y) in CSS px, `cw` wide, as SVG. */
 function drawCard(
   p: ClipProduct, x: number, y: number, cw: number, s: CarouselSettings, m: Metrics,
   fonts: Fonts, images: Map<string, string | null>, currency: string, buyLabel: string, id: string,
+  /** The card's full height. In a row every card is the row's height, so buttons line up. */
+  ch: number = cardHeight(p, s, m),
 ): string {
   const inner = cw - m.cardPad * 2;
   const left = x + m.cardPad;
   let cy = y + m.cardPad;
   const out: string[] = [];
+  // Little or no panel: each card carries its own glass, as in the player.
+  if (s.backgroundOpacity < 25) {
+    out.push(`<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="${Math.max(0, s.cornerRadius - 4)}" fill="#0a0a0e" fill-opacity="0.4" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1"/>`);
+  }
   if (p.imageUrl && s.showThumbnail) {
     const data = images.get(p.imageUrl);
     const r = Math.max(0, s.cornerRadius - 7);
@@ -234,6 +260,7 @@ function drawCard(
     if (data) out.push(`<image href="${data}" x="${left}" y="${cy}" width="${inner}" height="${inner}" preserveAspectRatio="xMidYMid slice" clip-path="url(#c${id})"/>`);
     // The hairline the player draws inside the frame.
     out.push(`<rect x="${left + 0.5}" y="${cy + 0.5}" width="${inner - 1}" height="${inner - 1}" rx="${r}" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1"/>`);
+    if (p.affiliate) out.push(affiliatePill(fonts, left, cy, inner));
     cy += inner;
   }
   if (p.brandName && s.showBrand && !m.compact) {
@@ -252,21 +279,38 @@ function drawCard(
   }
   if (p.price && s.showPrice) {
     cy += 2;
-    const t = fitText(fonts.semibold, `${currency}${p.price}`, m.priceFs, inner);
+    const t = fitText(fonts.semibold, priceLabel(p.price, currency), m.priceFs, inner);
     out.push(textPath(fonts.semibold, t, left, cy + m.priceFs * 1.0, m.priceFs, paint(s.productTitleColor, 0.9)));
     cy += m.priceFs * LINE;
   }
+  if (p.affiliate && !(p.imageUrl && s.showThumbnail)) {
+    // No photo to carry the pill: the disclosure as a line of text.
+    const fs = m.priceFs * 0.82;
+    cy += 3;
+    out.push(textPath(fonts.semibold, fitText(fonts.semibold, "Affiliate link", fs, inner), left, cy + fs, fs, paint(s.productTitleColor, 0.6)));
+    cy += fs * 1.2;
+  }
   if (p.buyable && s.showButton) {
     cy += m.compact ? 5 : 8;
+    // Pinned to the bottom of the card, so every button in a row is level.
+    cy = Math.max(cy, y + ch - m.cardPad - m.btnH);
     const bh = m.btnH;
     const r = Math.min(s.buttonCornerRadius, bh / 2);
     out.push(`<rect x="${left}" y="${cy}" width="${inner}" height="${bh}" rx="${r}" ${paint(buttonBackground(s))}/>`);
     // The inset highlight along the top of the player's button.
     out.push(`<rect x="${left + r * 0.3}" y="${cy + 0.5}" width="${inner - r * 0.6}" height="1" fill="#ffffff" fill-opacity="0.18"/>`);
     const ls = 0.08;
-    const label = fitText(fonts.semibold, (p.buttonLabel || buyLabel).toUpperCase(), m.buyFs, inner - 8, ls);
-    const lw = fonts.semibold.getAdvanceWidth(label, m.buyFs, { letterSpacing: ls });
-    out.push(textPath(fonts.semibold, label, left + (inner - lw) / 2, cy + bh / 2 + m.buyFs * 0.36, m.buyFs, paint(s.buttonTextColor), ls));
+    // As the player fits it: drop the wide tracking, then shrink (not below 7px), then cut.
+    const raw = (p.buttonLabel || buyLabel).toUpperCase();
+    let bls = 0.08, bfs = m.buyFs, room = inner - 16;
+    if (fonts.semibold.getAdvanceWidth(raw, bfs, { letterSpacing: bls }) > room) {
+      bls = 0.02; room = inner - 8;
+      const need = fonts.semibold.getAdvanceWidth(raw, bfs, { letterSpacing: bls });
+      if (need > room) bfs = Math.max(7, bfs * room / need);
+    }
+    const label = fitText(fonts.semibold, raw, bfs, room, bls);
+    const lw = fonts.semibold.getAdvanceWidth(label, bfs, { letterSpacing: bls });
+    out.push(textPath(fonts.semibold, label, left + (inner - lw) / 2, cy + bh / 2 + bfs * 0.36, bfs, paint(s.buttonTextColor), bls));
   }
   return out.join("");
 }
@@ -294,7 +338,7 @@ export function carouselSvg(
 
   const heights = items.map((p) => cardHeight(p, s, m));
   let px: number, py: number, pw: number, ph: number;
-  const placed: { p: ClipProduct; x: number; y: number; cw: number }[] = [];
+  const placed: { p: ClipProduct; x: number; y: number; cw: number; ch?: number }[] = [];
 
   if (stacked) {
     pw = Math.min(m.cardW + pad * 2, 0.4 * w);
@@ -331,15 +375,16 @@ export function carouselSvg(
     else px = w - m.edge + ox - pw;
     let cx = px + pad;
     for (let i = 0; i < shown; i++) {
-      // align-items: flex-end, so a shorter card sits on the same baseline.
-      placed.push({ p: items[i], x: cx, y: py + pad + (rowH - heights[i]), cw: m.cardW });
+      // align-items: stretch, as in the player: tops level, every card the
+      // row's height, buttons along the bottom.
+      placed.push({ p: items[i], x: cx, y: py + pad, cw: m.cardW, ch: rowH });
       cx += m.cardW + m.cardGap;
     }
   }
 
   const glass = s.backgroundOpacity > 0;
   const buyLabel = s.buttonLabel;
-  const cards = placed.map((c, i) => drawCard(c.p, c.x, c.y, c.cw, s, m, fonts, images, currency, buyLabel, String(i))).join("");
+  const cards = placed.map((c, i) => drawCard(c.p, c.x, c.y, c.cw, s, m, fonts, images, currency, buyLabel, String(i), c.ch)).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` +
     `<defs>${SHADOW}</defs>` +
     `<g transform="scale(${k})">` +
@@ -598,7 +643,7 @@ export function clipDir(): string {
  * Bumped whenever the drawing changes, so a clip cached under the old design
  * is not handed out as the new one (2: the refined carousel, 30 Sep 2026).
  */
-export const RENDER_VERSION = 2;
+export const RENDER_VERSION = 3;
 
 /** Same video, products, look and renderer: same clip. Anything that changes the picture changes the key. */
 export function clipKey(videoId: string, input: RenderInput): string {
