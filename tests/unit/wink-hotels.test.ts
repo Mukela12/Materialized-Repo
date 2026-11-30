@@ -161,3 +161,21 @@ describe('creator WINK accounts', () => {
     expect(isWinkSlug(talentUrlName('x'.repeat(200), '6f1c2d3e-aaaa'))).toBe(true);
   });
 });
+
+describe('hotel cards say they are paid links (WINK DPA s.9)', () => {
+  const src = (f: string) => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');
+  it('the iframe embed and the script widget both send the flag and draw the label', () => {
+    const routes = src('server/routes.ts');
+    expect(routes.match(/affiliate: o\.source === "wink"/g)?.length).toBe(2);
+    expect(routes.match(/var AFF_LABEL="Affiliate"/g)?.length).toBe(2);
+    expect(routes).toMatch(/if\(p\.affiliate\)\{var at=document\.createElement\("span"\);at\.className="aff-tag"/);
+    expect(routes).toMatch(/if\(p\.affiliate\)\{var ai=document\.createElement\("span"\);ai\.className="aff-inline"/);
+    expect(routes).toMatch(/if\(p\.affiliate\)\{var at=document\.createElement\("div"\);at\.textContent=AFF_LABEL/);
+  });
+  it('the in-app player marks WINK cards and shows a "from" price as written', () => {
+    expect(src('client/src/components/VideoPlayerWithCarousel.tsx')).toMatch(/affiliate: o\.source === "wink"/);
+    const carousel = src('client/src/components/VideoProductCarousel.tsx');
+    expect(carousel).toMatch(/item\.affiliate &&/);
+    expect(carousel).toMatch(/\{priceLabel\(item\.product\.price\)\}/);
+  });
+});

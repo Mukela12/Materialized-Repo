@@ -34,6 +34,19 @@ export interface DetectedProduct {
   confidence: number;
   startTime: number;
   endTime: number;
+  /**
+   * A paid link, e.g. a WINK hotel. WINK's Demand Partner Agreement (s.9)
+   * requires the commercial relationship to be disclosed wherever a property
+   * is promoted, so the card labels itself.
+   */
+  affiliate?: boolean;
+}
+
+/** "120" reads as $120.00; a label such as "from $142" is shown as it is. */
+export function priceLabel(price: unknown): string {
+  const v = String(price ?? "").trim();
+  const n = Number(v);
+  return /^[0-9]/.test(v) && Number.isFinite(n) ? "$" + n.toFixed(2) : v;
 }
 
 interface VideoProductCarouselProps {
@@ -228,10 +241,24 @@ export function VideoProductCarousel({
 
                 <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
                   <div>
-                    {item.brand && (
-                      <Badge variant="secondary" className="mb-1 text-xs">
-                        {item.brand.name}
-                      </Badge>
+                    {(item.brand || item.affiliate) && (
+                      <div className="mb-1 flex flex-wrap items-center gap-1">
+                        {item.brand && (
+                          <Badge variant="secondary" className="text-xs">
+                            {item.brand.name}
+                          </Badge>
+                        )}
+                        {item.affiliate && (
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] font-medium"
+                            title="Paid link: bookings through it earn a commission"
+                            data-testid={`badge-affiliate-${item.productId}`}
+                          >
+                            Affiliate
+                          </Badge>
+                        )}
+                      </div>
                     )}
                     {config.showTitle && (
                       <p className="font-medium text-sm line-clamp-2" data-testid={`text-product-name-${item.productId}`}>
@@ -240,7 +267,7 @@ export function VideoProductCarousel({
                     )}
                     {config.showPrice && item.product.price && (
                       <p className="text-sm font-semibold mt-1" data-testid={`text-product-price-${item.productId}`}>
-                        ${Number(item.product.price).toFixed(2)}
+                        {priceLabel(item.product.price)}
                       </p>
                     )}
                   </div>

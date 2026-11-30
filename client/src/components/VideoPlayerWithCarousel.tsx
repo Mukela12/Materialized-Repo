@@ -254,6 +254,7 @@ export function VideoPlayerWithCarousel({
       confidence: 1,
       startTime: parseFloat(o.startTime ?? "0"),
       endTime: o.endTime != null ? parseFloat(o.endTime) : 999999,
+      affiliate: o.source === "wink",
     };
   }
 

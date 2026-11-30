@@ -8711,6 +8711,10 @@ export async function registerRoutes(
         // Sent with a click so the creator dashboard can rank products by clicks.
         productId: o.productId ?? null,
         buyable: o.priceCents != null && o.priceCents > 0,
+        // A paid link (a WINK hotel). WINK's Demand Partner Agreement s.9:
+        // the commercial relationship must be disclosed wherever a property
+        // is promoted, so the card says so itself and no creator has to.
+        affiliate: o.source === "wink",
         // A link with no price and its own button text (the client's APPLY NOW
         // to the sign-up page) gets a button too, which just opens the link.
         linkButton: !(o.priceCents != null && o.priceCents > 0) && !!o.buttonLabel && !!o.productUrl,
@@ -8834,6 +8838,9 @@ export async function registerRoutes(
     .end-row:hover{background:rgba(255,255,255,.13)}
     .end-row .product-brand{margin-top:0}
     .end-row .product-name{min-height:0;-webkit-line-clamp:1;margin-top:2px}
+    .aff-tag{position:absolute;top:3px;left:3px;z-index:1;max-width:calc(100% - 6px);padding:1px 3px;border-radius:3px;background:rgba(0,0,0,.62);color:#fff;font-weight:600;font-family:system-ui,-apple-system,sans-serif;font-size:clamp(6px,calc(var(--card-w,96px)*.1),9px);line-height:1.25;white-space:nowrap;pointer-events:none}
+    .product-card>.aff-tag{position:static;align-self:flex-start;margin-bottom:3px}
+    .aff-inline{opacity:.7;font-weight:500}
     .end-thumb{width:52px;height:52px;object-fit:cover;border-radius:10px;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
     .end-cta{width:auto;flex:0 0 auto;margin-top:0;padding:0 14px}
     @keyframes mtz-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -8876,6 +8883,7 @@ ${embedCarouselCss(carousel)}
     // A price typed as a number gets the currency sign; a label that already
     // says what it is ("from $142" on a WINK hotel, "£20") is shown as it is.
     function priceText(v){v=String(v);return /^[0-9]/.test(v)?CURRENCY_SYMBOL+v:v;}
+    var AFF_LABEL="Affiliate",AFF_TITLE="Paid link: bookings through it earn a commission";
     var vid=document.getElementById("vid");
     // Transformed server-side by videoDeliveryUrl — the raw original is never
     // sent to the browser, and the embed and the widget can no longer drift to
@@ -8951,6 +8959,8 @@ ${embedCarouselCss(carousel)}
       a.href=p.productUrl||"#";a.target="_blank";a.rel="noopener";a.className="product-card";
       // The product shot sits in a square frame, cropped to fill it.
       if(p.imageUrl){var th=document.createElement("div");th.className="thumb";var img=document.createElement("img");img.src=p.imageUrl;img.alt=p.name;img.loading="lazy";img.decoding="async";th.appendChild(img);a.appendChild(th);}
+      // Paid link: the label sits on the photo, or above the text when there is none.
+      if(p.affiliate){var at=document.createElement("span");at.className="aff-tag";at.textContent=AFF_LABEL;at.title=AFF_TITLE;var host=a.querySelector(".thumb");if(host)host.appendChild(at);else a.appendChild(at);}
       // The brand line. brandTitleColor had nothing of its own to color, so
       // it had been pointed at the price — which is what the client saw as
       // "Brand Title color changes the Price color".
@@ -9098,6 +9108,7 @@ ${embedCarouselCss(carousel)}
         var left=document.createElement("div");left.style.cssText="min-width:0;flex:1";
         if(p.brandName){var bn=document.createElement("div");bn.className="product-brand";bn.textContent=p.brandName;left.appendChild(bn);}
         var n=document.createElement("div");n.className="product-name";n.textContent=p.name;left.appendChild(n);
+        if(p.affiliate){var ai=document.createElement("span");ai.className="aff-inline";ai.textContent=" · "+AFF_LABEL;ai.title=AFF_TITLE;n.appendChild(ai);}
         if(p.price){var pr=document.createElement("div");pr.className="product-price";pr.textContent=priceText(p.price);left.appendChild(pr);}
         row.appendChild(left);
         var cta=document.createElement("span");
@@ -9158,6 +9169,7 @@ ${embedCarouselCss(carousel)}
         price: o.price,
         productUrl: appendUtm(o.productUrl, utm),
         productId: o.productId ?? null,
+        affiliate: o.source === "wink",
       }));
 
       const apiBase = publicOrigin(req);
@@ -9177,6 +9189,7 @@ ${embedCarouselCss(carousel)}
       res.send(`(function(){
   var videoId="${video.id}",utm="${utm.replace(/"/g, "")}",apiBase="${apiBase}",CURRENCY_SYMBOL="${embedCurrencySymbol()}";
   function priceText(v){v=String(v);return /^[0-9]/.test(v)?CURRENCY_SYMBOL+v:v;}
+  var AFF_LABEL="Affiliate",AFF_TITLE="Paid link: bookings through it earn a commission";
   var el=document.getElementById("vc-widget-"+videoId);
   if(!el){console.error("[Materialized] Widget container not found");return;}
   el.style.position="relative";el.style.width="100%";el.style.maxWidth="640px";
@@ -9208,6 +9221,7 @@ ${embedCarouselCss(carousel)}
       a.href=p.productUrl||"#";a.target="_blank";a.rel="noopener";
       a.style.cssText=WSTYLE.card;
       if(p.imageUrl){var img=document.createElement("img");img.src=p.imageUrl;img.alt=p.name;img.style.cssText=WSTYLE.image;a.appendChild(img);}
+      if(p.affiliate){var at=document.createElement("div");at.textContent=AFF_LABEL;at.title=AFF_TITLE;at.style.cssText="align-self:flex-start;margin:4px 0 2px;padding:2px 5px;border-radius:4px;background:rgba(0,0,0,.62);color:#fff;font:600 9px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:.02em";a.appendChild(at);}
       if(p.brandName){var bd=document.createElement("div");bd.style.cssText=WSTYLE.brand;bd.textContent=p.brandName;a.appendChild(bd);}
       var nd=document.createElement("div");nd.style.cssText=WSTYLE.name;
       nd.textContent=p.name||"";a.appendChild(nd);
