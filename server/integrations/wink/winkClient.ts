@@ -6,8 +6,9 @@
  * ./proto. Auth is an OAuth client-credentials token from WINK's identity
  * server, plus the affiliate account id on every call.
  *
- * Read-only: our WINK app only has inventory.read, content.read and
- * booking.read. Nothing here books, changes or cancels anything.
+ * Read-only: hotel search asks only for inventory.read, content.read and
+ * booking.read. Nothing here books, changes or cancels anything. Creating
+ * creators' WINK accounts (winkAccounts.ts) asks for its own account scopes.
  */
 import { join } from "path";
 import {
@@ -22,16 +23,19 @@ import {
 
 const CALL_TIMEOUT_MS = 10_000;
 
-let token: { value: string; expiresAt: number; key: string } | null = null;
+const SEARCH_SCOPE = "inventory.read content.read booking.read";
+const tokens = new Map<string, { value: string; expiresAt: number }>();
 
-async function accessToken(cfg: WinkConfig): Promise<string> {
-  const key = `${cfg.env}:${cfg.clientId}`;
-  if (token && token.key === key && token.expiresAt > Date.now() + 60_000) return token.value;
+/** A client-credentials token for these scopes, cached until a minute before it expires. */
+export async function accessToken(cfg: WinkConfig, scope: string = SEARCH_SCOPE): Promise<string> {
+  const key = `${cfg.env}:${cfg.clientId}:${scope}`;
+  const token = tokens.get(key);
+  if (token && token.expiresAt > Date.now() + 60_000) return token.value;
   const body = new URLSearchParams({
     grant_type: "client_credentials",
     client_id: cfg.clientId,
     client_secret: cfg.clientSecret,
-    scope: "inventory.read content.read booking.read",
+    scope,
   });
   const res = await fetch(cfg.tokenUrl, {
     method: "POST",
@@ -42,8 +46,8 @@ async function accessToken(cfg: WinkConfig): Promise<string> {
   if (!res.ok) throw new Error(`WINK token request failed (${res.status})`);
   const json = (await res.json()) as { access_token?: string; expires_in?: number };
   if (!json.access_token) throw new Error("WINK token response had no token");
-  token = { value: json.access_token, expiresAt: Date.now() + (json.expires_in ?? 3600) * 1000, key };
-  return token.value;
+  tokens.set(key, { value: json.access_token, expiresAt: Date.now() + (json.expires_in ?? 3600) * 1000 });
+  return json.access_token;
 }
 
 type Clients = { lookup: any; search: any; grpc: typeof import("@grpc/grpc-js"); host: string };

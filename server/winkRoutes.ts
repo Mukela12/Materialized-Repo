@@ -17,6 +17,7 @@ import { storage } from "./storage";
 import { publicOrigin } from "./publicOrigin";
 import { winkConfig, winkBookingUrl, isWinkSlug, hotelOverlayFields } from "./integrations/wink/winkHotels";
 import { searchWinkHotels, getWinkHotel } from "./integrations/wink/winkClient";
+import { ensureWinkTalent, creatorCustomizationId } from "./integrations/wink/winkAccounts";
 import { carouselPositionEnum } from "@shared/schema";
 
 /** Searches per signed-in user per minute. A search is two calls to WINK. */
@@ -88,8 +89,10 @@ export function registerWinkRoutes(app: Express) {
       if (!hotel) return res.status(404).json({ error: "WINK doesn't list that hotel. Search again and pick it from the list." });
 
       const existing = await storage.getVideoProductOverlays(video.id);
-      const fields = hotelOverlayFields(hotel, publicOrigin(req));
-      if (existing.some((o) => o.source === "wink" && o.productUrl === fields.productUrl)) {
+      const fields = hotelOverlayFields(hotel, publicOrigin(req), video.id);
+      // Compared without the query: cards made before ?v= existed are the same hotel.
+      const samePage = (u: string | null | undefined) => (u ?? "").split("?")[0] === fields.productUrl.split("?")[0];
+      if (existing.some((o) => o.source === "wink" && samePage(o.productUrl))) {
         return res.status(409).json({ error: "That hotel is already on this video." });
       }
       const start = Number(startTime);
@@ -103,6 +106,13 @@ export function registerWinkRoutes(app: Express) {
         startTime: String(Number.isFinite(start) && start >= 0 ? start : 0),
         endTime: end != null && Number.isFinite(end) && end >= 0 ? String(end) : null,
       });
+      // The video creator's own WINK account, so bookings from this video are
+      // credited to them. A failure here never undoes the card: until the
+      // account exists its Book Now falls back to MTRLZD's main account, and
+      // the next hotel added tries again.
+      await ensureWinkTalent(video.creatorId).catch((err) =>
+        console.error("[wink] creator account not made yet:", (err as Error)?.message),
+      );
       res.status(201).json(overlay);
     } catch (err) {
       console.error("[wink] add hotel failed:", (err as Error)?.message);
@@ -114,11 +124,23 @@ export function registerWinkRoutes(app: Express) {
    * The BOOK NOW button. Public: it is clicked by viewers on brands' sites.
    * The customization id is added here, so it never sits in a stored row.
    */
-  app.get("/api/wink/book/:urlName", (req: Request, res: Response) => {
+  app.get("/api/wink/book/:urlName", async (req: Request, res: Response) => {
     const cfg = winkConfig();
     const slug = req.params.urlName;
     if (!cfg || !isWinkSlug(slug)) return res.status(404).send("This hotel link isn't available.");
+    // ?v= is the video the card is on. Its creator's WINK account gets the
+    // booking; an unknown video or a creator without one leaves it with MTRLZD.
+    let cid: string | null = null;
+    const v = typeof req.query.v === "string" && req.query.v.length <= 64 ? req.query.v : null;
+    if (v) {
+      try {
+        const video = await storage.getVideo(v);
+        if (video) cid = creatorCustomizationId(cfg, await storage.getUser(video.creatorId));
+      } catch (err) {
+        console.error("[wink] creator lookup for booking link failed:", (err as Error)?.message);
+      }
+    }
     res.set("Cache-Control", "no-store");
-    res.redirect(302, winkBookingUrl(cfg, slug));
+    res.redirect(302, winkBookingUrl(cfg, slug, cid));
   });
 }

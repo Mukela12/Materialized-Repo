@@ -133,6 +133,17 @@ export const users = pgTable("users", {
   emailVerificationExpires: timestamp("email_verification_expires"),
   passwordResetTokenHash: text("password_reset_token_hash"),
   passwordResetExpires: timestamp("password_reset_expires"),
+  /**
+   * The creator's own WINK account, made by MTRLZD through WINK's API the first
+   * time a hotel goes on one of their videos (migration 0059). MTRLZD owns it
+   * and WINK pays MTRLZD; the account exists so WINK credits each booking to
+   * the creator whose video sent it. The customization id is what goes on that
+   * creator's Book Now links.
+   */
+  winkEntityId: text("wink_entity_id"),
+  winkCustomizationId: text("wink_customization_id"),
+  /** staging | production: WINK's test and live sites have separate accounts. */
+  winkEnv: text("wink_env"),
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`),
 });
 

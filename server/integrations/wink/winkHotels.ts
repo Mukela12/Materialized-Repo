@@ -19,22 +19,26 @@ export interface WinkConfig {
   tokenUrl: string;
   partnerHost: string;
   bookHost: string;
+  /** WINK's REST API (accounts and settings). The Partner API is gRPC only. */
+  apiHost: string;
   clientId: string;
   clientSecret: string;
   accountId: string;
   customizationId: string;
 }
 
-const HOSTS: Record<WinkEnv, { tokenUrl: string; partnerHost: string; bookHost: string }> = {
+const HOSTS: Record<WinkEnv, { tokenUrl: string; partnerHost: string; bookHost: string; apiHost: string }> = {
   staging: {
     tokenUrl: "https://staging-iam.wink.travel/oauth2/token",
     partnerHost: "staging-partner.wink.travel:443",
     bookHost: "https://staging-book.wink.travel",
+    apiHost: "https://staging-api.wink.travel",
   },
   production: {
     tokenUrl: "https://iam.wink.travel/oauth2/token",
     partnerHost: "partner.wink.travel:443",
     bookHost: "https://book.wink.travel",
+    apiHost: "https://api.wink.travel",
   },
 };
 
@@ -60,14 +64,27 @@ export function isWinkSlug(v: unknown): v is string {
   return typeof v === "string" && v.length >= 2 && v.length <= 160 && SLUG.test(v);
 }
 
+/** WINK's ids (accounts, customizations) are UUIDs. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function isWinkId(v: unknown): v is string {
+  return typeof v === "string" && UUID.test(v);
+}
+
 /**
- * The hotel's page on WINK's booking site, credited to MTRLZD.
+ * The hotel's page on WINK's booking site.
  * `cid` is the customization id: without it WINK books the stay and credits no
- * one. Dates and guests are left to the viewer.
+ * one. It is the video creator's own WINK account when they have one, so the
+ * booking is credited to them, and MTRLZD's main account otherwise. Dates and
+ * guests are left to the viewer.
  */
-export function winkBookingUrl(cfg: Pick<WinkConfig, "bookHost" | "customizationId">, urlName: string): string {
+export function winkBookingUrl(
+  cfg: Pick<WinkConfig, "bookHost" | "customizationId">,
+  urlName: string,
+  creatorCustomizationId?: string | null,
+): string {
   if (!isWinkSlug(urlName)) throw new Error("Not a WINK hotel slug");
-  const q = new URLSearchParams({ cid: cfg.customizationId, c: "USD", l: "en", src: "LINK" });
+  const cid = isWinkId(creatorCustomizationId) ? creatorCustomizationId : cfg.customizationId;
+  const q = new URLSearchParams({ cid, c: "USD", l: "en", src: "LINK" });
   return `${cfg.bookHost}/hotel/${urlName}?${q.toString()}`;
 }
 
@@ -202,10 +219,14 @@ export function cityFromDestination(d: any): { urlName: string; name: string; co
  * place on the server and moving from staging to production changes every
  * card already published without touching a row.
  */
-export function hotelOverlayFields(hotel: WinkHotel, origin: string) {
+export function hotelOverlayFields(hotel: WinkHotel, origin: string, videoId?: string) {
+  // The video id tells the redirect whose WINK account to credit. It is looked
+  // up at click time, so a card made before the creator's account existed is
+  // credited to them once it does.
+  const v = videoId ? `?v=${encodeURIComponent(videoId)}` : "";
   return {
     name: hotel.name,
-    productUrl: `${origin.replace(/\/$/, "")}/api/wink/book/${hotel.urlName}`,
+    productUrl: `${origin.replace(/\/$/, "")}/api/wink/book/${hotel.urlName}${v}`,
     imageUrl: hotel.imageUrl,
     price: hotel.fromPrice,
     // Explicitly not chargeable: the stay is paid on WINK, never on MTRLZD.
@@ -213,5 +234,38 @@ export function hotelOverlayFields(hotel: WinkHotel, origin: string) {
     brandName: hotel.city ?? hotel.country ?? "Hotel",
     buttonLabel: "BOOK NOW",
     source: "wink" as const,
+  };
+}
+
+/**
+ * The creator's WINK account, as WINK's minimal register call takes it
+ * (POST /api/managing-entity/winklinks). MTRLZD owns these accounts; the name
+ * is the creator's so WINK's reports read sensibly. urlName must be unique on
+ * WINK, so it carries part of our user id.
+ */
+export const DEFAULT_TALENT_CITY_GEONAME_ID = "2988507"; // Paris, where MTRLZD is run from
+
+export function talentUrlName(displayName: string, userId: string): string {
+  const base = (displayName || "creator")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40)
+    .replace(/-+$/g, "");
+  const tail = userId.replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 8) || "x";
+  return ["mtrlzd", base || "creator", tail].join("-");
+}
+
+export function talentRegistration(user: { id: string; displayName: string }) {
+  const name = (user.displayName || "").trim().slice(0, 80) || "MTRLZD creator";
+  return {
+    name,
+    urlName: talentUrlName(user.displayName, user.id),
+    description: `${name} on MTRLZD. Hotel bookings from their videos.`,
+    type: "INFLUENCER",
+    ownerType: "INDIVIDUAL",
+    cityGeoNameId: DEFAULT_TALENT_CITY_GEONAME_ID,
   };
 }

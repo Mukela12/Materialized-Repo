@@ -77,7 +77,7 @@ export function WinkHotelPicker({ videoId, onAdded }: { videoId: string; onAdded
           )}
         </div>
         <p className="text-xs text-muted-foreground">
-          Hotels on WINK. Viewers book on WINK's page and MTRLZD earns commission on every stay.
+          Hotels on WINK. Viewers book on WINK's page, and every stay booked from your video is credited to you.
         </p>
         {status?.testMode && (
           <p className="text-xs text-amber-600 dark:text-amber-400" data-testid="text-wink-test-mode">

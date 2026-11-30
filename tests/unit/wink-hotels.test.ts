@@ -4,7 +4,9 @@ import path from 'path';
 import {
   winkConfig, isWinkSlug, winkBookingUrl, formatFromPrice, fromPriceLabel, winkImageUrl,
   hotelFromSearchResult, hotelFromDestination, cityFromDestination, hotelOverlayFields,
+  talentRegistration, talentUrlName,
 } from '../../server/integrations/wink/winkHotels';
+import { creatorCustomizationId } from '../../server/integrations/wink/winkAccounts';
 import { parsePriceToCents } from '../../server/inVideoCheckout';
 
 const full = {
@@ -119,5 +121,43 @@ describe('vendored WINK protos', () => {
       expect(fs.existsSync(path.join(dir, `wink/partner/v1/${f}.proto`))).toBe(true);
     }
     expect(fs.readFileSync(path.join(dir, 'LICENSE'), 'utf8')).toContain('Apache License');
+  });
+});
+
+describe('creator WINK accounts', () => {
+  const cfg = winkConfig(full)!;
+  const creatorCid = '01a21861-92a1-75b0-8695-d814de264757';
+
+  it('credits the booking to the creator when they have an account', () => {
+    const url = new URL(winkBookingUrl(cfg, 'hotel-wink', creatorCid));
+    expect(url.searchParams.get('cid')).toBe(creatorCid);
+  });
+
+  it('falls back to MTRLZD for no account or a malformed id', () => {
+    for (const bad of [null, undefined, '', 'cust-999', '../x', `${creatorCid}&cid=evil`]) {
+      expect(new URL(winkBookingUrl(cfg, 'hotel-wink', bad as any)).searchParams.get('cid')).toBe('cust-123');
+    }
+  });
+
+  it('only uses an id from the same WINK site', () => {
+    expect(creatorCustomizationId(cfg, { winkCustomizationId: creatorCid, winkEnv: 'staging' })).toBe(creatorCid);
+    expect(creatorCustomizationId(cfg, { winkCustomizationId: creatorCid, winkEnv: 'production' })).toBeNull();
+    expect(creatorCustomizationId(cfg, { winkCustomizationId: creatorCid, winkEnv: null })).toBeNull();
+    expect(creatorCustomizationId(cfg, null)).toBeNull();
+  });
+
+  it('cards carry the video so the redirect knows whose account to credit', () => {
+    const hotel = hotelFromSearchResult({ urlName: 'hotel-wink', name: 'Hotel Wink', city: { name: 'Bangkok' } })!;
+    const f = hotelOverlayFields(hotel, 'https://www.mtrlzd.com', 'vid-1');
+    expect(f.productUrl).toBe('https://www.mtrlzd.com/api/wink/book/hotel-wink?v=vid-1');
+  });
+
+  it('registers creators as INFLUENCER accounts with a unique WINK slug', () => {
+    const reg = talentRegistration({ id: '6f1c2d3e-aaaa-bbbb-cccc-000000000000', displayName: 'Zoë Martín & Co!' });
+    expect(reg).toMatchObject({ type: 'INFLUENCER', ownerType: 'INDIVIDUAL', name: 'Zoë Martín & Co!' });
+    expect(reg.urlName).toBe('mtrlzd-zoe-martin-co-6f1c2d3e');
+    expect(isWinkSlug(reg.urlName)).toBe(true);
+    expect(talentUrlName('', 'abc')).toBe('mtrlzd-creator-abc');
+    expect(isWinkSlug(talentUrlName('x'.repeat(200), '6f1c2d3e-aaaa'))).toBe(true);
   });
 });
