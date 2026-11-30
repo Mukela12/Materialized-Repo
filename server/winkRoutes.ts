@@ -139,7 +139,10 @@ export function registerWinkRoutes(app: Express) {
     const body = req.body ?? {};
     const owner = typeof body.ownerIdentifier === "string" ? body.ownerIdentifier : null;
     const creator = owner ? await creatorForWinkAccount(owner, cfg.env).catch(() => null) : null;
-    if (!creator?.winkWebhookSecret) return res.status(200).json({ ignored: true });
+    if (!creator?.winkWebhookSecret) {
+      console.log("[wink] webhook for an account this server does not know, ignored");
+      return res.status(200).json({ ignored: true });
+    }
 
     let secret: string;
     try {
@@ -149,9 +152,13 @@ export function registerWinkRoutes(app: Express) {
       return res.status(500).json({ error: "Not ready" });
     }
     if (!verifyWinkSignature((req as any).rawBody, req.get("wink-signature") ?? undefined, secret)) {
+      console.warn("[wink] webhook refused: bad signature");
       return res.status(401).json({ error: "Bad signature" });
     }
-    if (body.type === "webhook.test") return res.status(200).json({ ok: true });
+    if (body.type === "webhook.test") {
+      console.log("[wink] webhook test ping verified");
+      return res.status(200).json({ ok: true });
+    }
 
     const event = readBookingEvent(body, req.get("wink-event-id"));
     if (!event) {
@@ -160,7 +167,8 @@ export function registerWinkRoutes(app: Express) {
       return res.status(200).json({ ignored: true });
     }
     try {
-      await recordBookingEvent(event, creator, cfg.env);
+      const row = await recordBookingEvent(event, creator, cfg.env);
+      console.log(`[wink] ${event.type} recorded: booking row ${row.id}, share ${row.status}`);
       res.status(200).json({ ok: true });
     } catch (err) {
       console.error("[wink] booking not recorded:", (err as Error)?.message);
