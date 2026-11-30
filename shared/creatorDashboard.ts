@@ -107,6 +107,8 @@ export interface DashboardPayouts {
   upcomingCents: number;
   /** Of totalCents, the part from brand subscription bonuses. */
   bonusCents: number;
+  /** Of totalCents, the creator's 5% of WINK hotel stays booked from their videos. */
+  hotelCents: number;
   /** Everything still to be paid, whenever it was earned. */
   allUpcomingCents: number;
   /** Still to be paid, by expected payout date (the Monday run after the hold). */

@@ -398,6 +398,11 @@ function EarningsCard({ d, money }: { d: Dashboard; money: { exact: (c: number) 
           {p.bonusCents > 0 && (
             <p className="mt-2 text-[11px] text-muted-foreground">Includes {money.exact(p.bonusCents)} from brand subscription bonuses.</p>
           )}
+          {p.hotelCents > 0 && (
+            <p className="mt-2 text-[11px] text-muted-foreground" data-testid="text-earnings-hotels">
+              Includes {money.exact(p.hotelCents)} from hotel stays booked from your videos, paid the Monday after the guest checks in.
+            </p>
+          )}
         </div>
 
         <div className="border-t pt-4 md:border-l md:border-t-0 md:pl-10 md:pt-0">

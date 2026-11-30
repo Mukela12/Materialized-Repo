@@ -3,7 +3,7 @@
  * for the payout engine. The rules live in integrations/wink/winkBookings.ts;
  * this file only reads and writes rows.
  */
-import { and, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { db } from "./db";
 import { users, winkBookings, type User, type WinkBooking } from "@shared/schema";
 import {
@@ -15,8 +15,20 @@ import {
   type ShareStatus,
   type WinkBookingEvent,
 } from "./integrations/wink/winkBookings";
-import { fxRate } from "./fxRates";
+import { usdRate } from "./fx";
 import { getPlatformCurrency } from "./feeConfig";
+
+/**
+ * One unit of `from` in `to`, through the ECB's dollar rates (server/fx.ts,
+ * the same rates in-video checkout uses). Throws when either has no rate, so
+ * the share waits rather than being paid at a guess.
+ */
+async function rateBetween(from: string, to: string): Promise<number> {
+  if (from.toUpperCase() === to.toUpperCase()) return 1;
+  const [f, t] = await Promise.all([usdRate(from), usdRate(to)]);
+  if (!f || !t) throw new Error(`No exchange rate for ${from} to ${to}`);
+  return f.rate / t.rate;
+}
 
 /** The creator whose WINK account this is, on this WINK site. */
 export async function creatorForWinkAccount(entityId: string, env: string): Promise<User | null> {
@@ -109,7 +121,7 @@ export async function approveDueWinkShares(now: Date = new Date()): Promise<numb
     if (!isDue(r, now)) continue;
     let rate: number;
     try {
-      rate = await fxRate(r.currency, payout);
+      rate = await rateBetween(r.currency, payout);
     } catch (err) {
       console.error(`[wink] no ${r.currency} rate for booking ${r.id}:`, (err as Error)?.message);
       continue;
@@ -132,11 +144,21 @@ export async function approveDueWinkShares(now: Date = new Date()): Promise<numb
   return approved;
 }
 
+/**
+ * Shares the payout run pays. Only bookings on WINK's live site: a booking on
+ * WINK's test site is paid with a test card, so WINK pays no commission on it
+ * and MTRLZD must never pay a creator real money for it. Test bookings still
+ * go through every other step, so the admin list shows the flow working.
+ */
 export async function getApprovedWinkShares(): Promise<WinkBooking[]> {
   return db
     .select()
     .from(winkBookings)
-    .where(and(eq(winkBookings.status, "approved"), isNotNull(winkBookings.amountCents)));
+    .where(and(
+      eq(winkBookings.status, "approved"),
+      isNotNull(winkBookings.amountCents),
+      eq(winkBookings.winkEnv, "production"),
+    ));
 }
 
 export async function markWinkSharesPaid(ids: string[], payoutId: string): Promise<void> {
@@ -146,4 +168,32 @@ export async function markWinkSharesPaid(ids: string[], payoutId: string): Promi
     .update(winkBookings)
     .set({ status: "paid", payoutId, updatedAt: new Date() })
     .where(and(inArray(winkBookings.id, ids), eq(winkBookings.status, "approved")));
+}
+
+/** The latest bookings for the admin Payouts screen, with the creator's name. */
+export async function recentWinkBookings(limit = 100) {
+  return db
+    .select({
+      id: winkBookings.id,
+      bookingCode: winkBookings.bookingCode,
+      hotelName: winkBookings.hotelName,
+      checkIn: winkBookings.checkIn,
+      checkOut: winkBookings.checkOut,
+      winkStatus: winkBookings.winkStatus,
+      totalMinor: winkBookings.totalMinor,
+      currency: winkBookings.currency,
+      status: winkBookings.status,
+      amountCents: winkBookings.amountCents,
+      payoutCurrency: winkBookings.payoutCurrency,
+      fundsAvailableAt: winkBookings.fundsAvailableAt,
+      reversedAfterPaidAt: winkBookings.reversedAfterPaidAt,
+      winkEnv: winkBookings.winkEnv,
+      createdAt: winkBookings.createdAt,
+      creatorId: winkBookings.creatorId,
+      creatorName: users.displayName,
+    })
+    .from(winkBookings)
+    .leftJoin(users, eq(users.id, winkBookings.creatorId))
+    .orderBy(desc(winkBookings.createdAt))
+    .limit(limit);
 }

@@ -77,6 +77,7 @@ import {
 } from "@shared/creatorDashboard";
 import { getPlatformCurrency } from "./feeConfig";
 import { usdRate } from "./fx";
+import { currencyExponent } from "./integrations/wink/winkBookings";
 import { commissionHoldDays, payableFrom } from "./commissionHold";
 
 const HOUR = 3_600_000;
@@ -489,6 +490,13 @@ export interface PayoutRow {
   cents: number;
   currency: string;
   bonus: boolean;
+  /** A creator's share of a WINK hotel stay (wink_bookings). */
+  hotel?: boolean;
+  /**
+   * When a pending amount can be paid, if not after the usual commission hold:
+   * a hotel share waits for the guest's check-in, not for a refund window.
+   */
+  payableAt?: Date | string | null;
 }
 
 /**
@@ -502,7 +510,7 @@ export function buildPayouts(
   convert: (cents: number, currency: string) => number,
   holdDays = commissionHoldDays(),
 ): DashboardPayouts {
-  let paidCents = 0, upcomingCents = 0, bonusCents = 0, allUpcomingCents = 0;
+  let paidCents = 0, upcomingCents = 0, bonusCents = 0, hotelCents = 0, allUpcomingCents = 0;
   const byDate = new Map<string, { amountCents: number; items: number }>();
   for (const r of rows) {
     if (r.status !== "paid" && r.status !== "pending" && r.status !== "approved") continue;
@@ -513,10 +521,15 @@ export function buildPayouts(
     if (inPeriod) {
       if (upcoming) upcomingCents += cents; else paidCents += cents;
       if (r.bonus) bonusCents += cents;
+      if (r.hotel) hotelCents += cents;
     }
     if (upcoming) {
       allUpcomingCents += cents;
-      const date = expectedPayoutDate(r.status, at, now, holdDays).toISOString().slice(0, 10);
+      const payableAt = r.payableAt ? new Date(r.payableAt) : null;
+      const when = r.status === "pending" && payableAt && !Number.isNaN(payableAt.getTime())
+        ? nextPayoutRun(payableAt.getTime() > now.getTime() ? payableAt : now)
+        : expectedPayoutDate(r.status, at, now, holdDays);
+      const date = when.toISOString().slice(0, 10);
       const e = byDate.get(date) ?? { amountCents: 0, items: 0 };
       e.amountCents += cents;
       e.items += 1;
@@ -531,6 +544,7 @@ export function buildPayouts(
     paidCents,
     upcomingCents,
     bonusCents,
+    hotelCents,
     allUpcomingCents,
     upcomingList,
     holdDays,
@@ -875,7 +889,47 @@ async function loadPayoutRows(db: Db, me: string, w: { from: Date; to: Date }, p
     from creator_bonuses b
     where b.creator_id = ${me}
       and (b.status in ('pending', 'approved') or (b.status = 'paid' and b.created_at >= ${w.from} and b.created_at < ${w.to}))`);
-  return r.rows as PayoutRow[];
+  const hotels = await db.execute(sql`
+    select created_at, status::text as status, amount_cents, payout_currency, total_minor, refunded_minor,
+      rate_pct::float8 as rate_pct, currency, check_in
+    from wink_bookings
+    where creator_id = ${me} and wink_env = 'production'
+      and (status in ('pending', 'approved') or (status = 'paid' and created_at >= ${w.from} and created_at < ${w.to}))`);
+  return [...(r.rows as PayoutRow[]), ...(hotels.rows as WinkShareRow[]).map((h) => hotelPayoutRow(h, platformCurrency))];
+}
+
+interface WinkShareRow {
+  created_at: Date | string;
+  status: string;
+  amount_cents: number | null;
+  payout_currency: string | null;
+  total_minor: number;
+  refunded_minor: number;
+  rate_pct: number;
+  currency: string;
+  check_in: string | null;
+}
+
+/**
+ * A hotel share as a payout row. Once payable it has an exact amount in the
+ * payout currency. Before that it is an estimate in the hotel's currency
+ * (5% of the stay, in hundredths of a unit, which is what the dashboard's
+ * converter takes), due the Monday after check-in.
+ */
+export function hotelPayoutRow(h: WinkShareRow, platformCurrency: string): PayoutRow {
+  const exact = h.amount_cents != null;
+  const kept = Math.max(0, Number(h.total_minor) - Number(h.refunded_minor));
+  const estimate = (kept / 10 ** currencyExponent(h.currency)) * Number(h.rate_pct);
+  const checkIn = h.check_in && /^\d{4}-\d{2}-\d{2}$/.test(h.check_in) ? new Date(`${h.check_in}T00:00:00Z`) : null;
+  return {
+    created_at: h.created_at,
+    status: h.status,
+    cents: exact ? Number(h.amount_cents) : Math.floor(estimate),
+    currency: (exact ? h.payout_currency || platformCurrency : h.currency).toLowerCase(),
+    bonus: false,
+    hotel: true,
+    payableAt: checkIn ? new Date(checkIn.getTime() + DAY) : null,
+  };
 }
 
 /** Today's rate for every currency involved, and the target to show in. */

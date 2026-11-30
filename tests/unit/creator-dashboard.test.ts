@@ -13,6 +13,7 @@ import {
   parseDashboardQuery, previousWindow, bucketUnit, bucketKeys, classifySaleSource, convertCents, perVideo,
   foldWindow, buildTotals, totalsForSet, emptyFacts, firstCategory, videosInPeriod, sortVideoRows, videoRow,
   nextApprovalRun, nextPayoutRun, expectedPayoutDate, buildPayouts, rate, topProducts, topSources, type WindowRows,
+  hotelPayoutRow,
 } from "../../server/creatorDashboard";
 import { pctChange, formatWatchDuration } from "../../shared/creatorDashboard";
 
@@ -292,6 +293,28 @@ describe("payouts", () => {
     expect(p.upcomingList).toEqual([
       { date: "2026-11-23", amountCents: 1245 + 245, items: 2 },
       { date: "2026-12-14", amountCents: 445 + 1100, items: 2 },
+    ]);
+  });
+
+  it("hotel shares: an estimate until WINK pays, then the exact amount, due the Monday after check-in", () => {
+    const pending = hotelPayoutRow({ created_at: "2026-11-10T10:00:00Z", status: "pending", amount_cents: null, payout_currency: null,
+      total_minor: 202000, refunded_minor: 0, rate_pct: 5, currency: "THB", check_in: "2026-11-30" }, "usd");
+    // 5% of 2,020.00 THB = 101 THB, in hundredths of a baht for the converter.
+    expect(pending).toMatchObject({ cents: 10100, currency: "thb", hotel: true, bonus: false, status: "pending" });
+    const yen = hotelPayoutRow({ created_at: "2026-11-10T10:00:00Z", status: "pending", amount_cents: null, payout_currency: null,
+      total_minor: 30000, refunded_minor: 0, rate_pct: 5, currency: "JPY", check_in: "2026-11-30" }, "usd");
+    expect(yen.cents).toBe(150000); // 5% of 30,000 yen = 1,500 yen
+    const approved = hotelPayoutRow({ created_at: "2026-11-10T10:00:00Z", status: "approved", amount_cents: 298, payout_currency: "USD",
+      total_minor: 202000, refunded_minor: 0, rate_pct: 5, currency: "THB", check_in: "2026-11-30" }, "usd");
+    expect(approved).toMatchObject({ cents: 298, currency: "usd" });
+
+    const window = { from: new Date("2026-10-17T12:00:00Z"), to: NOW };
+    const p = buildPayouts([pending, approved], window, NOW, (c, cur) => (cur === "thb" ? Math.round(c * 0.03) : c), 30);
+    expect(p).toMatchObject({ hotelCents: 303 + 298, upcomingCents: 303 + 298 });
+    // Check-in Mon 30 Nov: payable 1 Dec, so the Monday run on 7 Dec; the approved one goes on the next run.
+    expect(p.upcomingList).toEqual([
+      { date: "2026-11-23", amountCents: 298, items: 1 },
+      { date: "2026-12-07", amountCents: 303, items: 1 },
     ]);
   });
 

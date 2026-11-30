@@ -13,6 +13,7 @@ import { AdminActivity } from "@/components/AdminActivity";
 import { AdminToolkit } from "@/components/AdminToolkit";
 import { AdminJourneys } from "@/components/AdminJourneys";
 import { AllowancesEditor } from "@/components/AllowancesEditor";
+import { AdminWinkBookings } from "@/components/AdminWinkBookings";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/EmptyState";
@@ -955,6 +956,8 @@ function MoneyPayouts() {
           )}
         </div>
       )}
+
+      <AdminWinkBookings />
 
       {/* Payout history */}
       <div>

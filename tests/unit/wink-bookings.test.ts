@@ -155,3 +155,15 @@ describe('payout routing and privacy', () => {
     expect('winkWebhookSecret' in safe).toBe(false);
   });
 });
+
+describe('test-site bookings are never paid', () => {
+  const read = (f: string) => require('fs').readFileSync(require('path').join(__dirname, '../../server', f), 'utf8');
+  it('the payout run only takes shares from WINK\'s live site', () => {
+    const ledger = read('winkLedger.ts');
+    const fn = ledger.slice(ledger.indexOf('export async function getApprovedWinkShares'));
+    expect(fn.slice(0, fn.indexOf('\n}\n'))).toMatch(/eq\(winkBookings\.winkEnv, "production"\)/);
+  });
+  it('the creator dashboard only counts shares from WINK\'s live site', () => {
+    expect(read('creatorDashboard.ts')).toMatch(/from wink_bookings\s+where creator_id = \$\{me\} and wink_env = 'production'/);
+  });
+});

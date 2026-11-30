@@ -19,7 +19,7 @@ import { winkConfig, winkBookingUrl, isWinkSlug, hotelOverlayFields } from "./in
 import { searchWinkHotels, getWinkHotel } from "./integrations/wink/winkClient";
 import { ensureWinkTalent, creatorCustomizationId } from "./integrations/wink/winkAccounts";
 import { verifyWinkSignature, readBookingEvent } from "./integrations/wink/winkBookings";
-import { creatorForWinkAccount, recordBookingEvent } from "./winkLedger";
+import { creatorForWinkAccount, recordBookingEvent, recentWinkBookings } from "./winkLedger";
 import { decryptSecret } from "./crypto";
 import { carouselPositionEnum } from "@shared/schema";
 
@@ -173,6 +173,19 @@ export function registerWinkRoutes(app: Express) {
     } catch (err) {
       console.error("[wink] booking not recorded:", (err as Error)?.message);
       res.status(500).json({ error: "Try again" });
+    }
+  });
+
+  /** Admin Payouts: WINK bookings and each creator's share. */
+  app.get("/api/admin/wink/bookings", async (req: Request, res: Response) => {
+    const uid = (req.session as any)?.userId;
+    const user = uid ? await storage.getUser(uid) : null;
+    if (!user?.isAdmin) return res.status(403).json({ error: "Forbidden" });
+    try {
+      res.json({ bookings: await recentWinkBookings() });
+    } catch (err) {
+      console.error("[wink] admin bookings failed:", (err as Error)?.message);
+      res.status(500).json({ error: "Couldn't load hotel bookings" });
     }
   });
 
