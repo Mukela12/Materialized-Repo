@@ -211,20 +211,29 @@ export function ctaUrl(path: string | null, role: string, origin: string): strin
   return origin.replace(/\/$/, "") + p;
 }
 
-/** Plain paragraphs, blank-line separated; lines starting "•" become a list. */
+/**
+ * **Bold** in a message: two asterisks either side, for a sub-heading or a
+ * phrase (client, 1 Dec 2026: "add these sub-headings (bold)"). Applied after
+ * escaping, so nothing typed in a message can become any other markup.
+ */
+const BOLD = /\*\*(?=\S)([^*\n]+?)(?<=\S)\*\*/g;
+const inline = (line: string) => escapeHtml(line).replace(BOLD, "<strong>$1</strong>");
+
+/** Plain paragraphs, blank-line separated; lines starting "•" become a list; **bold** is bold. */
 export function bodyToHtml(body: string): string {
   return body.replace(/\r\n?/g, "\n").split(/\n{2,}/).map((block) => block.trim()).filter(Boolean).map((block) => {
     const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
     if (lines.every((l) => /^[•\-*]\s+/.test(l))) {
       return `<ul style="margin:0 0 16px;padding-left:20px;color:#555;font-size:15px;line-height:1.7;">${
-        lines.map((l) => `<li>${escapeHtml(l.replace(/^[•\-*]\s+/, ""))}</li>`).join("")}</ul>`;
+        lines.map((l) => `<li>${inline(l.replace(/^[•\-*]\s+/, ""))}</li>`).join("")}</ul>`;
     }
-    return `<p>${lines.map(escapeHtml).join("<br>")}</p>`;
+    return `<p>${lines.map(inline).join("<br>")}</p>`;
   }).join("");
 }
 
+/** The plain-text part: the same words, without the bold marks. */
 export function bodyToText(body: string): string {
-  return body.replace(/\r\n?/g, "\n").trim();
+  return body.replace(/\r\n?/g, "\n").replace(BOLD, "$1").trim();
 }
 
 export interface RenderedJourneyEmail { subject: string; bodyHtml: string; text: string; ctaLabel: string | null; ctaUrl: string }

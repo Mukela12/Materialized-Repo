@@ -78,6 +78,12 @@ export const toolkitSchema = z.object({
   challenge: challengeSchema,
   awards: awardsSchema,
   announcement: announcementSchema.default(EMPTY_ANNOUNCEMENT),
+  /**
+   * The partner tools are unlocked by paying or with a token (client, 1 Dec
+   * 2026). On unless admin switches it off; content saved before it existed
+   * reads as on.
+   */
+  lockTools: z.boolean().default(true),
 });
 export type CreatorToolkit = z.infer<typeof toolkitSchema>;
 
@@ -104,7 +110,48 @@ export const DEFAULT_TOOLKIT: CreatorToolkit = {
     posterUrl: "",
   },
   announcement: { ...EMPTY_ANNOUNCEMENT },
+  lockTools: true,
 };
+
+// ─── Unlocking the partner tools ──────────────────────────────────────────────
+//
+// The client, 1 Dec 2026: "I'd also like to make them an Unlockable feature
+// that Tokens can be used for access, to create more tags/b2b referrals on the
+// platform ... a message prompt for $15 for one-month access, or to use tokens."
+//
+// The partner tool cards (the explainer video, the voucher code and the
+// sign-up link) are what is locked. The Creator Challenge and the Film Awards
+// stay open to every creator: they exist to bring uploads and registrations in.
+// Admins and accounts on a paid plan have the tools without unlocking.
+
+/** One month by card, in whole dollars. */
+export const TOOLKIT_MONTH_USD = 15;
+export const TOOLKIT_MONTH_DAYS = 30;
+/** One wallet token ($49 of credit) buys three months, which is $45 by card. */
+export const TOOLKIT_TOKENS = 1;
+export const TOOLKIT_TOKEN_DAYS = 90;
+
+/** Why a viewer has the tools, or null when they are locked for them. */
+export type ToolkitAccessReason = "open" | "admin" | "plan" | "unlock";
+export interface ToolkitAccess {
+  unlocked: boolean;
+  reason: ToolkitAccessReason | null;
+  /** When a paid or token unlock runs out (ISO), for "Unlocked until 3 January". */
+  until: string | null;
+}
+
+/** What the unlock prompt quotes: the same numbers the server charges. */
+export const TOOLKIT_UNLOCK_OFFER = {
+  priceUsd: TOOLKIT_MONTH_USD,
+  days: TOOLKIT_MONTH_DAYS,
+  tokens: TOOLKIT_TOKENS,
+  tokenDays: TOOLKIT_TOKEN_DAYS,
+} as const;
+
+/** A tool card as a locked viewer gets it: enough to want it, nothing to use. */
+export function lockedTool<T extends ToolCard>(t: T): T & { locked: true; hasVoucher: boolean } {
+  return { ...t, videoUrl: "", linkUrl: "", voucherCode: "", locked: true, hasVoucher: t.voucherCode.trim() !== "" };
+}
 
 /** The bar shows once it is switched on and has text. */
 export function announcementIsLive(a: Announcement): boolean {

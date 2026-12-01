@@ -169,6 +169,8 @@ export interface ContactRow {
   id: number; position: number; email: string; name: string; company: string | null; type: ContactType;
   status: "queued" | "sending" | "sent" | "failed" | "skipped"; reason: string | null;
   sentAt: string | null; optedOutAt: string | null; code: string | null; joinedAt: string | null;
+  /** When the sign-up page first loaded with their pass code (counted from 1 Dec 2026). */
+  linkOpenedAt: string | null;
 }
 
 /**
@@ -185,6 +187,7 @@ export async function listContacts(campaignId: string): Promise<ContactRow[]> {
     where c.campaign_id = ${campaignId} order by c.position`)).map((r) => ({
     id: r.id, position: r.position, email: r.email, name: r.name, company: r.company, type: r.type,
     status: r.status, reason: r.reason, sentAt: iso(r.sent_at), optedOutAt: iso(r.opted_out_at), code: r.code ?? null, joinedAt: iso(r.joined_at),
+    linkOpenedAt: iso(r.link_opened_at),
   }));
 }
 
@@ -197,7 +200,13 @@ export async function sampleContact(campaignId: string, type: ContactType): Prom
 }
 
 export interface CampaignSummary extends Campaign {
-  totals: { contacts: number; waiting: number; sent: number; joined: number; unsubscribed: number; failed: number; skipped: number; sentToday: number };
+  totals: {
+    contacts: number; waiting: number; sent: number; joined: number; unsubscribed: number; failed: number; skipped: number; sentToday: number;
+    /** Invited people who opened their pass link (or joined, which takes opening it). */
+    opened: number;
+    /** The same two numbers for invites sent since opens were first counted: the click rate. */
+    sentSinceCounting: number; openedSinceCounting: number;
+  };
   byType: Record<ContactType, number>;
   state: "draft" | "sending" | "paused" | "finished";
   nextSendAt: string | null;
@@ -214,6 +223,10 @@ export async function listCampaigns(now = new Date()): Promise<CampaignSummary[]
       count(*) filter (where c.status = 'queued' or (c.status = 'failed' and c.attempts < 3))::int as waiting,
       count(*) filter (where c.status = 'sent')::int as sent,
       count(*) filter (where c.status = 'sent' and ${joinedAt} is not null)::int as joined,
+      count(*) filter (where c.status = 'sent' and (c.link_opened_at is not null or ${joinedAt} is not null))::int as opened,
+      count(*) filter (where c.status = 'sent' and c.sent_at >= ${OPENS_COUNTED_FROM}::timestamp)::int as sent_since_counting,
+      count(*) filter (where c.status = 'sent' and c.sent_at >= ${OPENS_COUNTED_FROM}::timestamp
+        and (c.link_opened_at is not null or ${joinedAt} is not null))::int as opened_since_counting,
       count(*) filter (where c.opted_out_at is not null or exists (
         select 1 from invite_contacts o where o.email = c.email and o.opted_out_at is not null))::int as unsubscribed,
       count(*) filter (where c.status = 'failed' and c.attempts >= 3)::int as failed,
@@ -227,6 +240,7 @@ export async function listCampaigns(now = new Date()): Promise<CampaignSummary[]
     const totals = {
       contacts: s.contacts ?? 0, waiting: s.waiting ?? 0, sent: s.sent ?? 0, joined: s.joined ?? 0,
       unsubscribed: s.unsubscribed ?? 0, failed: s.failed ?? 0, skipped: s.skipped ?? 0, sentToday: s.sent_today ?? 0,
+      opened: s.opened ?? 0, sentSinceCounting: s.sent_since_counting ?? 0, openedSinceCounting: s.opened_since_counting ?? 0,
     };
     const state: CampaignSummary["state"] = !c.startedAt ? "draft" : c.pausedAt ? "paused" : totals.waiting === 0 ? "finished" : "sending";
     return {
@@ -235,6 +249,30 @@ export async function listCampaigns(now = new Date()): Promise<CampaignSummary[]
       daysLeft: daysToFinish(totals.waiting, c.dailyLimit),
     };
   });
+}
+
+// ── Who opened their pass link ───────────────────────────────────────────────
+
+/**
+ * Opens are counted from this day (migration 0061). Invites sent earlier can
+ * still be opened and counted, but an open before it was never recorded, so
+ * the admin page says so next to the number.
+ */
+export const OPENS_COUNTED_FROM = "2026-12-01";
+
+/**
+ * The sign-up page loaded with this pass code: mark its invite as opened.
+ * A code that isn't an invite's does nothing, and the caller is told nothing
+ * either way, so this can't be used to test whether a code exists.
+ */
+export async function recordInviteOpen(code: string): Promise<void> {
+  const key = code.replace(/[^A-Z0-9]/gi, "").toUpperCase();
+  if (key.length < 4 || key.length > 40) return;
+  await db.execute(sql`
+    update invite_contacts c set link_opened_at = coalesce(c.link_opened_at, now()), link_opens = c.link_opens + 1
+    from vouchers v
+    where v.id = c.voucher_id and c.status = 'sent'
+      and regexp_replace(upper(v.code), '[^A-Z0-9]', '', 'g') = ${key}`);
 }
 
 // ── Sending ──────────────────────────────────────────────────────────────────

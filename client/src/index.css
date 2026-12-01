@@ -779,6 +779,27 @@ main :where(p, h1, h2, h3, h4, li, dd, td) {
 }
 
 /*
+ * The Creator Toolkit's lock (1 Dec 2026: "a lock-barrel icon that jingles
+ * on-hover"). It swings from its shackle like a padlock that has been tugged:
+ * a quick pull one way, then smaller swings back to rest. The class is put
+ * on again for each jingle; with reduced motion the lock stays still.
+ */
+@keyframes mz-jingle {
+  0%   { transform: rotate(0deg); }
+  14%  { transform: rotate(-15deg); }
+  30%  { transform: rotate(12deg); }
+  46%  { transform: rotate(-9deg); }
+  62%  { transform: rotate(6deg); }
+  78%  { transform: rotate(-3deg); }
+  100% { transform: rotate(0deg); }
+}
+.mz-lock { transform-origin: 50% 8%; will-change: transform; }
+.mz-lock.mz-jingle { animation: mz-jingle 640ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .mz-lock.mz-jingle { animation: none; }
+}
+
+/*
  * Creator Toolkit announcement bar (24 Nov 2026). Copies of the line run
  * left in a loop and pause while hovered or focused. With reduced motion the
  * track is hidden and one still copy wraps instead.

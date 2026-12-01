@@ -9,10 +9,7 @@ import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -23,8 +20,7 @@ import celineBagImage from "@assets/celine_bag_1773420370038.png";
 import iphoneFrameTransparent from "@assets/iphone_frame_transparent.png";
 import tabletFrameTransparent from "@assets/tablet_frame_transparent.png";
 import chromeTabletFrame from "@/assets/chrome_tablet_frame_no_bg.png";
-import { COUNTRIES } from "@shared/schema";
-import { Play, ChevronDown, Users, DollarSign, TrendingUp, ShoppingBag, ArrowRight, Star, Smartphone, Monitor, Video, Volume2, VolumeX, CircleUserRound, Check } from "lucide-react";
+import { Play, ChevronDown, Users, DollarSign, TrendingUp, ShoppingBag, Star, Smartphone, Monitor, Video, Volume2, VolumeX, CircleUserRound, Check } from "lucide-react";
 import { DemoPopup } from "@/components/DemoPopup";
 import { MarketplaceDemoSection } from "@/components/MarketplaceDemoSection";
 import { SiInstagram, SiLinkedin } from "react-icons/si";
@@ -37,20 +33,6 @@ import materializedLogo from "@assets/MTRLZD_Logo_white_transparent.png";
 const streetStyleVideo = videoDeliveryUrl("https://vz-97d498f7-34a.b-cdn.net/a58e3861-3f77-464a-b89e-930859ea2d3f/play_720p.mp4", "player");
 const mtrlzdVideoBanner = videoDeliveryUrl("https://vz-97d498f7-34a.b-cdn.net/4e454e42-7487-49e4-8b59-a78ff27bb074/play_720p.mp4", "player");
 const miroMisljenDressVideo = videoDeliveryUrl("https://vz-97d498f7-34a.b-cdn.net/baee511a-14ff-4c9c-9ad1-6512b08e5e8f/play_720p.mp4", "player");
-
-const formSchema = z.object({
-  role: z.enum(["creator", "brand", "publisher"]),
-  firstName: z.string().min(1, "First name is required"),
-  surname: z.string().min(1, "Surname is required"),
-  email: z.string().email("Please enter a valid email"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
-  instagramHandle: z.string().optional(),
-  tiktokHandle: z.string().optional(),
-  country: z.string().optional(),
-  city: z.string().optional(),
-  accessCode: z.string().optional(),
-});
-type FormData = z.infer<typeof formSchema>;
 
 const contactSchema = z.object({
   firstName: z.string().min(1, "Required"),
@@ -741,13 +723,12 @@ function DataAnalyticsSection() {
               className="inline-flex"
             >
               <Button
-                onClick={() => document.getElementById("signup")?.scrollIntoView({ behavior: "smooth" })}
+                asChild
                 size="lg"
                 className="text-white font-semibold rounded-full border-0"
                 style={{ paddingLeft: "30px", paddingRight: "30px", paddingTop: "15px", paddingBottom: "15px", background: "#1351aa47", backdropFilter: "blur(8px)" }}
-                data-testid="button-analytics-cta"
               >
-                Try Now
+                <Link href="/register" data-testid="button-analytics-cta">Try Now</Link>
               </Button>
             </motion.div>
           </motion.div>
@@ -865,12 +846,6 @@ function DataAnalyticsSection() {
   );
 }
 
-const ROLE_ROUTES: Record<string, string> = {
-  creator: "/creator",
-  brand: "/brand",
-  publisher: "/affiliate",
-};
-
 /**
  * Landing-page plan copy.
  *
@@ -931,355 +906,6 @@ const LANDING_PLANS: {
   },
 ];
 
-function SignupSection() {
-  const { toast } = useToast();
-  const [, setLocation] = useLocation();
-  const [selectedRole, setSelectedRole] = useState<"creator" | "brand" | "publisher" | null>(null);
-
-  const form = useForm<FormData>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      role: "creator",
-      firstName: "",
-      surname: "",
-      email: "",
-      password: "",
-      instagramHandle: "",
-      tiktokHandle: "",
-      country: "",
-      city: "",
-      accessCode: "",
-    },
-  });
-
-  const mutation = useMutation({
-    mutationFn: async (data: FormData) => {
-      const backendRole = data.role === "publisher" ? "affiliate" : data.role;
-      const response = await apiRequest("POST", "/api/auth/register", {
-        email: data.email,
-        password: data.password,
-        displayName: `${data.firstName} ${data.surname}`.trim(),
-        role: backendRole,
-        accessCode: data.accessCode,
-      });
-      return response.json();
-    },
-    onSuccess: (_data, variables) => {
-      toast({
-        title: "Welcome aboard!",
-        description: "Your account has been created successfully.",
-      });
-      const role = (variables.role || selectedRole) as string;
-      const destination = ROLE_ROUTES[role] ?? "/creator";
-      setLocation(destination);
-    },
-    onError: (error: Error) => {
-      if (error.message.includes("409")) {
-        form.setError("email", { message: "This email is already registered." });
-        return;
-      }
-      toast({
-        title: "Something went wrong",
-        description: "Please try again later.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const handleRoleSelect = (role: "creator" | "brand" | "publisher") => {
-    setSelectedRole(role);
-    form.setValue("role", role);
-  };
-
-  const onSubmit = (data: FormData) => {
-    mutation.mutate(data);
-  };
-
-  return (
-    <section id="signup" className="py-20 px-4 bg-[#33415c]">
-      <div className="max-w-5xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-4 text-white">
-            Join the Revolution
-          </h2>
-          <p className="text-center text-white/70 mb-3 text-lg">
-            Choose your subscription &amp; increase your sales performance
-          </p>
-          <p className="text-center text-white/50 mb-12 text-sm" data-testid="text-signup-trial-note">
-            Every new account starts with a free 14-day trial. No credit card required
-          </p>
-
-          {!selectedRole ? (
-            /*
-              Slim rows, not cards. The previous three large cards sat directly
-              below the pricing grid in the same visual language and read as a
-              second set of tier cards — the client asked for the "duplicate"
-              to go. The role choice must stay (it is how signup starts), so it
-              stays in a form that cannot be mistaken for pricing.
-            */
-            <div className="grid gap-3 max-w-2xl mx-auto">
-              {[
-                {
-                  role: "creator" as const,
-                  title: "Creator",
-                  tagline: "Built for Content Creators and Filmmakers",
-                  hoverBg: "rgba(19,81,170,0.22)",
-                  hoverBorder: "rgba(19,81,170,0.7)",
-                  glowColor: "rgba(19,81,170,0.35)",
-                },
-                {
-                  role: "brand" as const,
-                  title: "Brand",
-                  tagline: "Designed for Brands and eCommerce Stores",
-                  hoverBg: "rgba(49,77,59,0.28)",
-                  hoverBorder: "rgba(109,191,126,0.7)",
-                  glowColor: "rgba(107,143,214,0.3)",
-                },
-                {
-                  role: "publisher" as const,
-                  title: "Publisher",
-                  tagline: "Affiliate benefits for Publishers who repost from the Global Video Library",
-                  hoverBg: "rgba(200,165,74,0.2)",
-                  hoverBorder: "rgba(200,165,74,0.65)",
-                  glowColor: "rgba(2,4,16,0.35)",
-                },
-              ].map((item) => (
-                <motion.button
-                  key={item.role}
-                  whileHover={{ backgroundColor: item.hoverBg, borderColor: item.hoverBorder }}
-                  whileTap={{ scale: 0.99 }}
-                  transition={{ duration: 0.15, ease: "easeOut" }}
-                  onClick={() => handleRoleSelect(item.role)}
-                  className="px-5 py-4 rounded-2xl backdrop-blur-sm text-left flex items-center gap-4 group"
-                  style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.15)" }}
-                  data-testid={`button-role-${item.role}`}
-                >
-                  <div className="text-lg font-bold text-white tracking-tight w-24 shrink-0" style={{ fontFamily: "'Aileron', sans-serif" }}>
-                    {item.title}
-                  </div>
-                  <div className="text-white/70 text-sm leading-snug flex-1">{item.tagline}</div>
-                  <ArrowRight className="w-4 h-4 text-white shrink-0 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
-                </motion.button>
-              ))}
-            </div>
-          ) : (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              <button
-                onClick={() => setSelectedRole(null)}
-                className="text-white/60 hover:text-white mb-6 flex items-center gap-2"
-                data-testid="button-back-role"
-              >
-                <ChevronDown className="w-4 h-4 rotate-90" />
-                Back to role selection
-              </button>
-              <Card className="bg-white/10 backdrop-blur-sm border-white/20 p-6" style={{ borderRadius: 50 }}>
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormField
-                        control={form.control}
-                        name="firstName"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-white">First Name</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
-                                placeholder="John"
-                                data-testid="input-first-name"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="surname"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-white">Surname</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
-                                placeholder="Doe"
-                                data-testid="input-surname"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                    <FormField
-                      control={form.control}
-                      name="password"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-white">Password</FormLabel>
-                          <FormControl>
-                            <Input
-                              {...field}
-                              type="password"
-                              className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
-                              placeholder="Min. 6 characters"
-                              data-testid="input-password"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-white">Email</FormLabel>
-                          <FormControl>
-                            <Input
-                              {...field}
-                              type="email"
-                              className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
-                              placeholder="john@example.com"
-                              data-testid="input-email"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormField
-                        control={form.control}
-                        name="instagramHandle"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-white">Instagram (optional)</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                value={field.value || ""}
-                                className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
-                                placeholder="@yourhandle"
-                                data-testid="input-instagram"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="tiktokHandle"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-white">TikTok (optional)</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                value={field.value || ""}
-                                className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
-                                placeholder="@yourhandle"
-                                data-testid="input-tiktok"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormField
-                        control={form.control}
-                        name="country"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-white">Country</FormLabel>
-                            <Select onValueChange={field.onChange} value={field.value}>
-                              <FormControl>
-                                <SelectTrigger className="bg-white/10 border-white/20 text-white" data-testid="select-country">
-                                  <SelectValue placeholder="Select country" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent className="max-h-[200px]">
-                                {COUNTRIES.map((country) => (
-                                  <SelectItem key={country} value={country}>
-                                    {country}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="city"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-white">City</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
-                                placeholder="New York"
-                                data-testid="input-city"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                    <FormField
-                      control={form.control}
-                      name="accessCode"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-white">Voucher Code <span className="text-white/50 font-normal text-xs">If you have a voucher code, enter it here</span></FormLabel>
-                          <FormControl>
-                            <Input
-                              {...field}
-                              className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
-                              placeholder="Enter your voucher code"
-                              data-testid="input-access-code"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <Button
-                      type="submit"
-                      disabled={mutation.isPending}
-                      className="w-full bg-[#1351aa] hover:bg-[#0f4189] text-white font-semibold py-6 rounded-full mt-6"
-                      style={{ paddingLeft: "30px", paddingRight: "30px" }}
-                      data-testid="button-submit-signup"
-                    >
-                      {mutation.isPending ? "Creating Account..." : "Create Account"}
-                    </Button>
-                  </form>
-                </Form>
-              </Card>
-            </motion.div>
-          )}
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
 function RollingText({ children }: { children: string }) {
   return (
     <span
@@ -1325,9 +951,10 @@ export default function Landing() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const scrollToSignup = () => {
-    document.getElementById("signup")?.scrollIntoView({ behavior: "smooth" });
-  };
+  // Sign-up lives on /register (client, 1 Dec 2026: the "Join the Revolution"
+  // role picker under the plans read as a second set of subscription cards).
+  const [, setLocation] = useLocation();
+  const goToSignup = () => setLocation("/register");
 
   // Page background is near-black in both themes and matched to the footer
   // exactly: the footer and the analytics card above it are rounded, so any
@@ -1381,7 +1008,7 @@ export default function Landing() {
               </Button>
             </Link>
             <Button
-              onClick={scrollToSignup}
+              onClick={goToSignup}
               variant="ghost"
               size="sm"
               className="group text-white font-semibold rounded-full text-sm overflow-hidden"
@@ -1435,7 +1062,7 @@ export default function Landing() {
           >
             <div className="flex flex-col items-start gap-2">
               <Button
-                onClick={scrollToSignup}
+                onClick={goToSignup}
                 size="lg"
                 className="text-white font-semibold rounded-full border-0"
                 style={{ paddingLeft: "30px", paddingRight: "30px", paddingTop: "15px", paddingBottom: "15px", background: "rgba(255,255,255,0.15)", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.25)" }}
@@ -1525,7 +1152,7 @@ export default function Landing() {
 
       {/* How MTRLZD works: the client's Creator and Brand demos (her Replit staging, 3 Nov 2026). */}
       <div className="bg-[#020410] pt-20 sm:pt-28 lg:pt-36" data-testid="homepage-demo-spacing">
-        <MarketplaceDemoSection onUnlockTrial={scrollToSignup} />
+        <MarketplaceDemoSection onUnlockTrial={goToSignup} />
       </div>
 
       {/* Section cards — float on #020410 background with 50px radius */}
@@ -1677,13 +1304,6 @@ export default function Landing() {
       </section>
 
       <div
-        className="overflow-hidden"
-        style={{ borderRadius: 50, boxShadow: "0 20px 70px rgba(0,0,0,0.55), 0 6px 20px rgba(0,0,0,0.3)" }}
-      >
-        <SignupSection />
-      </div>
-
-      <div
         className="overflow-hidden relative"
         style={{ borderRadius: 50, background: "#1a1a1a", boxShadow: "0 20px 70px rgba(0,0,0,0.55), 0 6px 20px rgba(0,0,0,0.3)" }}
       >
@@ -1716,7 +1336,7 @@ export default function Landing() {
                       <Link href="/brand" className="text-[#1351aa] hover:text-[#4a7ed6] underline" data-testid="link-footer-brand">Brand Portal</Link>
                       <Link href="/affiliate" className="text-[#1351aa] hover:text-[#4a7ed6] underline" data-testid="link-footer-publisher">Publisher Portal</Link>
                     </div>
-                    <p>Not registered yet? <a href="#signup" onClick={(e) => { e.preventDefault(); document.getElementById("signup")?.scrollIntoView({ behavior: "smooth" }); }} className="text-[#1351aa] hover:text-[#4a7ed6] underline" data-testid="link-footer-support-signup">Sign Up &rarr;</a> to access full support resources.</p>
+                    <p>Not registered yet? <Link href="/register" className="text-[#1351aa] hover:text-[#4a7ed6] underline" data-testid="link-footer-support-signup">Sign Up &rarr;</Link> to access full support resources.</p>
                   </div>
                 ),
               },
@@ -1731,7 +1351,7 @@ export default function Landing() {
                       <Link href="/brand" className="text-[#1351aa] hover:text-[#4a7ed6] underline" data-testid="link-footer-integrations-brand">Brand Portal</Link>
                       <Link href="/affiliate" className="text-[#1351aa] hover:text-[#4a7ed6] underline" data-testid="link-footer-integrations-publisher">Publisher Portal</Link>
                     </div>
-                    <p>Ready to connect? <a href="#signup" onClick={(e) => { e.preventDefault(); document.getElementById("signup")?.scrollIntoView({ behavior: "smooth" }); }} className="text-[#1351aa] hover:text-[#4a7ed6] underline" data-testid="link-footer-integrations-signup">Sign Up &rarr;</a> to get started.</p>
+                    <p>Ready to connect? <Link href="/register" className="text-[#1351aa] hover:text-[#4a7ed6] underline" data-testid="link-footer-integrations-signup">Sign Up &rarr;</Link> to get started.</p>
                   </div>
                 ),
               },

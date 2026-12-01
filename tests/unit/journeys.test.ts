@@ -7,7 +7,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  CONDITIONS, LATE_DAYS, REPEAT_GAP_DAYS, bodyToHtml, checkStepEdit, ctaUrl, decide, defaultSegment, dueAt, firstNameOf, merge,
+  CONDITIONS, LATE_DAYS, REPEAT_GAP_DAYS, bodyToHtml, bodyToText, checkStepEdit, ctaUrl, decide, defaultSegment, dueAt, firstNameOf, merge,
   renderStep, unknownFields, type Facts, type Step,
 } from "../../server/journeys";
 
@@ -160,6 +160,13 @@ describe("rendering", () => {
 
   it("turns bullet lines into a list and blank lines into paragraphs", () => {
     expect(bodyToHtml("One\n\n• a\n• b")).toMatch(/^<p>One<\/p><ul[^>]*><li>a<\/li><li>b<\/li><\/ul>$/);
+    // Bold sub-headings (1 Dec 2026): two asterisks either side, and only that.
+    expect(bodyToHtml("**What you get**\n\n**Shoppable videos**\nTag products."))
+      .toBe("<p><strong>What you get</strong></p><p><strong>Shoppable videos</strong><br>Tag products.</p>");
+    expect(bodyToHtml("A **bold** word and 2 ** 3")).toBe("<p>A <strong>bold</strong> word and 2 ** 3</p>");
+    expect(bodyToHtml("**<script>x</script>**")).toBe("<p><strong>&lt;script&gt;x&lt;/script&gt;</strong></p>");
+    expect(bodyToHtml("• **One** thing\n• two")).toMatch(/<li><strong>One<\/strong> thing<\/li><li>two<\/li>/);
+    expect(bodyToText("**What you get**\n\nPlain")).toBe("What you get\n\nPlain");
   });
 
   it("buttons go to the right page for each kind of account, on our own site only", () => {

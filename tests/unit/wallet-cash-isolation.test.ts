@@ -98,7 +98,7 @@ describe('the token modules are isolated from the cash path', () => {
 });
 
 describe('the ledger has only the agreed sinks', () => {
-  it('defines exactly three spend reasons', () => {
+  it('defines exactly four spend reasons', () => {
     const block = walletCode.match(/export const SPEND_REASONS = \[([\s\S]*?)\]/);
     expect(block).toBeTruthy();
     const reasons = [...block![1].matchAll(/"([a-z_]+)"/g)].map((m) => m[1]).sort();
@@ -106,6 +106,7 @@ describe('the ledger has only the agreed sinks', () => {
       'spend_library_listing',
       'spend_playlist',
       'spend_subscription_credit',
+      'spend_toolkit_access',
     ]);
   });
 

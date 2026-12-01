@@ -24,7 +24,7 @@ import { exportToCsv } from "@/lib/exportCsv";
 import { useUpload } from "@/hooks/use-upload";
 import { AnnouncementBar } from "@/components/CreatorToolkit";
 import {
-  ANNOUNCEMENT_MAX, HOVER_MAX, monthKey, type CreatorToolkit, type ToolCard,
+  ANNOUNCEMENT_MAX, HOVER_MAX, TOOLKIT_UNLOCK_OFFER, monthKey, type CreatorToolkit, type ToolCard,
 } from "@shared/creatorToolkit";
 
 /** How many image uploads are running; Save waits for them. */
@@ -37,6 +37,7 @@ const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 interface Report {
   month: string;
   window: { from: string; to: string };
+  unlocks?: { active: number; cardUnlocks: number; cardCents: number; tokenUnlocks: number; tokens: number };
   clicks: { tool_name: string; total: number; last30: number }[];
   registrations: { email: string; handle: string; created_at: string; display_name: string; role: string }[];
   entries: { id: string; title: string; creator: string; email: string; views: number; clicks: number; sales: number; reposts: number; total: number }[];
@@ -240,6 +241,24 @@ export function AdminToolkit() {
         <ToolEditor i={1} tool={draft.tools[1]} set={setTool(1)} />
       </div>
       <p className="-mt-2 text-[11px] text-muted-foreground">A tool card shows once it is switched on and has a name and a link.</p>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
+          <CardTitle className="text-base">Lock the partner tools</CardTitle>
+          <label className="flex items-center gap-2 text-sm">Locked<Switch checked={draft.lockTools} onCheckedChange={(v) => setDraft({ ...draft, lockTools: v })} data-testid="switch-lock-tools" /></label>
+        </CardHeader>
+        <CardContent className="space-y-2 text-sm text-muted-foreground">
+          <p>
+            When locked, creators see each tool with a lock and unlock all of them for ${TOOLKIT_UNLOCK_OFFER.priceUsd} a month by card, or {TOOLKIT_UNLOCK_OFFER.tokens} token for {TOOLKIT_UNLOCK_OFFER.tokenDays} days.
+            Accounts on a paid plan and admins have them already. The Creator Challenge and the Film Awards are never locked.
+          </p>
+          {r?.unlocks && (
+            <p className="text-foreground" data-testid="text-unlock-report">
+              {r.unlocks.active} {r.unlocks.active === 1 ? "creator has" : "creators have"} an unlock running. So far: {r.unlocks.cardUnlocks} by card (${(r.unlocks.cardCents / 100).toFixed(2)}) and {r.unlocks.tokenUnlocks} with tokens ({r.unlocks.tokens} {r.unlocks.tokens === 1 ? "token" : "tokens"}).
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>

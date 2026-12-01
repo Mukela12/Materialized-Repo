@@ -111,15 +111,48 @@ export const DEFAULTS: CampaignSettings = {
   fromName: "MTRLZD",
   replyTo: null,
   creatorSubject: "{{FirstName}}, a free Creator Pass for MTRLZD",
+  // The messages a new campaign starts with (client, 1 Dec 2026: "add these
+  // sub-headings (bold) to define key info about what Creators / Brands /
+  // Publishers get, and make our intro emails more friendly and storyful").
+  // A campaign already saved keeps its own wording.
   creatorBody: `Hi {{FirstName}},
 
-MTRLZD turns your videos into shoppable experiences: the people watching can buy what they see right inside the video, and you earn on the sales.
+You post a video, someone loves the jacket in it, and then they have to go and hunt for it. Most never find it, and you never see the sale.
+
+MTRLZD closes that gap. Your video becomes the shop: viewers tap what they like and buy it right there, and the sale is credited to you.
+
+**What you get as a Creator**
+
+**Shoppable videos**
+Tag the products in your videos and publish them on your site, your Substack or your store.
+
+**Credit for every sale**
+See the views, clicks and sales each video drives, ready to show any brand you work with.
+
+**The Creator Toolkit**
+Partner tools and voucher codes, a monthly Creator Challenge with a cash prize, and the Creator Film Awards.
+
+**Tokens for tagging brands**
+Tag a brand you love. When they subscribe, you earn a token worth $49 of MTRLZD credit.
 
 We'd love you to try it, so here's a free Creator Pass with your name on it.`,
   brandSubject: "A free Brand Pass for {{CompanyName}} on MTRLZD",
   brandBody: `Hi {{FirstName}},
 
-MTRLZD turns creator videos, runway shows and campaigns into shoppable experiences, so viewers can buy your products right inside the video.
+Someone sees your product in a creator's video and wants it. Today they have to leave, search and hope they find the right one. Most don't.
+
+MTRLZD puts your product inside the video with a Buy button, so the moment someone wants it is the moment they can have it.
+
+**What {{CompanyName}} gets as a Brand**
+
+**Your catalog, shoppable**
+Connect Shopify or WooCommerce and your products can be tagged in creator videos, runway shows and campaigns.
+
+**Creators and publishers**
+Run campaigns with creators, and have your videos reposted on publishers' sites.
+
+**Sales you can trace**
+See which video, creator and site each order came from.
 
 We'd love {{CompanyName}} to try it, so here's a free Brand Pass.`,
   ctaLabel: "Claim my free pass",

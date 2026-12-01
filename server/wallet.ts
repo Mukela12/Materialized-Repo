@@ -22,12 +22,15 @@
  * asserts that at the source level, so wiring a cash path in later fails CI
  * rather than quietly shipping.
  *
- * A token has exactly THREE sinks, all of which consume it INSIDE Materialized:
+ * A token has exactly FOUR sinks, all of which consume it INSIDE Materialized:
  *
  *   1. spend_library_listing     — list one video in the Global Video Library
  *   2. spend_playlist            — publish a curated playlist, ONE TOKEN PER VIDEO
  *   3. spend_subscription_credit — a NEGATIVE Stripe customer balance transaction,
  *                                  i.e. a discount on the user's own next invoice
+ *   4. spend_toolkit_access      — unlock the Creator Toolkit's partner tools for
+ *                                  a period (server/toolkitAccess.ts; client,
+ *                                  1 Dec 2026). Access to a feature, nothing paid out.
  *
  * ── The one honest caveat ────────────────────────────────────────────────────
  * Sink 3 parks $49 on the Stripe CUSTOMER CREDIT BALANCE. A Stripe administrator
@@ -90,14 +93,16 @@ export const DEBIT_REASONS = [
   "spend_library_listing",
   "spend_playlist",
   "spend_subscription_credit",
+  "spend_toolkit_access",
   "admin_revoke",
 ] as const satisfies readonly TokenLedgerReason[];
 
-/** The three user-facing spend sinks. `admin_revoke` is a correction, not a spend. */
+/** The four user-facing spend sinks. `admin_revoke` is a correction, not a spend. */
 export const SPEND_REASONS = [
   "spend_library_listing",
   "spend_playlist",
   "spend_subscription_credit",
+  "spend_toolkit_access",
 ] as const satisfies readonly TokenLedgerReason[];
 
 export type CreditReason = (typeof CREDIT_REASONS)[number];
@@ -115,7 +120,7 @@ export function isSpendReason(r: unknown): r is SpendReason {
 }
 
 /** What a spend row points at. Half of the (type, id) spend-idempotency key. */
-export type SpendRefType = "global_video_listing" | "playlist" | "stripe_customer_balance";
+export type SpendRefType = "global_video_listing" | "playlist" | "stripe_customer_balance" | "toolkit_unlock";
 
 /**
  * spend_ref_type for a COMPENSATING REFUND, paired with spend_ref_id = the id of

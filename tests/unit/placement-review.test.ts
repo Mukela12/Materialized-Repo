@@ -208,7 +208,9 @@ describe("the review workspace (phase 2)", () => {
   it("the upload flow reviews before the carousel when the scan found anything", () => {
     const modal = code("client/src/components/VideoUploadModal.tsx");
     expect(modal).toMatch(/const STEP_ORDER = \["upload", "details", "detecting", "review", "carousel"\] as const;/);
-    expect(modal).toMatch(/setStep\(job\.status === "completed" && job\.results\.length > 0 \? "review" : "carousel"\)/);
+    // The galaxy shows the count for a moment first (1 Dec 2026), then the same choice.
+    expect(modal).toMatch(/const found = job\.status === "completed" && job\.results\.length > 0;/);
+    expect(modal).toMatch(/setStep\(found \? "review" : "carousel"\)/);
     expect(modal).toMatch(/<PlacementReview\s+videoId=\{createdVideoId\}/);
   });
 

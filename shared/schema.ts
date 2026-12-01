@@ -743,6 +743,7 @@ export const tokenLedgerReasonEnum = pgEnum("token_ledger_reason", [
   "spend_library_listing",    // import/list one video into the Global Video Library
   "spend_playlist",           // curate a playlist — one token PER VIDEO
   "spend_subscription_credit",// applied as a NEGATIVE Stripe customer balance txn
+  "spend_toolkit_access",     // unlock the Creator Toolkit's partner tools for a period
   "admin_revoke",             // manual clawback / attribution correction (negative leg)
 ]);
 
@@ -772,7 +773,7 @@ export const tokenLedger = pgTable("token_ledger", {
   brandReferralId: varchar("brand_referral_id").references(() => brandReferrals.id),
 
   // ── spend provenance ──
-  // spendRefType: 'global_video_listing' | 'playlist' | 'stripe_customer_balance'.
+  // spendRefType: 'global_video_listing' | 'playlist' | 'stripe_customer_balance' | 'toolkit_unlock'.
   // (spendRefType, spendRefId) is UNIQUE, which is what makes a retried spend a no-op
   // instead of a second debit.
   spendRefType: text("spend_ref_type"),

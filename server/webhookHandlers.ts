@@ -10,6 +10,7 @@ import { toCents, centsToAmount, getPlatformCurrency } from './feeConfig';
 import { PLAN_CONFIG, isPlanKey, type PlanKey } from './stripeService';
 import { mintBrandConversionToken } from './wallet';
 import { checkListingCheckout, LISTING_CHECKOUT_PURPOSE } from './libraryCheckout';
+import { checkToolkitCheckout, grantFromCheckout, TOOLKIT_CHECKOUT_PURPOSE, TOOLKIT_MONTH_CENTS } from './toolkitAccess';
 import { LICENSE_FEE } from '@shared/pricing';
 
 export const DEFAULT_PLAN: PlanKey = 'starter';
@@ -258,6 +259,20 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session): Promis
       ...(check.paymentIntentId ? { stripePaymentIntentId: check.paymentIntentId } : {}),
     });
     console.log(`[Webhook] library listing ${listing.id} published (session ${session.id})`);
+    return;
+  }
+
+  // A Creator Toolkit month paid by card. The app confirms it on return too;
+  // this covers the payer who closes the tab on Stripe's page.
+  if (session.mode === 'payment' && session.metadata?.purpose === TOOLKIT_CHECKOUT_PURPOSE) {
+    const currency = getPlatformCurrency();
+    const check = checkToolkitCheckout(session, { amountCents: TOOLKIT_MONTH_CENTS, currency });
+    if (!check.ok) {
+      console.warn(`[Webhook] toolkit unlock session ${session.id} not granted: ${check.reason}`);
+      return;
+    }
+    await grantFromCheckout(session.id, check.userId, currency);
+    console.log(`[Webhook] toolkit unlocked for a month (session ${session.id})`);
     return;
   }
 

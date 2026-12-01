@@ -488,7 +488,8 @@ describe('spendTokens — the double-spend guarantee', () => {
     expect(w.balanceOf('u1')).toBe(5);
   });
 
-  it('classifies reasons: only the three sinks are spendable', () => {
+  it('classifies reasons: only the four sinks are spendable', () => {
+    expect(isSpendReason('spend_toolkit_access')).toBe(true);
     expect(isSpendReason('spend_library_listing')).toBe(true);
     expect(isSpendReason('spend_playlist')).toBe(true);
     expect(isSpendReason('spend_subscription_credit')).toBe(true);

@@ -34,7 +34,10 @@ interface Settings {
 }
 interface Campaign extends Settings {
   id: string; startedAt: string | null; pausedAt: string | null; createdAt: string;
-  totals: { contacts: number; waiting: number; sent: number; joined: number; unsubscribed: number; failed: number; skipped: number; sentToday: number };
+  totals: {
+    contacts: number; waiting: number; sent: number; joined: number; unsubscribed: number; failed: number; skipped: number; sentToday: number;
+    opened: number; sentSinceCounting: number; openedSinceCounting: number;
+  };
   byType: Record<ContactType, number>;
   state: "draft" | "sending" | "paused" | "finished";
   nextSendAt: string | null;
@@ -48,7 +51,7 @@ interface Overview {
 interface ContactRow {
   id: number; position: number; email: string; name: string; company: string | null; type: ContactType;
   status: "queued" | "sending" | "sent" | "failed" | "skipped"; reason: string | null;
-  sentAt: string | null; optedOutAt: string | null; code: string | null; joinedAt: string | null;
+  sentAt: string | null; optedOutAt: string | null; code: string | null; joinedAt: string | null; linkOpenedAt: string | null;
 }
 interface UploadResult { added: number; added_by_type: Record<ContactType, number>; skipped: { email: string; reason: string; detail: string }[] }
 
@@ -62,9 +65,22 @@ const STATE: Record<Campaign["state"], { label: string; className: string }> = {
   finished: { label: "Finished", className: "" },
 };
 
+/**
+ * The click rate: of the invites sent since opens were first counted
+ * (1 Dec 2026), how many people opened their pass link. Earlier invites still
+ * count when opened now, but an open before that day was never recorded.
+ */
+export function clickRateLine(t: { sent: number; sentSinceCounting: number; openedSinceCounting: number }): string {
+  const note = "Clicks are counted from 1 Dec 2026, when someone opens the sign-up page from their pass link.";
+  if (t.sentSinceCounting === 0) return `${note} No invites have gone out since then.`;
+  const pct = Math.round((t.openedSinceCounting / t.sentSinceCounting) * 1000) / 10;
+  return `Click rate ${pct}%: ${t.openedSinceCounting} of the ${t.sentSinceCounting} invited since 1 Dec clicked their pass link. ${t.sent > t.sentSinceCounting ? "Clicks before that day were not recorded." : ""}`.trim();
+}
+
 function contactStatus(c: ContactRow): string {
   if (c.optedOutAt) return "Unsubscribed";
   if (c.joinedAt) return `Joined ${format(new Date(c.joinedAt), "d MMM")}`;
+  if (c.linkOpenedAt) return `Clicked ${format(new Date(c.linkOpenedAt), "d MMM")}`;
   if (c.status === "sent") return `Sent ${c.sentAt ? format(new Date(c.sentAt), "d MMM") : ""}`.trim();
   if (c.status === "sending") return "Sending";
   if (c.status === "failed") return "Didn't send, will retry";
@@ -186,12 +202,16 @@ function CampaignCard({ c, data, open, onToggle }: { c: Campaign; data: Overview
             )}
           </div>
         </div>
-        <div className="grid grid-cols-4 gap-1.5" data-testid="campaign-totals">
+        <div className="grid grid-cols-5 gap-1.5" data-testid="campaign-totals">
           <Stat label="On the list" value={c.totals.contacts} />
           <Stat label="Invited" value={c.totals.sent} />
+          <Stat label="Clicked" value={c.totals.opened} />
           <Stat label="Joined" value={c.totals.joined} />
           <Stat label="Opted out" value={c.totals.unsubscribed} />
         </div>
+        {c.totals.sent > 0 && (
+          <p className="text-xs text-muted-foreground" data-testid="text-click-rate">{clickRateLine(c.totals)}</p>
+        )}
         {offJourneys.length > 0 && (
           <p className="text-xs text-amber-700 dark:text-amber-400" data-testid="text-journey-off">
             The {offJourneys.map((t) => (t === "brand" ? "Brands" : "Creators")).join(" and ")} journey is off, so {offJourneys.map((t) => `${t}s`).join(" and ")} who sign up won't get its emails until it's switched on.
@@ -258,7 +278,7 @@ function ContactList({ c }: { c: Campaign }) {
   const [defaultType, setDefaultType] = useState<ContactType>("creator");
   const [result, setResult] = useState<(UploadResult & { file: string }) | null>(null);
   const [q, setQ] = useState("");
-  const [show, setShow] = useState<"all" | "waiting" | "sent" | "joined" | "unsubscribed">("all");
+  const [show, setShow] = useState<"all" | "waiting" | "sent" | "opened" | "joined" | "unsubscribed">("all");
   const { data: contacts = [], isLoading } = useQuery<ContactRow[]>({ queryKey: contactsKey(c.id) });
 
   const upload = useMutation({
@@ -307,6 +327,7 @@ function ContactList({ c }: { c: Campaign }) {
     return contacts.filter((x) => {
       if (show === "waiting" && !(x.status === "queued" || x.status === "failed")) return false;
       if (show === "sent" && x.status !== "sent") return false;
+      if (show === "opened" && !x.linkOpenedAt && !x.joinedAt) return false;
       if (show === "joined" && !x.joinedAt) return false;
       if (show === "unsubscribed" && !x.optedOutAt && x.reason !== "unsubscribed") return false;
       return !needle || [x.name, x.email, x.company ?? ""].some((v) => v.toLowerCase().includes(needle));
@@ -321,6 +342,7 @@ function ContactList({ c }: { c: Campaign }) {
     { header: "Status", value: (x) => contactStatus(x) },
     { header: "Sent (UTC)", value: (x) => (x.sentAt ? x.sentAt.slice(0, 16).replace("T", " ") : "") },
     { header: "Pass code", value: (x) => x.code ?? "" },
+    { header: "Clicked link (UTC)", value: (x) => (x.linkOpenedAt ? x.linkOpenedAt.slice(0, 16).replace("T", " ") : "") },
     { header: "Joined (UTC)", value: (x) => (x.joinedAt ? x.joinedAt.slice(0, 16).replace("T", " ") : "") },
   ]);
 
@@ -372,6 +394,7 @@ function ContactList({ c }: { c: Campaign }) {
             <SelectItem value="all">Everyone</SelectItem>
             <SelectItem value="waiting">Waiting</SelectItem>
             <SelectItem value="sent">Invited</SelectItem>
+            <SelectItem value="opened">Clicked</SelectItem>
             <SelectItem value="joined">Joined</SelectItem>
             <SelectItem value="unsubscribed">Unsubscribed</SelectItem>
           </SelectContent>
@@ -475,7 +498,7 @@ function EmailEditor({ c, data }: { c: Campaign; data: Overview }) {
           <Label htmlFor={`body-${c.id}`}>Message</Label>
           <Textarea id={`body-${c.id}`} rows={9} value={draft[bodyKey]} onChange={(e) => setDraft({ ...draft, [bodyKey]: e.target.value })} data-testid="input-campaign-body" />
           <p className="text-xs text-muted-foreground">
-            {"{{FirstName}}"} and {"{{CompanyName}}"} are filled in for each person. The pass, its button and the unsubscribe line are added under your message.
+            {"{{FirstName}}"} and {"{{CompanyName}}"} are filled in for each person. Put two asterisks either side of a line to make a **bold sub-heading**. The pass, its button and the unsubscribe line are added under your message.
           </p>
         </div>
         <div className="space-y-1.5">

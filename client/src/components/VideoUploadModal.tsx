@@ -16,7 +16,6 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Progress } from "@/components/ui/progress";
 import {
   Form,
   FormControl,
@@ -53,6 +52,7 @@ import type { Brand } from "@shared/schema";
 import { OverlayComposer } from "@/components/OverlayComposer";
 import { PlacementReview } from "@/components/PlacementReview";
 import { NO_CATALOG_NOTE } from "@shared/detectionNotes";
+import { ScanGalaxy } from "@/components/ScanGalaxy";
 import { videoTooLargeMessage, MAX_VIDEO_UPLOAD_LABEL } from "@shared/uploadLimits";
 
 const videoUploadSchema = z.object({
@@ -445,7 +445,9 @@ export function VideoUploadModal({
           setDetectionJob(job);
           // Placements go to review first: nothing reaches the carousel until
           // someone accepts it. No placements, nothing to review.
-          setTimeout(() => setStep(job.status === "completed" && job.results.length > 0 ? "review" : "carousel"), 600);
+          // Long enough to see the stars light and the count land.
+          const found = job.status === "completed" && job.results.length > 0;
+          setTimeout(() => setStep(found ? "review" : "carousel"), found ? 2200 : 900);
         }
       } catch {
         // keep polling
@@ -965,54 +967,34 @@ export function VideoUploadModal({
         {/* ── STEP: DETECTING ── */}
         {step === "detecting" && (
           <div className="space-y-8 py-4">
-            {/* Animated scanner */}
-            <div className="relative rounded-2xl border bg-gradient-to-br from-primary/5 via-chart-2/5 to-primary/5 p-8 overflow-hidden">
-              {/* Pulse rings */}
-              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div className="h-32 w-32 rounded-full border-2 border-primary/20 animate-ping" style={{ animationDuration: "2.5s" }} />
-              </div>
-
-              <div className="flex flex-col items-center gap-5 relative z-10">
-                <div className="relative">
-                  <div className="h-20 w-20 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-                    <ScanSearch className="h-10 w-10 text-primary" />
-                  </div>
-                  <div className="absolute -inset-2 rounded-2xl border-2 border-primary/30 animate-ping" style={{ animationDuration: "2s" }} />
+            {/* The galaxy turns while the AI scans; when it finishes, a star
+                lights for each product and the headline counts up to the number
+                (client, 1 Dec 2026: "something interesting to look at while
+                waiting"). */}
+            <ScanGalaxy
+              message={SCAN_MESSAGES[scanMsgIdx]}
+              brands={brands.filter((b) => selectedBrands.includes(b.id)).map((b) => b.name)}
+              progress={scanProgress}
+              found={detectionJob && (detectionJob.status === "completed" || detectionJob.status === "failed") ? detectionJob.results.length : null}
+            >
+              {/* A scan usually takes about a minute. After two, offer a way
+                  on: the scan keeps running and its placements wait under
+                  Review AI in the video's Timeline Overlays. */}
+              {scanStartedAt && scanElapsed > 120_000 && (
+                <div data-testid="scan-slow">
+                  <p>This is taking longer than usual.</p>
+                  <button
+                    type="button"
+                    className="mt-1 font-medium text-white underline underline-offset-2"
+                    onClick={() => { clearIntervals(); setStep("carousel"); }}
+                    data-testid="button-skip-scan"
+                  >
+                    Skip and add products by hand
+                  </button>
+                  <p className="mt-1">Anything the AI finds will wait for you under Review AI.</p>
                 </div>
-
-                <div className="text-center space-y-1">
-                  <p className="font-semibold">{SCAN_MESSAGES[scanMsgIdx]}</p>
-                  <p className="text-sm text-muted-foreground">
-                    Scanning {selectedBrands.length} brand{selectedBrands.length !== 1 ? "s" : ""}: {
-                      brands.filter(b => selectedBrands.includes(b.id)).map(b => b.name).join(", ")
-                    }
-                  </p>
-                </div>
-
-                <div className="w-full max-w-xs space-y-1.5">
-                  <Progress value={scanProgress} className="h-1.5" />
-                  <p className="text-xs text-center text-muted-foreground">{scanProgress}%</p>
-                </div>
-
-                {/* A scan usually takes about a minute. After two, offer a way
-                    on: the scan keeps running and its placements wait under
-                    Review AI in the video's Timeline Overlays. */}
-                {scanStartedAt && scanElapsed > 120_000 && (
-                  <div className="text-center text-xs text-muted-foreground" data-testid="scan-slow">
-                    <p>This is taking longer than usual.</p>
-                    <button
-                      type="button"
-                      className="mt-1 font-medium text-primary underline-offset-2 hover:underline"
-                      onClick={() => { clearIntervals(); setStep("carousel"); }}
-                      data-testid="button-skip-scan"
-                    >
-                      Skip and add products by hand
-                    </button>
-                    <p className="mt-1">Anything the AI finds will wait for you under Review AI.</p>
-                  </div>
-                )}
-              </div>
-            </div>
+              )}
+            </ScanGalaxy>
 
             {/* Detected product pills (rolling in) */}
             <div className="space-y-2">

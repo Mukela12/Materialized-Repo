@@ -7,13 +7,18 @@
  * The cards are "backlit": a solid surface with a soft shadow in the card's
  * own colour that brightens and lifts on hover. No gradients.
  *
+ * 1 Dec 2026: the partner tools are locked until a creator unlocks them (a
+ * month by card, or a wallet token); the lock, the prompt and the return from
+ * the payment page are in ToolkitUnlock.tsx. The Challenge and the Awards are
+ * never locked.
+ *
  * 24 Nov 2026: each card can carry an image with a short line that rises over
  * it on hover (always visible where there is no hover, so phones see it), and
  * an announcement bar with running text can sit above the cards.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Check, Copy, Film, Megaphone, Play, Trophy } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Film, LockOpen, Megaphone, Play, Trophy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,10 +28,18 @@ import { apiRequest, queryClient, serverMessage } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
 import { copyText } from "@/lib/clipboard";
 import { TONES } from "@/components/CreatorDashboard";
-import type { Announcement, AwardsBanner, ChallengeCard, ToolCard } from "@shared/creatorToolkit";
+import {
+  JingleLock, LockedVoucher, UnlockDialog, periodLabel, untilLabel, useJingleOnView, useToolkitCheckoutReturn,
+  type JingleLockHandle, type UnlockOffer,
+} from "@/components/ToolkitUnlock";
+import type { Announcement, AwardsBanner, ChallengeCard, ToolCard, ToolkitAccess } from "@shared/creatorToolkit";
 
 export interface ToolkitView {
-  tools: (ToolCard & { slot: number })[];
+  /** A locked card comes without its video, voucher code or link. */
+  tools: (ToolCard & { slot: number; locked?: boolean; hasVoucher?: boolean })[];
+  /** Whether this viewer has the partner tools, and until when if they unlocked them. */
+  access?: ToolkitAccess;
+  unlock?: UnlockOffer;
   challenge: ChallengeCard;
   awards: AwardsBanner;
   announcement?: Announcement | null;
@@ -166,6 +179,56 @@ function ToolCardView({ tool, tone }: { tool: ToolkitView["tools"][number]; tone
               {tool.ctaLabel || "Sign up"}
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
+          </Button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/**
+ * A tool the viewer hasn't unlocked: its picture dimmed under the padlock,
+ * its name and line, and one button. The whole card opens the unlock prompt,
+ * and the padlock swings when the card is hovered, focused or first seen.
+ */
+function LockedToolCardView({ tool, tone, offer, onUnlock }: { tool: ToolkitView["tools"][number]; tone: Tone; offer: UnlockOffer; onUnlock: () => void }) {
+  const g = glow(tone);
+  const card = useRef<HTMLElement>(null);
+  const lock = useRef<JingleLockHandle>(null);
+  useJingleOnView(card, lock);
+  const jingle = () => lock.current?.jingle();
+  return (
+    <article
+      {...g}
+      ref={card}
+      className={cn(g.className, "cursor-pointer")}
+      onClick={onUnlock}
+      onMouseEnter={jingle}
+      onFocus={jingle}
+      data-testid={`card-toolkit-tool-${tool.slot}`}
+      data-locked="true"
+    >
+      <div className="relative aspect-video w-full overflow-hidden bg-[color-mix(in_srgb,var(--tl)_16%,hsl(var(--muted)))]">
+        {tool.posterUrl && <img src={tool.posterUrl} alt="" className="h-full w-full scale-105 object-cover blur-[2px] brightness-[0.55] saturate-[0.85]" loading="lazy" />}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <JingleLock ref={lock} size={60} />
+        </div>
+      </div>
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <div>
+          <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[color:var(--tl)] dark:text-[color:var(--td)]">Creator tool</p>
+          <h3 className="mt-1 text-base font-semibold tracking-tight">{tool.name}</h3>
+          {tool.tagline && <p className="mt-1 text-sm text-muted-foreground">{tool.tagline}</p>}
+        </div>
+        <div className="mt-auto space-y-2">
+          {tool.hasVoucher && <LockedVoucher />}
+          <Button
+            type="button"
+            className="w-full rounded-full transition-transform duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+            onClick={(e) => { e.stopPropagation(); onUnlock(); }}
+            data-testid={`button-toolkit-unlock-${tool.slot}`}
+          >
+            Unlock for ${offer.priceUsd} or {offer.tokens === 1 ? "a token" : `${offer.tokens} tokens`}
           </Button>
         </div>
       </div>
@@ -325,6 +388,8 @@ export function AnnouncementBar({ a }: { a: Announcement }) {
 
 export function CreatorToolkit({ email, onEnterChallenge }: { email: string; onEnterChallenge: () => void }) {
   const { data, isLoading, isError } = useQuery<ToolkitView>({ queryKey: ["/api/toolkit"] });
+  const [unlocking, setUnlocking] = useState(false);
+  useToolkitCheckoutReturn();
   if (isError) return null;
   if (isLoading || !data) {
     return (
@@ -335,17 +400,35 @@ export function CreatorToolkit({ email, onEnterChallenge }: { email: string; onE
   }
   const cards = data.tools.length + (data.challenge.enabled ? 1 : 0);
   if (cards === 0 && !data.awards.enabled && !data.announcement) return null;
+  const access = data.access;
+  const offer = data.unlock;
+  // Someone who bought their way in sees how long they have, and can add to it.
+  const bought = !!(offer && access?.reason === "unlock" && access.until && data.tools.length > 0);
   return (
     <section className="space-y-4" aria-labelledby="toolkit-heading" data-testid="section-creator-toolkit">
-      <h2 id="toolkit-heading" className="text-base font-semibold tracking-tight">Creator Toolkit</h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <h2 id="toolkit-heading" className="text-base font-semibold tracking-tight">Creator Toolkit</h2>
+        {bought && (
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground" data-testid="text-toolkit-unlocked-until">
+            <LockOpen className="h-3.5 w-3.5" aria-hidden="true" />
+            Unlocked until {untilLabel(access!.until!)}
+            <button type="button" onClick={() => setUnlocking(true)} className="font-medium text-foreground underline-offset-2 hover:underline" data-testid="button-toolkit-extend">
+              Add {periodLabel(offer!.days)}
+            </button>
+          </p>
+        )}
+      </div>
       {data.announcement && <AnnouncementBar a={data.announcement} />}
       {cards > 0 && (
         <div className={cn("grid gap-4", cards === 1 ? "sm:grid-cols-2 lg:grid-cols-3" : cards === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3")}>
-          {data.tools.map((t, i) => <ToolCardView key={t.slot} tool={t} tone={TONES[i === 0 ? 0 : 1]} />)}
+          {data.tools.map((t, i) => (t.locked && offer
+            ? <LockedToolCardView key={t.slot} tool={t} tone={TONES[i === 0 ? 0 : 1]} offer={offer} onUnlock={() => setUnlocking(true)} />
+            : <ToolCardView key={t.slot} tool={t} tone={TONES[i === 0 ? 0 : 1]} />))}
           {data.challenge.enabled && <ChallengeCardView data={data} tone={TONES[4]} onEnter={onEnterChallenge} />}
         </div>
       )}
       {data.awards.enabled && <AwardsBannerView awards={data.awards} registeredHandle={data.registeredHandle} email={email} />}
+      {offer && access && <UnlockDialog open={unlocking} onOpenChange={setUnlocking} offer={offer} access={access} />}
     </section>
   );
 }

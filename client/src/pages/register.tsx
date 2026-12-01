@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -56,6 +56,21 @@ export default function Register() {
   const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
   const invitedCode = (params.get("code") ?? "").trim();
   const invitedRole = params.get("role") ?? "";
+
+  // Tell the server a pass link was opened, once per visit, so an invite
+  // campaign can show how many people clicked through. Nothing rides on it.
+  useEffect(() => {
+    if (!invitedCode) return;
+    try {
+      const key = `mtz-invite-opened:${invitedCode}`;
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch { /* private window: count it anyway */ }
+    fetch("/api/invites/opened", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: invitedCode }), keepalive: true,
+    }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const form = useForm<FormData>({
     resolver: zodResolver(schema),

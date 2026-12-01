@@ -30,6 +30,7 @@ export type WalletReason =
   | "spend_library_listing"
   | "spend_playlist"
   | "spend_subscription_credit"
+  | "spend_toolkit_access"
   | "admin_revoke";
 
 /** One append-only ledger row, as returned by GET /api/wallet. */
@@ -188,6 +189,7 @@ export function reasonLabel(reason: WalletReason): string {
     case "spend_library_listing":    return "Global Library listing";
     case "spend_playlist":           return "Playlist published";
     case "spend_subscription_credit":return "Applied to subscription";
+    case "spend_toolkit_access":     return "Creator Toolkit unlocked";
     case "admin_revoke":             return "Adjustment (debit)";
     default:                         return reason;
   }

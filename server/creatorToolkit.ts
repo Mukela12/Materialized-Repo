@@ -9,9 +9,10 @@
  */
 import { sql } from "drizzle-orm";
 import {
-  DEFAULT_TOOLKIT, toolkitSchema, challengeStatus, judgingWindow, toolIsLive, announcementIsLive,
+  DEFAULT_TOOLKIT, TOOLKIT_UNLOCK_OFFER, toolkitSchema, challengeStatus, judgingWindow, toolIsLive, announcementIsLive, lockedTool,
   type CreatorToolkit,
 } from "@shared/creatorToolkit";
+import { toolkitAccessFor, unlockReport } from "./toolkitAccess";
 
 const KEY = "creator_toolkit";
 type Db = { execute: (q: any) => Promise<{ rows: any[] }> };
@@ -37,17 +38,24 @@ export async function saveToolkit(value: CreatorToolkit, by: string): Promise<vo
  * What a creator's homepage gets: only live tool cards (with their position,
  * which the click counter is keyed by), the challenge and the awards, the
  * calendar, and the viewer's own entry and registration.
+ *
+ * A viewer the tools are locked for gets each card's name, line and image,
+ * and never its video, voucher code or link (server/toolkitAccess.ts).
  */
 export async function toolkitForViewer(userId: string, now: Date = new Date()) {
   const t = await getToolkit();
   const status = challengeStatus(now);
   const d = await db();
-  const [entries, reg] = await Promise.all([
+  const [entries, reg, access] = await Promise.all([
     d.execute(sql`select id, title from videos where creator_id = ${userId} and challenge_month = ${status.month} order by created_at`),
     d.execute(sql`select handle from film_award_registrations where user_id = ${userId}`),
+    toolkitAccessFor(userId, t.lockTools),
   ]);
+  const live = t.tools.map((tool, i) => ({ ...tool, slot: i })).filter(toolIsLive);
   return {
-    tools: t.tools.map((tool, i) => ({ ...tool, slot: i })).filter(toolIsLive),
+    tools: access.unlocked ? live.map((tool) => ({ ...tool, locked: false as const, hasVoucher: tool.voucherCode.trim() !== "" })) : live.map(lockedTool),
+    access,
+    unlock: TOOLKIT_UNLOCK_OFFER,
     challenge: t.challenge,
     awards: t.awards,
     announcement: announcementIsLive(t.announcement) ? t.announcement : null,
@@ -57,11 +65,15 @@ export async function toolkitForViewer(userId: string, now: Date = new Date()) {
   };
 }
 
-/** Count a click on tool card `slot` and return where it goes, or null for no live card there. */
+/**
+ * Count a click on tool card `slot` and return where it goes, null for no
+ * live card there, or "locked" for a viewer who hasn't unlocked the tools.
+ */
 export async function recordToolClick(slot: number, userId: string | null): Promise<string | null> {
   const t = await getToolkit();
   const tool = t.tools[slot];
   if (!tool || !toolIsLive(tool)) return null;
+  if (t.lockTools && !(userId && (await toolkitAccessFor(userId, true)).unlocked)) return "locked";
   await (await db()).execute(sql`insert into toolkit_clicks (tool_name, link_url, user_id) values (${tool.name}, ${tool.linkUrl}, ${userId})`);
   return tool.linkUrl;
 }
@@ -110,7 +122,8 @@ export async function toolkitReport(month: string, now: Date = new Date()) {
   if (!w) return null;
   const to = w.to.getTime() > now.getTime() ? now : w.to;
   const d = await db();
-  const [clicks, regs, entries] = await Promise.all([
+  const [unlocks, clicks, regs, entries] = await Promise.all([
+    unlockReport(),
     d.execute(sql`
       select tool_name, count(*)::int as total,
         count(*) filter (where created_at >= localtimestamp - interval '30 days')::int as last30
@@ -141,6 +154,7 @@ export async function toolkitReport(month: string, now: Date = new Date()) {
     .sort((a, b) => b.total - a.total || b.sales - a.sales || b.clicks - a.clicks || String(a.title).localeCompare(String(b.title)));
   return {
     month,
+    unlocks,
     window: { from: w.from.toISOString(), to: w.to.toISOString() },
     clicks: clicks.rows as { tool_name: string; total: number; last30: number }[],
     registrations: regs.rows as { email: string; handle: string; created_at: string; display_name: string; role: string }[],

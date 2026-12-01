@@ -181,3 +181,66 @@ describe("wiring", () => {
     expect(read("server/index.ts")).toMatch(/name: "invite-campaigns",\s*schedule: process\.env\.INVITE_CAMPAIGN_CRON \|\| "0 \* \* \* \*"/);
   });
 });
+
+describe("the invite a new campaign starts with", () => {
+  const settings = { ...DEFAULTS, postalAddress: "ONE30M LLC, 1 Main St" };
+  const base = { settings, code: "ABCD-1234", useBy: new Date("2026-12-31T05:00:00Z"), origin: "https://www.mtrlzd.com", unsubscribeUrl: "https://www.mtrlzd.com/unsubscribe/t" };
+
+  it("says what a creator gets under bold sub-headings, the Toolkit and tokens among them", () => {
+    const r = renderInvite({ ...base, contact: { name: "Ana Diaz", email: "ana@x.com", type: "creator", company: null } });
+    for (const h of ["What you get as a Creator", "Shoppable videos", "Credit for every sale", "The Creator Toolkit", "Tokens for tagging brands"]) {
+      expect(r.html).toContain(`<strong>${h}</strong>`);
+      expect(r.text).toContain(h);
+    }
+    expect(r.text).not.toContain("**");
+    expect(r.html).not.toContain("**");
+    expect(r.text).toContain("Hi Ana,");
+  });
+
+  it("says what a brand gets, by its name", () => {
+    const r = renderInvite({ ...base, contact: { name: "Acme Studio", email: "pr@acme.com", type: "brand", company: null } });
+    expect(r.html).toContain("<strong>What Acme Studio gets as a Brand</strong>");
+    for (const h of ["Your catalog, shoppable", "Creators and publishers", "Sales you can trace"]) expect(r.html).toContain(`<strong>${h}</strong>`);
+    expect(r.text).not.toContain("**");
+  });
+
+  it("stays inside the length an admin may save, with no dashes or emoji in it", () => {
+    for (const body of [DEFAULTS.creatorBody, DEFAULTS.brandBody]) {
+      expect(body.length).toBeLessThan(3000);
+      expect(body).not.toMatch(/[\u2014\u2013]/);
+      expect(body).not.toMatch(/\p{Extended_Pictographic}/u);
+    }
+    expect("error" in checkSettings({ ...settings })).toBe(false);
+  });
+});
+
+describe("who clicked their pass link", () => {
+  const store = require("fs").readFileSync(require("path").join(__dirname, "../../server/inviteCampaignStore.ts"), "utf8");
+  const routes = require("fs").readFileSync(require("path").join(__dirname, "../../server/routes.ts"), "utf8");
+  const register = require("fs").readFileSync(require("path").join(__dirname, "../../client/src/pages/register.tsx"), "utf8");
+
+  it("is recorded by the sign-up page, not by a redirect in the email", () => {
+    const r = renderInvite({
+      settings: { ...DEFAULTS, postalAddress: "x" }, code: "ABCD-1234", useBy: new Date("2026-12-31T05:00:00Z"), origin: "https://www.mtrlzd.com",
+      unsubscribeUrl: "https://www.mtrlzd.com/unsubscribe/t", contact: { name: "Ana", email: "a@x.com", type: "creator", company: null },
+    });
+    expect(r.signupUrl).toBe("https://www.mtrlzd.com/register?code=ABCD-1234&role=creator");
+    expect(r.html).toContain('href="https://www.mtrlzd.com/register?code=ABCD-1234&amp;role=creator"');
+    expect(register).toContain('fetch("/api/invites/opened"');
+    expect(register).toContain("sessionStorage.getItem(key)");
+  });
+
+  it("answers the same whether or not the code exists, and only marks invites that were sent", () => {
+    const block = routes.slice(routes.indexOf('app.post("/api/invites/opened"'), routes.indexOf('app.post("/api/email/unsubscribe/:token"'));
+    expect(block).toContain("res.status(204).end();");
+    expect(block).not.toMatch(/res\.status\(40[0-9]\)/);
+    expect(store).toMatch(/link_opened_at = coalesce\(c\.link_opened_at, now\(\)\), link_opens = c\.link_opens \+ 1/);
+    expect(store).toContain("c.status = 'sent'");
+  });
+
+  it("the click rate is over invites sent since clicks were first counted", () => {
+    expect(store).toContain('export const OPENS_COUNTED_FROM = "2026-12-01";');
+    expect(store).toContain("as opened_since_counting");
+    expect(store).toContain("as sent_since_counting");
+  });
+});

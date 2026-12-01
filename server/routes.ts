@@ -1589,10 +1589,81 @@ export async function registerRoutes(
       const { recordToolClick } = await import("./creatorToolkit");
       const to = await recordToolClick(slot, (req.session as any)?.userId ?? null);
       if (!to) return res.status(404).send("This offer has ended");
+      // Locked for this viewer: back to the dashboard, where the unlock is.
+      if (to === "locked") return res.redirect(302, `${publicOrigin(req)}/creator`);
       res.redirect(302, to);
     } catch (error) {
       console.error("Toolkit click error:", error);
       res.status(500).send("Something went wrong");
+    }
+  });
+
+  // ─── Unlocking the Toolkit's partner tools (client, 1 Dec 2026) ────────────
+  // $15 by card for a month, or one wallet token for three. The price is the
+  // server's constant; nothing about it comes from the request. Rules and the
+  // checks are in server/toolkitAccess.ts.
+  app.post("/api/toolkit/unlock/checkout", async (req, res) => {
+    try {
+      const sessionUserId = (req.session as any)?.userId;
+      if (!sessionUserId) return res.status(401).json({ error: "Authentication required" });
+      const user = await storage.getUser(sessionUserId);
+      if (!user) return res.status(401).json({ error: "User not found" });
+      const { TOOLKIT_CHECKOUT_PURPOSE, TOOLKIT_MONTH_CENTS } = await import("./toolkitAccess");
+      const origin = publicOrigin(req);
+      const session = await stripeService.createPlatformFeeCheckout({
+        amountCents: TOOLKIT_MONTH_CENTS,
+        currency: getPlatformCurrency(),
+        productName: "Creator Toolkit, one month",
+        customerId: user.stripeCustomerId ?? null,
+        customerEmail: user.email ?? null,
+        successUrl: `${origin}/creator?toolkit_session={CHECKOUT_SESSION_ID}`,
+        cancelUrl: `${origin}/creator?toolkit_cancelled=1`,
+        metadata: { purpose: TOOLKIT_CHECKOUT_PURPOSE, userId: user.id },
+        // Collapses a double click into one session; a later retry gets a new one.
+        idempotencyKey: `toolkit-unlock-${user.id}-${Math.floor(Date.now() / 60_000)}`,
+      });
+      res.json({ checkoutUrl: session.url });
+    } catch (error) {
+      console.error("Toolkit checkout error:", error);
+      res.status(500).json({ error: "Couldn't start the card payment" });
+    }
+  });
+
+  // Back from Stripe Checkout: switch the tools on if, and only if, Stripe says
+  // this session paid the full price for this user. The webhook does the same.
+  app.post("/api/toolkit/unlock/confirm", async (req, res) => {
+    try {
+      const sessionUserId = (req.session as any)?.userId;
+      if (!sessionUserId) return res.status(401).json({ error: "Authentication required" });
+      const sessionId = typeof req.body?.sessionId === "string" ? req.body.sessionId : "";
+      if (!sessionId.startsWith("cs_")) return res.status(400).json({ error: "Missing checkout session" });
+      const { checkToolkitCheckout, grantFromCheckout, TOOLKIT_MONTH_CENTS } = await import("./toolkitAccess");
+      const session = await stripeService.retrieveCheckoutSession(sessionId);
+      const currency = getPlatformCurrency();
+      const check = checkToolkitCheckout(session, { amountCents: TOOLKIT_MONTH_CENTS, currency, userId: sessionUserId });
+      if (!check.ok) return res.status(402).json({ error: "Payment not completed", reason: check.reason });
+      const until = await grantFromCheckout(session.id, sessionUserId, currency);
+      res.json({ success: true, until: until ? new Date(until).toISOString() : null });
+    } catch (error) {
+      console.error("Toolkit checkout confirm error:", error);
+      res.status(500).json({ error: "Couldn't confirm the payment" });
+    }
+  });
+
+  // Unlock with a wallet token. The wallet debited is always the session
+  // user's, never an id from the request.
+  app.post("/api/toolkit/unlock/tokens", async (req, res) => {
+    try {
+      const sessionUserId = (req.session as any)?.userId;
+      if (!sessionUserId) return res.status(401).json({ error: "Authentication required" });
+      const seenUntil = typeof req.body?.seenUntil === "string" ? req.body.seenUntil : null;
+      const { unlockWithTokens } = await import("./toolkitAccess");
+      const r = await unlockWithTokens(sessionUserId, seenUntil);
+      if (!r.ok) return res.status(r.status).json({ error: r.error, balance: r.balance, required: r.required, until: r.until });
+      res.json({ success: true, until: r.until, alreadyPaid: r.alreadyPaid });
+    } catch (error) {
+      console.error("Toolkit token unlock error:", error);
+      res.status(500).json({ error: "Couldn't unlock the Toolkit" });
     }
   });
 
@@ -3119,6 +3190,23 @@ export async function registerRoutes(
     if (!p) return res.status(404).json({ error: "This link isn't valid any more." });
     res.json(p);
   });
+  // The sign-up page loaded with a pass code in the link: if the code came
+  // from an invite campaign, that invite's link was opened (client, 1 Dec 2026:
+  // "Is there any way we can track CTR?"). Always 204, so it says nothing
+  // about whether a code exists.
+  app.post("/api/invites/opened", async (req, res) => {
+    try {
+      const code = typeof req.body?.code === "string" ? req.body.code : "";
+      if (code) {
+        const { recordInviteOpen } = await import("./inviteCampaignStore");
+        await recordInviteOpen(code);
+      }
+    } catch (error) {
+      console.error("Invite open error:", error);
+    }
+    res.status(204).end();
+  });
+
   app.post("/api/email/unsubscribe/:token", async (req, res) => {
     const { setOptOut } = await import("./journeyStore");
     if (!(await setOptOut(req.params.token, true))) return res.status(404).json({ error: "This link isn't valid any more." });
