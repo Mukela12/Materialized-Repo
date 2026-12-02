@@ -26,6 +26,8 @@ import {
   DASHBOARD_CURRENCIES, formatWatchDuration, pctChange,
   type CreatorDashboard as Dashboard, type DashboardAudience, type DashboardCurrency, type DashboardProduct, type DashboardSeriesPoint, type DashboardViewSource,
 } from "@shared/creatorDashboard";
+import { THUMB_ZOOM } from "@/lib/thumbZoom";
+import { SampleTag } from "@/components/SampleTag";
 
 const DAY = 86_400_000;
 type Preset = "1d" | "7d" | "30d" | "custom";
@@ -554,9 +556,9 @@ function VideoTable({ d, money }: { d: Dashboard; money: { exact: (c: number) =>
         {/* Phones: one card per video, stats two by two. */}
         <ul className="mt-3 divide-y md:hidden" data-testid="list-dashboard-videos">
           {d.videos.map((v) => (
-            <li key={v.videoId} className="px-4 py-3">
+            <li key={v.videoId} className="group/vid px-4 py-3">
               <div className="flex items-center gap-3">
-                {v.thumbnailUrl ? <img src={v.thumbnailUrl} alt="" className="h-10 w-10 shrink-0 rounded-md object-cover" loading="lazy" /> : <div className="h-10 w-10 shrink-0 rounded-md bg-muted" />}
+                {v.thumbnailUrl ? <img src={v.thumbnailUrl} alt="" className={`h-10 w-10 shrink-0 rounded-md object-cover ${THUMB_ZOOM}`} loading="lazy" /> : <div className="h-10 w-10 shrink-0 rounded-md bg-muted" />}
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{v.title}</p>
                   <p className="truncate text-[11px] text-muted-foreground">{sub(v)}</p>
@@ -590,10 +592,10 @@ function VideoTable({ d, money }: { d: Dashboard; money: { exact: (c: number) =>
             </thead>
             <tbody className="divide-y">
               {d.videos.map((v) => (
-                <tr key={v.videoId} className="hover:bg-muted/40">
+                <tr key={v.videoId} className="group/vid hover:bg-muted/40">
                   <td className="max-w-[280px] px-5 py-2.5">
                     <div className="flex items-center gap-3">
-                      {v.thumbnailUrl ? <img src={v.thumbnailUrl} alt="" className="h-9 w-9 shrink-0 rounded-md object-cover" loading="lazy" /> : <div className="h-9 w-9 shrink-0 rounded-md bg-muted" />}
+                      {v.thumbnailUrl ? <img src={v.thumbnailUrl} alt="" className={`h-9 w-9 shrink-0 rounded-md object-cover ${THUMB_ZOOM}`} loading="lazy" /> : <div className="h-9 w-9 shrink-0 rounded-md bg-muted" />}
                       <div className="min-w-0">
                         <p className="truncate font-medium">{v.title}</p>
                         <p className="truncate text-[11px] text-muted-foreground">{sub(v)}</p>
@@ -672,7 +674,7 @@ export function PerformanceDashboard({ audience }: { audience: DashboardAudience
     <section className="space-y-4" aria-labelledby="creator-dashboard-title" data-testid="section-creator-dashboard">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h2 id="creator-dashboard-title" className="text-lg font-semibold tracking-tight">Performance</h2>
+          <h2 id="creator-dashboard-title" className="flex items-center gap-2 text-lg font-semibold tracking-tight">Performance{data?.sample && <SampleTag />}</h2>
           <p className="text-sm text-muted-foreground">
             {data ? `${format(new Date(data.period.from), "d MMM")} to ${format(new Date(new Date(data.period.to).getTime() - 1), "d MMM yyyy")}, averages per video across ${data.videoCount} ${data.videoCount === 1 ? copy.videos.replace(/^videos/, "video") : copy.videos}` : "Averages per video for the period you pick"}
           </p>

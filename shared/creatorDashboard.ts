@@ -134,6 +134,11 @@ export interface DashboardViewSource {
 
 export interface CreatorDashboard {
   audience: DashboardAudience;
+  /**
+   * True when the figures are made up for a demo account (users.sample_stats,
+   * server/sampleStats.ts) and not the account's own. The pages label it.
+   */
+  sample?: boolean;
   period: {
     from: string;
     to: string;

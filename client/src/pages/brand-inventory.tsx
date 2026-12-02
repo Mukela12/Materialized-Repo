@@ -43,6 +43,8 @@ import { exportToCsv } from "@/lib/exportCsv";
 import { TableToolbar } from "@/components/TableToolbar";
 import { ArrowDownUp } from "lucide-react";
 import { videoDeliveryUrl } from "@shared/videoDelivery";
+import { BookingConnectCard } from "@/components/BookingConnectCard";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 
 const PLATFORMS = [
   { id: "shopify",     label: "Shopify",      placeholder: "shpat_xxxxxxxxxxxxxxxxxxxx",        Icon: SiShopify,     color: "#96bf48", supported: true  },
@@ -430,6 +432,7 @@ export default function BrandInventory() {
   const [storeUrlInput, setStoreUrlInput] = useState("");
   const [secretInput, setSecretInput] = useState("");
   const [shopifyWebhookSecretInput, setShopifyWebhookSecretInput] = useState("");
+  const { data: me } = useCurrentUser();
   const [selectedPlatform, setSelectedPlatform] = useState<PlatformId | null>(null);
   const [addProductOpen, setAddProductOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -891,6 +894,10 @@ export default function BrandInventory() {
           )}
         </CardContent>
       </Card>
+
+      {/* Hotels: their booking platform. A preview, admin accounts only (the
+          server refuses everyone else too). */}
+      {me?.isAdmin && <BookingConnectCard />}
 
       <Card>
         <CardHeader className="flex flex-col gap-4">

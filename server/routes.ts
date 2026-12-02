@@ -18,6 +18,7 @@ import { generateFeeInvoice, finalizeFeeInvoice } from "./feeInvoicing";
 import { quoteCheckout, checkoutIdempotencyKey, parsePriceToCents } from "./inVideoCheckout";
 import { publicOrigin } from "./publicOrigin";
 import { registerWinkRoutes } from "./winkRoutes";
+import { registerBookingConnectionRoutes } from "./bookingConnection";
 import {
   sniffFontFormat, sanitiseFontLabel, customFontKey, FONT_FORMATS, MAX_FONT_BYTES,
 } from "@shared/brandFonts";
@@ -1178,6 +1179,10 @@ export async function registerRoutes(
         return res.status(401).json({ error: "User not found" });
       }
 
+      if ((user as any).sampleStats) {
+        const { sampleAllTime } = await import("./sampleStats");
+        return res.json(sampleAllTime(user.id, "creator"));
+      }
       const stats = await storage.getVideoStats(user.id);
 
       // Scope all detailed aggregations to this creator's videos.
@@ -1299,6 +1304,10 @@ export async function registerRoutes(
         return res.status(401).json({ error: "User not found" });
       }
 
+      if ((user as any).sampleStats) {
+        const { sampleAllTime } = await import("./sampleStats");
+        return res.json({ ...sampleAllTime(user.id, "publisher"), isPublisherView: true });
+      }
       // Scope all publisher aggregations to this affiliate's events only.
       const scope = { type: "publisher" as const, affiliateId: user.id };
       const { viewsByDay, viewsByHour } = await storage.getAnalyticsTimeSeries(scope);
@@ -1714,7 +1723,11 @@ export async function registerRoutes(
       if (!audience) return res.status(400).json({ error: "Unknown dashboard" });
       const q = parseDashboardQuery(req.query as Record<string, unknown>);
       if (!q.ok) return res.status(400).json({ error: q.error });
-      res.json(await performanceDashboard({ audience, userId: user.id }, q.value));
+      const real = await performanceDashboard({ audience, userId: user.id }, q.value);
+      if (!(user as any).sampleStats) return res.json(real);
+      // A demo account: made-up figures over its own videos, labelled as such.
+      const { sampleDashboard } = await import("./sampleStats");
+      res.json(sampleDashboard(real, user.id, await carouselProductNames(user.id)));
     } catch (error) {
       console.error("Performance dashboard error:", error);
       res.status(500).json({ error: "Failed to load the dashboard" });
@@ -4378,6 +4391,8 @@ export async function registerRoutes(
 
   // WINK hotels on videos: search, add to a carousel, and the BOOK NOW redirect.
   registerWinkRoutes(app);
+  // A hotel's own booking platform: a preview, admin accounts only.
+  registerBookingConnectionRoutes(app);
 
   app.get("/api/videos/:id/overlays", async (req, res) => {
     try {
@@ -6522,6 +6537,7 @@ export async function registerRoutes(
         displayName: users.displayName,
         role: users.role,
         isAdmin: users.isAdmin,
+        sampleStats: users.sampleStats,
         freeAccess: users.freeAccess,
         /* So the client can see at a glance who converts, and when. A free
            account with no date is a permanent comp; one with a date is a
@@ -7728,8 +7744,10 @@ export async function registerRoutes(
   app.patch("/api/admin/users/:id", requireAdmin, async (req, res) => {
     try {
       const { id } = req.params;
-      const { role, isAdmin, freeAccess, commissionRateOverride } = req.body;
+      const { role, isAdmin, freeAccess, commissionRateOverride, sampleStats } = req.body;
       const patch: any = { role, isAdmin, freeAccess };
+      // Sample figures on the account's dashboard, for demos (server/sampleStats.ts).
+      if (typeof sampleStats === "boolean") patch.sampleStats = sampleStats;
       if ("commissionRateOverride" in (req.body ?? {})) {
         if (commissionRateOverride === null || commissionRateOverride === "") {
           patch.commissionRateOverride = null;
@@ -8804,6 +8822,9 @@ export async function registerRoutes(
         // the commercial relationship must be disclosed wherever a property
         // is promoted, so the card says so itself and no creator has to.
         affiliate: o.source === "wink",
+        // A hotel's BOOK NOW opens its booking page over the video (see
+        // openBook in the page), when the player is big enough to book in.
+        booking: o.source === "wink" && !!o.productUrl,
         // A link with no price and its own button text (the client's APPLY NOW
         // to the sign-up page) gets a button too, which just opens the link.
         linkButton: !(o.priceCents != null && o.priceCents > 0) && !!o.buttonLabel && !!o.productUrl,
@@ -8932,8 +8953,12 @@ export async function registerRoutes(
     #carousel.fade-b{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 28px),transparent)}
     #carousel.fade-t{-webkit-mask-image:linear-gradient(180deg,transparent,#000 28px);mask-image:linear-gradient(180deg,transparent,#000 28px)}
     #carousel.fade-t.fade-b{-webkit-mask-image:linear-gradient(180deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(180deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
-    .buy-btn{margin-top:8px;width:100%;height:var(--btn-h,24px);display:flex;align-items:center;justify-content:center;border:0;padding:0 8px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 2px rgba(0,0,0,.3);transition:filter .2s,transform .2s,background-color .2s}
-    .buy-btn:active{transform:scale(.97)}
+    .buy-btn{margin-top:8px;width:100%;height:var(--btn-h,24px);display:flex;align-items:center;justify-content:center;border:0;padding:0 8px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 2px rgba(0,0,0,.3);transition:filter .2s,transform .18s cubic-bezier(.2,.8,.2,1),background-color .12s ease-out,color .12s ease-out}
+    /* Hovered, the button grows and flicks to its hover colours (client, 2 Dec
+       2026). The colours are per video, from embedCarouselCss. Only where there
+       is a real pointer: on a phone a hover state sticks after the tap. */
+    @media (hover:hover){.buy-btn:hover,.product-card:hover span.buy-btn{transform:scale(1.06)}}
+    .buy-btn:active,.product-card:active span.buy-btn{transform:scale(.97)}
     /* The end-of-video list (commerce off): the last frame frosted, a small
        heading, one glass row per product. */
     #end-list{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;padding:var(--edge,12px);background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.78));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);overflow-y:auto;animation:mtz-fade .4s ease-out}
@@ -8968,6 +8993,28 @@ export async function registerRoutes(
     #pay-inner{background:#fff;border-radius:10px;max-width:460px;margin:26px auto;overflow:hidden}
     #pay-err{color:#fff;text-align:center;font-size:12px;padding:18px;font-family:-apple-system,sans-serif}
     #pay-note{display:none;color:#fff;text-align:center;font-size:12px;margin:22px auto -14px;max-width:460px;font-family:-apple-system,sans-serif;opacity:.85}
+    /* In-video booking (client, 2 Dec 2026): BOOK NOW on a hotel card opens the
+       hotel's booking page over the video, inside the same frame, as checkout
+       does for a product. The page is the booking partner's own, so dates,
+       rooms and payment are theirs; the bar above it is ours. */
+    #book{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;background:#0c0e10;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    #book.open{display:flex;animation:mtz-book-in .22s cubic-bezier(.2,.8,.2,1)}
+    @keyframes mtz-book-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    #book-bar{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 8px 6px 12px;color:#fff;border-bottom:1px solid rgba(255,255,255,.12)}
+    #book-name{flex:1 1 auto;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #book-aff{flex:0 0 auto;font-size:10px;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.85)}
+    #book-out{flex:0 0 auto;font-size:11px;color:rgba(255,255,255,.8);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+    #book-out:hover{color:#fff}
+    #book-close{flex:0 0 auto;border:0;background:rgba(255,255,255,.92);color:#111;border-radius:999px;width:28px;height:28px;font-size:16px;line-height:1;cursor:pointer}
+    #book-close:focus-visible,#book-out:focus-visible{outline:2px solid #fff;outline-offset:2px}
+    #book-body{position:relative;flex:1 1 auto;min-height:0;background:#fff}
+    #book-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+    #book-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#555;font-size:12px;gap:10px}
+    #book-load.done{display:none}
+    #book-load i{width:16px;height:16px;border-radius:50%;border:2px solid rgba(0,0,0,.15);border-top-color:#111;animation:mtz-book-spin .8s linear infinite}
+    @keyframes mtz-book-spin{to{transform:rotate(360deg)}}
+    @media (max-width:419px){#book-aff{display:none}}
+    @media (prefers-reduced-motion:reduce){#book.open{animation:none}#book-load i{animation:none}.buy-btn{transition:none}}
     /* ── This video's carousel styling, generated from the brand kit and any
           per-video override. Everything below has been through
           sanitiseSettings; see server/embedCarousel.ts. ─────────────────── */
@@ -8990,6 +9037,18 @@ ${embedCarouselCss(carousel)}
       <div id="pay-note"></div>
       <div id="pay-inner"><div id="checkout"></div></div>
       <div id="pay-err" style="display:none"></div>
+    </div>
+    <div id="book" role="dialog" aria-modal="true" aria-label="Book your stay">
+      <div id="book-bar">
+        <span id="book-name"></span>
+        <span id="book-aff" title="Paid link: bookings through it earn a commission">Affiliate link</span>
+        <a id="book-out" target="_blank" rel="noopener">Open in a new tab</a>
+        <button id="book-close" type="button" onclick="closeBook()" aria-label="Close booking">&times;</button>
+      </div>
+      <div id="book-body">
+        <div id="book-load"><i></i><span>Loading rooms and rates</span></div>
+        <iframe id="book-frame" title="Hotel booking" allow="payment *" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
     </div>
   </div>
   <script>
@@ -9088,7 +9147,12 @@ ${embedCarouselCss(carousel)}
       if(p.price){var priceDiv=document.createElement("div");priceDiv.className="product-price";priceDiv.textContent=priceText(p.price);a.appendChild(priceDiv);}
       // The disclosure as text, shown when there is no photo to carry the pill.
       if(p.affiliate){var tx=document.createElement("div");tx.className="aff-text";tx.textContent=AFF_LABEL+" link";tx.title=AFF_TITLE;if(!p.imageUrl)tx.style.display="block";a.appendChild(tx);}
-      a.addEventListener("click",function(){track("click",p.productId?{productId:p.productId}:null)});
+      a.addEventListener("click",function(ev){
+        track("click",p.productId?{productId:p.productId}:null);
+        // A hotel books inside the video. A modified click (new tab, new
+        // window) or a player too small to book in keeps the plain link.
+        if(p.booking&&!ev.metaKey&&!ev.ctrlKey&&!ev.shiftKey&&!ev.altKey&&ev.button===0&&canBookHere()){ev.preventDefault();openBook(p,a);}
+      });
       carousel.appendChild(a);
       // Remembered with its window so timeupdate can show and hide it.
       timedCards.push({el:a,start:Number(p.startTime)||0,end:p.endTime==null?Infinity:Number(p.endTime)});
@@ -9246,6 +9310,36 @@ ${embedCarouselCss(carousel)}
       if(_checkout){try{_checkout.destroy()}catch(e){}_checkout=null;}
       vid.play().catch(function(){});
     }
+    /**
+     * In-video booking. The booking page needs room to pick dates and pay, so
+     * a small player (a 560x315 embed, a narrow phone column) opens it in a
+     * new tab as before.
+     */
+    var BOOK_MIN_W=340,BOOK_MIN_H=440,_bookFrom=null;
+    function canBookHere(){var r=document.getElementById("player").getBoundingClientRect();return r.width>=BOOK_MIN_W&&r.height>=BOOK_MIN_H;}
+    function openBook(p,from){
+      var box=document.getElementById("book"),frame=document.getElementById("book-frame"),load=document.getElementById("book-load");
+      _bookFrom=from||null;
+      vid.pause();
+      document.getElementById("book-name").textContent=p.name||"Book your stay";
+      document.getElementById("book-out").href=p.productUrl;
+      load.classList.remove("done");
+      frame.onload=function(){load.classList.add("done");};
+      frame.src=p.productUrl;
+      box.classList.add("open");
+      document.getElementById("book-close").focus();
+    }
+    function closeBook(){
+      var box=document.getElementById("book");
+      if(!box.classList.contains("open"))return;
+      box.classList.remove("open");
+      // Unload the booking page, so it stops running behind the video.
+      var frame=document.getElementById("book-frame");frame.onload=null;frame.src="about:blank";
+      vid.play().catch(function(){});
+      if(_bookFrom&&_bookFrom.focus){try{_bookFrom.focus()}catch(e){}}
+      _bookFrom=null;
+    }
+    document.addEventListener("keydown",function(ev){if(ev.key==="Escape")closeBook();});
     function loadStripeJs(){
       return new Promise(function(res,rej){
         if(window.Stripe)return res();
@@ -9510,6 +9604,27 @@ ${embedCarouselCss(carousel)}
  * everything, from the server, where it cannot be tampered with.
  */
 /** The creator hears whether the brand they asked said yes or no. */
+/**
+ * Up to five product names from the carousels on an account's own videos, for
+ * a demo account's best-sellers card (server/sampleStats.ts): the names are
+ * the account's own, only the figures beside them are made up.
+ */
+async function carouselProductNames(userId: string): Promise<string[]> {
+  try {
+    const { db } = await import("./db");
+    const { sql } = await import("drizzle-orm");
+    const r = await db.execute(sql`
+      select o.name from video_product_overlays o
+      join videos v on v.id = o.video_id
+      where v.creator_id = ${userId} and o.name is not null and o.name <> ''
+      group by o.name order by count(*) desc, min(o.id) limit 5`);
+    return (r.rows as { name: string }[]).map((x) => x.name);
+  } catch (err) {
+    console.error("[sample stats] product names:", (err as Error)?.message);
+    return [];
+  }
+}
+
 async function notifyCreatorOfAnswer(
   req: Request, outreach: { brandName: string; videoTitle: string | null }, creator: { email: string; displayName: string | null } | undefined,
   accepted: boolean, note = "",

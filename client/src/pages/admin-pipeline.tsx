@@ -172,6 +172,8 @@ interface AdminUser {
   displayName: string;
   role: string;
   isAdmin: boolean;
+  /** A demo account: its dashboard shows labelled sample figures. */
+  sampleStats?: boolean;
   freeAccess: boolean;
   freeAccessUntil: string | null;
   emailVerified: boolean;
@@ -367,6 +369,7 @@ function AdminUsers() {
               <td className="p-3">
                 <Badge variant="outline" className="capitalize">{u.role}</Badge>
                 {u.isAdmin && <Badge className="ml-1 bg-red-500/20 text-red-600 border-0">Admin</Badge>}
+                {u.sampleStats && <Badge className="ml-1 border-0 bg-violet-500/15 text-violet-700 dark:text-violet-300" data-testid={`badge-sample-stats-${u.id}`}>Sample stats</Badge>}
               </td>
               <td className="p-3 whitespace-nowrap" data-testid={`text-commission-${u.id}`}>
                 {commissionOf(u) != null ? (
@@ -418,6 +421,18 @@ function AdminUsers() {
                       Grant Free
                     </Button>
                   )}
+                  {/* A demo account (client, 2 Dec 2026): made-up figures on its
+                      dashboard, labelled as sample. Nothing is written for them. */}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="text-xs h-7"
+                    title={u.sampleStats ? "Show this account its own real figures again" : "Show labelled sample figures on this account's dashboard, for demos"}
+                    onClick={() => updateMutation.mutate({ id: u.id, updates: { sampleStats: !u.sampleStats } })}
+                    data-testid={`button-sample-stats-${u.id}`}
+                  >
+                    {u.sampleStats ? "Real stats" : "Sample stats"}
+                  </Button>
                 </div>
               </td>
             </tr>

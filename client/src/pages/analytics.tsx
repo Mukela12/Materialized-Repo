@@ -35,6 +35,7 @@ import {
 import type { Video } from "@shared/schema";
 import { exportToCsv } from "@/lib/exportCsv";
 import { useToast } from "@/hooks/use-toast";
+import { SampleTag } from "@/components/SampleTag";
 
 const CURRENCIES: { code: string; symbol: string; rate: number }[] = [
   { code: "USD", symbol: "$", rate: 1 },
@@ -74,6 +75,8 @@ interface DetailedStats {
   salesVolumeValue: number;
   embedTraces?: EmbedTrace[];
   isPublisherView?: boolean;
+  /** Made-up figures on a demo account (server/sampleStats.ts). */
+  sample?: boolean;
 }
 
 function formatCurrency(value: number, symbol: string, code: string) {
@@ -227,7 +230,7 @@ export default function Analytics() {
           every part of it with figures scoped to the brand. */}
       <PerformanceDashboard audience={dashboardContext} />
       {dashboardContext !== "brand" && (
-        <h2 className="pt-2 text-lg font-semibold tracking-tight" data-testid="text-all-time-heading">All time</h2>
+        <h2 className="flex items-center gap-2 pt-2 text-lg font-semibold tracking-tight" data-testid="text-all-time-heading">All time{stats?.sample && <SampleTag />}</h2>
       )}
 
       {dashboardContext !== "brand" && (<>

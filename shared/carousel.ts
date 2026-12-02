@@ -218,6 +218,39 @@ export function withAlpha(hex: string, opacityPct: number): string {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
 }
 
+/** Relative luminance of a hex colour, 0 (black) to 1 (white); null if it is not one. */
+function luminance(hex: string): number | null {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec((hex ?? "").trim());
+  if (!m) return null;
+  let h = m[1];
+  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  const n = parseInt(h, 16);
+  const lin = (c: number) => {
+    const x = c / 255;
+    return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+}
+
+/** WCAG contrast between two hex colours, 1 to 21; 1 when either is not a colour. */
+export function contrastRatio(a: string, b: string): number {
+  const la = luminance(a);
+  const lb = luminance(b);
+  if (la == null || lb == null) return 1;
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/**
+ * The button's text colour while it is hovered (client, 2 Dec 2026: the button
+ * "grows and flicks color on-hover"). The chosen text colour stays when it can
+ * still be read on the hover colour; a black button that turns white on hover
+ * gets black text, so the label never disappears into the button.
+ */
+export function buttonHoverTextColor(s: Pick<CarouselSettings, "buttonTextColor" | "buttonHoverColor">): string {
+  if (contrastRatio(s.buttonTextColor, s.buttonHoverColor) >= 3) return s.buttonTextColor;
+  return contrastRatio("#000000", s.buttonHoverColor) >= contrastRatio("#FFFFFF", s.buttonHoverColor) ? "#000000" : "#FFFFFF";
+}
+
 /**
  * Does this position lay products side by side, or stack them?
  *

@@ -78,6 +78,12 @@ export const users = pgTable("users", {
    */
   stripeConnectChargesEnabled: boolean("stripe_connect_charges_enabled").notNull().default(false),
   isAdmin: boolean("is_admin").default(false),
+  /**
+   * A demo account: its dashboard and Analytics page show made-up figures,
+   * labelled as such (server/sampleStats.ts). Set in Admin > Users. Nothing is
+   * written for them, so they never reach a report or a payout.
+   */
+  sampleStats: boolean("sample_stats").notNull().default(false),
   freeAccess: boolean("free_access").default(false),
   /**
    * When free access lapses. NULL = never, which is what a manual comp from the

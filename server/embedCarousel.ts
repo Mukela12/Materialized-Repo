@@ -18,7 +18,7 @@
  * Nothing in this file interpolates a value that has not been through it.
  */
 import {
-  sanitiseSettings, panelBackground, buttonBackground, isStackedPosition,
+  sanitiseSettings, panelBackground, buttonBackground, buttonHoverTextColor, isStackedPosition,
   settingsFromBrandKit, applyOverride, type CarouselSettings,
 } from "../shared/carousel";
 import { fontStack } from "../shared/fonts";
@@ -91,6 +91,11 @@ export function embedCarouselCss(raw: CarouselSettings): string {
   const stacked = isStackedPosition(s.position);
   // A panel set fully transparent is a choice for no panel: no glass, no edge.
   const glass = s.backgroundOpacity > 0;
+  // Hovered, the button takes its hover colour and a text colour that can be
+  // read on it. When that flips the text (a white button that turns black on
+  // a black panel), a hairline in the new text colour keeps the button's edge.
+  const hoverText = buttonHoverTextColor(s);
+  const hoverEdge = hoverText.toLowerCase() !== s.buttonTextColor.toLowerCase() ? ` box-shadow:inset 0 0 0 1px ${hoverText};` : "";
 
   return `
     #carousel{
@@ -147,7 +152,9 @@ export function embedCarouselCss(raw: CarouselSettings): string {
       font-size:calc(var(--card-buy,9px) * ${s.buttonFontSize / 100});
       ${s.showButton ? "" : "display:none;"}
     }
-    .buy-btn:hover{ background:${s.buttonHoverColor}; }
+    /* Hovered: the hover colour, with text that can still be read on it. A
+       link card is one link, so hovering the card lights its button too. */
+    .buy-btn:hover, .product-card:hover span.buy-btn, .end-row:hover .buy-btn{ background:${s.buttonHoverColor}; color:${hoverText};${hoverEdge} }
     /* ── The end-of-video list, when commerce is off ──────────────────────
        Its elements reuse .product-brand/.product-name/.product-price/.buy-btn
        above, so the client's show/hide toggles apply to BOTH places without

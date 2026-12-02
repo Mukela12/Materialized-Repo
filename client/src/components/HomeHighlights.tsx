@@ -13,6 +13,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Metric, TONES, moneyFormat, num } from "@/components/CreatorDashboard";
 import type { CreatorDashboard as Dashboard, DashboardAudience, DashboardVideoRow } from "@shared/creatorDashboard";
+import { THUMB_ZOOM } from "@/lib/thumbZoom";
+import { SampleTag } from "@/components/SampleTag";
 
 const DAY = 86_400_000;
 
@@ -55,14 +57,14 @@ function TopVideo({ v, rank, audience, money }: { v: DashboardVideoRow; rank: nu
   const tone = TONES[rank % TONES.length];
   return (
     <li
-      className="flex flex-col gap-3 px-4 py-3.5 md:flex-row md:items-center md:gap-5 md:px-5"
+      className="group/vid flex flex-col gap-3 px-4 py-3.5 md:flex-row md:items-center md:gap-5 md:px-5"
       style={{ ["--tl" as string]: tone.l, ["--td" as string]: tone.d }}
       data-testid={`home-top-video-${rank}`}
     >
       <div className="flex min-w-0 items-center gap-3 md:w-[38%] md:shrink-0">
         <span className="w-4 shrink-0 text-center text-sm font-semibold tabular-nums text-[color:var(--tl)] dark:text-[color:var(--td)]">{rank + 1}</span>
         {v.thumbnailUrl
-          ? <img src={v.thumbnailUrl} alt="" className="h-11 w-11 shrink-0 rounded-lg object-cover" loading="lazy" />
+          ? <img src={v.thumbnailUrl} alt="" className={`h-11 w-11 shrink-0 rounded-lg object-cover ${THUMB_ZOOM}`} loading="lazy" />
           : <div className="h-11 w-11 shrink-0 rounded-lg bg-muted" />}
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">{v.title}</p>
@@ -100,7 +102,7 @@ export function HomeHighlights({ audience }: { audience: DashboardAudience }) {
   return (
     <section className="space-y-3" aria-labelledby="home-highlights-heading" data-testid="section-home-highlights">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="home-highlights-heading" className="text-base font-semibold tracking-tight">{monthName} so far</h2>
+        <h2 id="home-highlights-heading" className="flex items-center gap-2 text-base font-semibold tracking-tight">{monthName} so far{data?.sample && <SampleTag />}</h2>
         <Link href={copy.analytics} className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground" data-testid="link-home-analytics">
           All analytics
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -13,6 +13,7 @@ import type { Video } from "@shared/schema";
 import { useTableControls } from "@/hooks/useTableControls";
 import { exportToCsv } from "@/lib/exportCsv";
 import { TableToolbar, SortableHeader } from "@/components/TableToolbar";
+import { THUMB_ZOOM } from "@/lib/thumbZoom";
 
 interface AffiliateTableProps {
   videos: Video[];
@@ -91,9 +92,9 @@ export function AffiliateTable({ videos, isLoading, formatMoney }: AffiliateTabl
         ) : (
           <ul className="divide-y rounded-lg border">
             {rows.map((video) => (
-              <li key={video.id} className="p-3" data-testid={`card-video-perf-${video.id}`}>
+              <li key={video.id} className="group/vid p-3" data-testid={`card-video-perf-${video.id}`}>
                 <div className="flex items-start gap-3">
-                  <div className="w-14 h-9 rounded-md bg-muted flex-shrink-0 overflow-hidden">
+                  <div className={`w-14 h-9 rounded-md bg-muted flex-shrink-0 overflow-hidden ${THUMB_ZOOM}`}>
                     {video.thumbnailUrl
                       ? <img src={video.thumbnailUrl} alt="" className="w-full h-full object-cover" />
                       : <div className="w-full h-full bg-gradient-to-br from-primary/20 to-chart-2/20" />}
@@ -152,10 +153,10 @@ export function AffiliateTable({ videos, isLoading, formatMoney }: AffiliateTabl
               </TableRow>
             ) : (
               rows.map((video) => (
-                <TableRow key={video.id} data-testid={`row-video-${video.id}`}>
+                <TableRow key={video.id} className="group/vid" data-testid={`row-video-${video.id}`}>
                   <TableCell className="font-medium">
                     <div className="flex items-center gap-3">
-                      <div className="w-16 h-9 rounded-md bg-muted flex-shrink-0 overflow-hidden">
+                      <div className={`w-16 h-9 rounded-md bg-muted flex-shrink-0 overflow-hidden ${THUMB_ZOOM}`}>
                         {video.thumbnailUrl ? (
                           <img
                             src={video.thumbnailUrl}
