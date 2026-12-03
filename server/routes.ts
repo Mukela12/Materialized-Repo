@@ -9122,12 +9122,31 @@ ${embedCarouselCss(carousel)}
       document.getElementById("loader").style.display="none";
       document.getElementById("playbtn").style.display="none";
     });
-    vid.addEventListener("canplay",function(){
-      document.getElementById("loader").style.display="none";
-      vid.play().catch(function(){
+    /**
+     * Ask to play straight away, and again when the browser says it can.
+     *
+     * This used to wait for "canplay" before calling play(). iPhone Safari
+     * does not buffer a video until it has been asked to play, so "canplay"
+     * never came and the loader span for ever, on the player's own page and
+     * inside every embed (seen 3 Dec 2026 on a real iPhone and the simulator;
+     * desktop browsers buffer first, so it only ever showed on phones). A
+     * muted, inline video is allowed to start without a tap. When the phone
+     * refuses anyway (Low Power Mode), the loader gives way to the play
+     * button; a play() cut short by a deliberate pause is not a refusal.
+     */
+    function tryPlay(){
+      var p=vid.play();
+      if(p&&p.catch)p.catch(function(e){
+        if(e&&e.name==="AbortError")return;
+        document.getElementById("loader").style.display="none";
         document.getElementById("playbtn").style.display="flex";
       });
+    }
+    vid.addEventListener("canplay",function(){
+      document.getElementById("loader").style.display="none";
+      tryPlay();
     });
+    tryPlay();
     var products=${JSON.stringify(products)};
     /**
      * Fit the stage to the video's aspect ratio inside the iframe.
@@ -9576,6 +9595,9 @@ ${embedCarouselCss(carousel)}
   v.addEventListener("canplay",function(){v.play().catch(function(){});});
   v.addEventListener("loadedmetadata",fitShape);
   el.appendChild(v);
+  // iPhone Safari does not buffer until asked to play, so "canplay" alone
+  // never comes there: ask now as well (see the embed page's tryPlay).
+  v.play().catch(function(){});
   var products=${JSON.stringify(products)};
   var WSTYLE=${JSON.stringify(widgetStyles)};
   // Photos switched off: the paid-link label goes in text instead of on the photo.
