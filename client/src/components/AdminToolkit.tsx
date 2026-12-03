@@ -28,7 +28,7 @@ import {
 } from "@shared/creatorToolkit";
 
 /** How many image uploads are running; Save waits for them. */
-const UploadsBusy = createContext<(delta: number) => void>(() => {});
+export const UploadsBusy = createContext<(delta: number) => void>(() => {});
 
 /** Card images: the formats every browser draws, up to 10 MB. */
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
@@ -43,7 +43,7 @@ interface Report {
   entries: { id: string; title: string; creator: string; email: string; views: number; clicks: number; sales: number; reposts: number; total: number }[];
 }
 
-function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
+export function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
   return (
     <div className="space-y-1.5">
       <Label className="text-xs">{label}</Label>
@@ -58,7 +58,7 @@ function Field({ label, children, hint }: { label: string; children: React.React
  * library and fills in its address; the address can still be pasted by hand.
  * Nothing changes on the homepage until Save homepage.
  */
-function ImageField({ label, value, onChange, testId, hint }: { label: string; value: string; onChange: (url: string) => void; testId: string; hint?: string }) {
+export function ImageField({ label, value, onChange, testId, hint }: { label: string; value: string; onChange: (url: string) => void; testId: string; hint?: string }) {
   const { toast } = useToast();
   const input = useRef<HTMLInputElement>(null);
   const { uploadFile, isUploading, progress } = useUpload();
@@ -125,7 +125,7 @@ function ImageField({ label, value, onChange, testId, hint }: { label: string; v
 }
 
 /** The hover line, with a live count. */
-function HoverField({ value, onChange, testId }: { value: string; onChange: (v: string) => void; testId: string }) {
+export function HoverField({ value, onChange, testId }: { value: string; onChange: (v: string) => void; testId: string }) {
   return (
     <Field label="Hover text (optional)" hint={`Rises over the image when someone hovers the card, and always shows on phones. ${value.length}/${HOVER_MAX}`}>
       <Input value={value} maxLength={HOVER_MAX} onChange={(e) => onChange(e.target.value)} placeholder="One short line, e.g. what creators get" data-testid={`input-hover-${testId}`} />

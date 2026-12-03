@@ -11,6 +11,7 @@ import { AdminCrm } from "@/components/AdminCrm";
 import { ProgramSendersAdmin } from "@/components/ProgramSendersAdmin";
 import { AdminActivity } from "@/components/AdminActivity";
 import { AdminToolkit } from "@/components/AdminToolkit";
+import { AdminBrandToolkit } from "@/components/AdminBrandToolkit";
 import { AdminJourneys } from "@/components/AdminJourneys";
 import { AllowancesEditor } from "@/components/AllowancesEditor";
 import { AdminWinkBookings } from "@/components/AdminWinkBookings";
@@ -1828,7 +1829,12 @@ export default function AdminPipeline() {
 
         {activeTab === "overview" && <AdminOverview />}
         {activeTab === "activity" && <AdminActivity />}
-        {activeTab === "homepage" && <AdminToolkit />}
+        {activeTab === "homepage" && (
+          <div className="space-y-10">
+            <AdminToolkit />
+            <div className="border-t pt-8"><AdminBrandToolkit /></div>
+          </div>
+        )}
         {activeTab === "emails" && <AdminJourneys />}
         {activeTab === "crm" && <AdminCrm />}
         {activeTab === "users" && <AdminUsers />}

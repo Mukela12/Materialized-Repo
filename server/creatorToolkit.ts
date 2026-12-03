@@ -127,7 +127,7 @@ export async function toolkitReport(month: string, now: Date = new Date()) {
     d.execute(sql`
       select tool_name, count(*)::int as total,
         count(*) filter (where created_at >= localtimestamp - interval '30 days')::int as last30
-      from toolkit_clicks group by 1 order by 2 desc`),
+      from toolkit_clicks where audience = 'creator' group by 1 order by 2 desc`),
     d.execute(sql`
       select r.email, r.handle, r.created_at, u.display_name, u.role::text as role
       from film_award_registrations r join users u on u.id = r.user_id

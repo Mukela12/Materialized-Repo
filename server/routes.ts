@@ -1607,6 +1607,33 @@ export async function registerRoutes(
     }
   });
 
+  // ─── Brand Toolkit (client, 3 Dec 2026): server/brandToolkit.ts ────────────
+  // The partner tool cards on the brand homepage. Nothing in it is locked.
+  app.get("/api/brand-toolkit", async (req, res) => {
+    try {
+      if (!(req.session as any)?.userId) return res.status(401).json({ error: "Authentication required" });
+      const { brandToolkitForViewer } = await import("./brandToolkit");
+      res.json(await brandToolkitForViewer());
+    } catch (error) {
+      console.error("Brand toolkit error:", error);
+      res.status(500).json({ error: "Failed to load the toolkit" });
+    }
+  });
+
+  // Counted, then on to the partner. It only ever redirects to a link admin
+  // saved on a live card; a "Coming soon" card has nowhere to go.
+  app.get("/api/brand-toolkit/go/:slot", async (req, res) => {
+    try {
+      const { recordBrandToolClick } = await import("./brandToolkit");
+      const to = await recordBrandToolClick(Number(req.params.slot), (req.session as any)?.userId ?? null);
+      if (!to) return res.status(404).send("This offer isn't open");
+      res.redirect(302, to);
+    } catch (error) {
+      console.error("Brand toolkit click error:", error);
+      res.status(500).send("Something went wrong");
+    }
+  });
+
   // ─── Unlocking the Toolkit's partner tools (client, 1 Dec 2026) ────────────
   // $15 by card for a month, or one wallet token for three. The price is the
   // server's constant; nothing about it comes from the request. Rules and the
@@ -2948,6 +2975,34 @@ export async function registerRoutes(
       res.json(parsed.data);
     } catch (error) {
       console.error("Admin toolkit save error:", error);
+      res.status(500).json({ error: "Could not save" });
+    }
+  });
+
+  // Brand Toolkit content and its clicks (Admin > Homepage).
+  app.get("/api/admin/brand-toolkit", requireAdmin, async (_req: any, res) => {
+    try {
+      const { getBrandToolkit, brandToolkitClicks } = await import("./brandToolkit");
+      res.json({ content: await getBrandToolkit(), clicks: await brandToolkitClicks() });
+    } catch (error) {
+      console.error("Admin brand toolkit error:", error);
+      res.status(500).json({ error: "Failed to load the toolkit" });
+    }
+  });
+
+  app.put("/api/admin/brand-toolkit", requireAdmin, async (req: any, res) => {
+    try {
+      const { brandToolkitSchema } = await import("@shared/brandToolkit");
+      const parsed = brandToolkitSchema.safeParse(req.body);
+      if (!parsed.success) {
+        const i = parsed.error.issues[0];
+        return res.status(400).json({ error: `${i?.path.join(" ") || "Content"}: ${i?.message ?? "invalid"}` });
+      }
+      const { saveBrandToolkit } = await import("./brandToolkit");
+      await saveBrandToolkit(parsed.data, req.user.id);
+      res.json(parsed.data);
+    } catch (error) {
+      console.error("Admin brand toolkit save error:", error);
       res.status(500).json({ error: "Could not save" });
     }
   });

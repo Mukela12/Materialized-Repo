@@ -48,10 +48,10 @@ export interface ToolkitView {
   registeredHandle: string | null;
 }
 
-type Tone = (typeof TONES)[number];
+export type Tone = (typeof TONES)[number];
 
 /** The backlit surface shared by every card here. */
-function glow(tone: Tone) {
+export function glow(tone: Tone) {
   return {
     style: { ["--tl" as string]: tone.l, ["--td" as string]: tone.d },
     className: cn(
@@ -100,7 +100,7 @@ function HoverCaption({ text, hidden }: { text: string; hidden?: boolean }) {
 }
 
 /** A card's cover image with its hover line. */
-function CardImage({ src, caption }: { src: string; caption: string }) {
+export function CardImage({ src, caption }: { src: string; caption: string }) {
   if (!src) return null;
   return (
     <div className="relative aspect-video w-full overflow-hidden bg-muted">
@@ -111,7 +111,7 @@ function CardImage({ src, caption }: { src: string; caption: string }) {
 }
 
 /** A video that plays inline when tapped, with the poster (or a quiet panel) before. */
-function ExplainerVideo({ src, poster, label, caption = "" }: { src: string; poster: string; label: string; caption?: string }) {
+export function ExplainerVideo({ src, poster, label, caption = "" }: { src: string; poster: string; label: string; caption?: string }) {
   const [playing, setPlaying] = useState(false);
   if (!src) return <CardImage src={poster} caption={caption} />;
   return (
@@ -137,7 +137,7 @@ function ExplainerVideo({ src, poster, label, caption = "" }: { src: string; pos
   );
 }
 
-function VoucherCode({ code }: { code: string }) {
+export function VoucherCode({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     // Only says Copied when it was; otherwise the code is still on screen to copy by hand.
@@ -161,21 +161,25 @@ function VoucherCode({ code }: { code: string }) {
   );
 }
 
-function ToolCardView({ tool, tone }: { tool: ToolkitView["tools"][number]; tone: Tone }) {
+/**
+ * A partner tool card. The Brand Toolkit shows the same card with its own
+ * label and its own counted link (`goBase`).
+ */
+export function ToolCardView({ tool, tone, label = "Creator tool", goBase = "/api/toolkit/go" }: { tool: ToolkitView["tools"][number]; tone: Tone; label?: string; goBase?: string }) {
   const g = glow(tone);
   return (
     <article {...g} data-testid={`card-toolkit-tool-${tool.slot}`}>
       <ExplainerVideo src={tool.videoUrl} poster={tool.posterUrl} label={tool.name} caption={tool.hoverText} />
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[color:var(--tl)] dark:text-[color:var(--td)]">Creator tool</p>
+          <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[color:var(--tl)] dark:text-[color:var(--td)]">{label}</p>
           <h3 className="mt-1 text-base font-semibold tracking-tight">{tool.name}</h3>
           {tool.tagline && <p className="mt-1 text-sm text-muted-foreground">{tool.tagline}</p>}
         </div>
         <div className="mt-auto space-y-2">
           {tool.voucherCode && <VoucherCode code={tool.voucherCode} />}
           <Button asChild className="w-full rounded-full">
-            <a href={`/api/toolkit/go/${tool.slot}`} target="_blank" rel="noopener noreferrer" data-testid={`link-toolkit-tool-${tool.slot}`}>
+            <a href={`${goBase}/${tool.slot}`} target="_blank" rel="noopener noreferrer" data-testid={`link-toolkit-tool-${tool.slot}`}>
               {tool.ctaLabel || "Sign up"}
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
