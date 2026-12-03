@@ -20,14 +20,15 @@ const kit = (...tools: BrandTool[]) => {
 };
 
 describe('Brand Toolkit content', () => {
-  it('the defaults are valid: four slots, one coming soon card that names no partner', () => {
+  it('the defaults are valid: four slots, one coming soon card with nothing to open', () => {
     expect(brandToolkitSchema.safeParse(DEFAULT_BRAND_TOOLKIT).success).toBe(true);
     expect(DEFAULT_BRAND_TOOLKIT.tools).toHaveLength(BRAND_TOOL_SLOTS);
     const live = DEFAULT_BRAND_TOOLKIT.tools.filter(brandToolIsLive);
     expect(live).toHaveLength(1);
     expect(live[0].comingSoon).toBe(true);
     expect(live[0].linkUrl).toBe('');
-    expect(JSON.stringify(DEFAULT_BRAND_TOOLKIT)).not.toMatch(/twisted|mirror/i);
+    expect(live[0].name).toBe('Twisted Mirror TV');
+    expect(live[0].tagline.length).toBeLessThanOrEqual(160);
   });
 
   it('an open card needs a name and a link; a coming soon card needs only a name', () => {
@@ -74,9 +75,10 @@ describe('what a brand is sent', () => {
     expect(comingSoonTool(tool()).tagline).toBe('Find customers');
   });
 
-  it('the default toolkit shows the Brief & Search card', () => {
+  it('the default toolkit shows the Brief & Search card under its partner name', () => {
     const v = brandToolkitView(DEFAULT_BRAND_TOOLKIT);
-    expect(v.tools.map((t) => t.name)).toEqual(['Brief & Search']);
+    expect(v.tools.map((t) => t.name)).toEqual(['Twisted Mirror TV']);
+    expect(v.tools[0].tagline).toMatch(/^Brief & Search/);
   });
 });
 

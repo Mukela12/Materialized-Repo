@@ -30,8 +30,8 @@ const emptyTool: BrandTool = {
 
 /**
  * What shows before admin has edited anything: one "Coming soon" card for the
- * brief and search of series and films (proposed 24 Nov 2026). It names no
- * partner; admin adds that once the partner has agreed to be named.
+ * brief and search of series and films (proposed 24 Nov 2026), under the
+ * partner's name (client, 3 Dec 2026: "we can add the name").
  */
 export const DEFAULT_BRAND_TOOLKIT: BrandToolkit = {
   tools: [
@@ -42,8 +42,8 @@ export const DEFAULT_BRAND_TOOLKIT: BrandToolkit = {
       ...emptyTool,
       enabled: true,
       comingSoon: true,
-      name: "Brief & Search",
-      tagline: "Search series and films in production, and brief the producer to place your products before they shoot.",
+      name: "Twisted Mirror TV",
+      tagline: "Brief & Search: find series and films in production, and brief the producer to place your products before they shoot.",
       hoverText: "Product placement in high-value series and films",
     },
   ],
