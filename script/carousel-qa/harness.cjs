@@ -63,6 +63,17 @@ async function check(p) {
         const shown = [...t.children].find((x) => getComputedStyle(x).display !== "none");
         if (shown && fs(t) < MIN.tag - 0.01) issues.push(`${name}: label ${fs(t)}px`);
       }
+      // A card that is only a link shows exactly one arrow chip, at a size a
+      // finger can read, inside the card.
+      if (c.classList.contains("go-card")) {
+        const chips = [...c.querySelectorAll(".go-chip")].filter(vis);
+        if (chips.length !== 1) issues.push(`${name}: ${chips.length} arrow chips visible`);
+        for (const g of chips) {
+          const gr = R(g);
+          if (gr.width < 14 || Math.abs(gr.width - gr.height) > 1) issues.push(`${name}: arrow chip ${Math.round(gr.width)}x${Math.round(gr.height)}`);
+          if (gr.left < cRect.left - 1 || gr.right > cRect.right + 1 || gr.top < cRect.top - 1 || gr.bottom > cRect.bottom + 1) issues.push(`${name}: arrow chip outside card`);
+        }
+      } else if ([...c.querySelectorAll(".go-chip")].some(vis)) issues.push(`${name}: arrow chip on a card with a button`);
       const isHotel = !!c.querySelector(".aff-tag, .aff-text");
       if (isHotel && !vis(t) && !vis(c.querySelector(".aff-text"))) issues.push(`${name}: no paid-link disclosure visible`);
       const th = c.querySelector(".thumb");

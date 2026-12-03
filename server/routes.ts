@@ -8973,8 +8973,34 @@ export async function registerRoutes(
     }
     .product-card:active{transform:scale(.97)}
     .product-card:focus-visible{outline:2px solid rgba(255,255,255,.85);outline-offset:2px}
-    .product-card .thumb{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+    .product-card .thumb{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;background:rgba(255,255,255,.08)}
     .product-card .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+    /* The photo's hairline edge. It was an inset shadow on .thumb, which is
+       painted UNDER the photo, so it never showed. Mid-grey, so it reads on a
+       white product shot and on a dark one alike. */
+    .product-card .thumb::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(128,128,128,.26);pointer-events:none}
+    /* ── "This opens" (4 Dec 2026) ─────────────────────────────────────────
+       A card with a button says it can be pressed. A card that is only a link
+       said so by lifting under the pointer, and a phone has no pointer: there
+       it was a picture with a name. So a link-only card carries an arrow chip,
+       on the corner of its photo, or under its text when there is no photo
+       (or photos are switched off). On a touch screen the chip beats twice as
+       the card arrives, then stays still. It is decoration for the link the
+       whole card already is: aria-hidden, and it takes no clicks. */
+    .go-chip{position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:50%;pointer-events:none}
+    .go-chip svg{width:54%;height:54%;display:block}
+    .thumb .go-chip{position:absolute;z-index:1;right:max(3px,6cqw);bottom:max(3px,6cqw);width:clamp(15px,24cqw,28px);height:clamp(15px,24cqw,28px);color:#fff;background:rgba(14,14,18,.52);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.32),0 1px 3px rgba(0,0,0,.3)}
+    .go-row{display:none;flex:1 1 auto;align-items:flex-end;justify-content:flex-end;padding-top:6px}
+    .product-card.no-thumb .go-row{display:flex}
+    .go-row .go-chip{width:var(--chip,16px);height:var(--chip,16px);background:rgba(128,128,128,.28);background:color-mix(in srgb,currentColor 16%,transparent);box-shadow:inset 0 0 0 .5px rgba(128,128,128,.5);box-shadow:inset 0 0 0 .5px color-mix(in srgb,currentColor 34%,transparent)}
+    @media (hover:hover){.product-card:hover .go-chip{transform:scale(1.08)}}
+    .go-chip{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+    @media (hover:none){
+      /* The press is the only feedback a finger gets: make it show. */
+      .product-card:active{background-color:rgba(128,128,128,.2)}
+      .go-chip{animation:mtz-beat .9s cubic-bezier(.4,0,.2,1) .55s 2}
+    }
+    @keyframes mtz-beat{0%,100%{transform:scale(1)}45%{transform:scale(1.16)}}
     /* The brand line truncates exactly like the product name. It never had a
        base rule at all — only color and font from the per-video block — so a
        long brand ran the full width of the strip and three cards' worth of
@@ -8989,9 +9015,12 @@ export async function registerRoutes(
        mark ("TraveliG / o"), which reads as broken. */
     .product-name{margin-top:calc(clamp(2px,0.5vw,4px) + 5px);font-weight:500;letter-spacing:-.005em;line-height:1.25;min-height:2.5em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
     /* A short stage (a landscape video in a small frame) gets a compact card:
-       no brand line, one line of name, so the products don't cover the picture. */
+       no brand line and no height held for a second line of name, so the
+       products don't cover the picture. */
     #player.compact .product-brand{display:none}
-    #player.compact .product-name{-webkit-line-clamp:1;min-height:1.25em;margin-top:4px}
+    /* One line when the name fits on one, two when it does not: a single
+       clamped line cut "Silver Pumps" to "Silver…" on a phone (4 Dec 2026). */
+    #player.compact .product-name{min-height:1.25em;margin-top:4px}
     #player.compact .buy-btn{margin-top:0}
     /* One line always: "from $1,240" wrapping made its card taller than the rest. */
     .product-price{margin-top:2px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em;opacity:.9;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -9039,7 +9068,7 @@ export async function registerRoutes(
     .end-cta{width:auto;flex:0 0 auto;margin-top:0;padding:0 14px}
     @keyframes mtz-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
     @keyframes mtz-fade{from{opacity:0}to{opacity:1}}
-    @media (prefers-reduced-motion:reduce){.product-card,#carousel{animation:none}.product-card,.product-card .thumb img{transition:none}}
+    @media (prefers-reduced-motion:reduce){.product-card,#carousel,.go-chip{animation:none}.product-card,.product-card .thumb img,.go-chip{transition:none}}
     /* The checkout sits OVER the video, inside the same frame — the shopper
        never leaves the brand's page. */
     #pay{position:absolute;inset:0;background:rgba(12,14,16,.92);z-index:20;display:none;overflow-y:auto;padding:12px}
@@ -9194,6 +9223,7 @@ ${embedCarouselCss(carousel)}
       p.style.setProperty("--card-price", c(8,base*0.028,12));
       p.style.setProperty("--card-buy", c(7,base*0.022,10.5));
       p.style.setProperty("--btn-h", c(18,base*0.062,30));
+      p.style.setProperty("--chip", c(15,base*0.046,22));
     }
     (function(){
       var v=document.getElementById("vid");
@@ -9204,6 +9234,8 @@ ${embedCarouselCss(carousel)}
 
     var carousel=document.getElementById("carousel");
     function spacer(){var s=document.createElement("span");s.className="card-spacer";s.setAttribute("aria-hidden","true");return s;}
+    /** The arrow chip of a link-only card (see "This opens" in the styles). */
+    function goChip(){var g=document.createElement("span");g.className="go-chip";g.setAttribute("aria-hidden","true");g.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg>';return g;}
     /** Each card with the window it belongs to. See syncOverlays below. */
     var timedCards=[];
     products.forEach(function(p){
@@ -9221,6 +9253,15 @@ ${embedCarouselCss(carousel)}
       if(p.price){var priceDiv=document.createElement("div");priceDiv.className="product-price";priceDiv.textContent=priceText(p.price);a.appendChild(priceDiv);}
       // The disclosure as text, shown when there is no photo to carry the pill.
       if(p.affiliate){var tx=document.createElement("div");tx.className="aff-text";tx.textContent=AFF_LABEL+" link";tx.title=AFF_TITLE;if(!p.imageUrl)tx.style.display="block";a.appendChild(tx);}
+      if(!p.imageUrl)a.classList.add("no-thumb");
+      // Only a link, no button: the arrow chip says the card opens. One on
+      // the photo, and one under the text for when there is no photo to carry
+      // it (the styles show whichever applies).
+      if(p.productUrl&&!p.buyable&&!p.linkButton){
+        a.classList.add("go-card");
+        var gth=a.querySelector(".thumb");if(gth)gth.appendChild(goChip());
+        var gr=document.createElement("span");gr.className="go-row";gr.appendChild(goChip());a.appendChild(gr);
+      }
       a.addEventListener("click",function(ev){
         track("click",p.productId?{productId:p.productId}:null);
         // A hotel books inside the video. A modified click (new tab, new
@@ -9349,15 +9390,20 @@ ${embedCarouselCss(carousel)}
      * handful of cards, and it follows scrubbing for free.
      */
     function syncOverlays(){
-      var t=vid.currentTime,any=false,shown=0;
+      var t=vid.currentTime,any=false,shown=0,arrived=false;
       for(var i=0;i<timedCards.length;i++){
         var c=timedCards[i],on=t>=c.start&&t<c.end;
         // Cards arriving together rise in one after another.
-        if(on&&c.el.style.display==="none")c.el.style.animationDelay=(shown*60)+"ms";
+        if(on&&c.el.style.display==="none"){c.el.style.animationDelay=(shown*60)+"ms";arrived=true;}
         c.el.style.display=on?"":"none";
         if(on){any=true;shown++;}
       }
       carousel.style.display=any?"":"none";
+      // A hidden card cannot be measured, so its name and button are fitted
+      // when it arrives. The resize observer does not cover this: a card that
+      // takes over from one of the same size leaves the panel's size as it
+      // was, and its long word was split ("Membershi / p", 4 Dec 2026).
+      if(arrived){fitButtons();updateFades();}
     }
     if(timedCards.length){
       vid.addEventListener("timeupdate",syncOverlays);

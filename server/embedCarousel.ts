@@ -112,7 +112,7 @@ export function embedCarouselCss(raw: CarouselSettings): string {
       background:${panelBackground(s)};
       border-radius:${s.cornerRadius}px;
       padding:var(--card-pad,6px);
-      ${glass ? "-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 18px 40px -18px rgba(0,0,0,.6);" : ""}
+      ${glass ? "-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(0,0,0,.34),0 18px 40px -18px rgba(0,0,0,.6);" : ""}
     }
     .product-card{ border-radius:${Math.max(0, s.cornerRadius - 4)}px; width:calc(var(--card-w,96px) * ${s.carouselWidth / 100}); }
     ${s.backgroundOpacity < 25 ? `/* Little or no panel: the text would sit straight on the footage and
@@ -120,6 +120,14 @@ export function embedCarouselCss(raw: CarouselSettings): string {
     .product-card{ background:rgba(10,10,14,.4); -webkit-backdrop-filter:blur(14px) saturate(1.4); backdrop-filter:blur(14px) saturate(1.4); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 8px 24px -12px rgba(0,0,0,.5); }
     .product-card .product-name, .product-card .product-price, .product-card .product-brand, .product-card .aff-text{ text-shadow:0 1px 2px rgba(0,0,0,.35); }` : ""}
     .product-card .thumb{ border-radius:${Math.max(0, s.cornerRadius - 7)}px; ${s.showThumbnail ? "" : "display:none;"} }
+    /* The arrow chip under the text takes the title's colour, and stands in
+       for the one on the photo when photos are switched off. */
+    .go-row{ color:${s.productTitleColor}; }
+    /* The paid-link line had no colour of its own, so it took the page's
+       black and all but vanished on a dark panel. It is a disclosure: it
+       reads in the title's colour. */
+    .product-card .aff-text, .end-row .aff-text{ color:${s.productTitleColor}; }
+    ${s.showThumbnail ? "" : ".product-card .go-row{ display:flex; }"}
     ${s.showThumbnail ? "" : "/* No photo to carry the paid-link pill: say it in text. */ .product-card .aff-text{ display:block; }"}
     .product-name{
       color:${s.productTitleColor};

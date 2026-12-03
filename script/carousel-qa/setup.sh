@@ -31,10 +31,14 @@ for n in 169 916 11 45 bright916; do
   echo "$n $id" >> "$OUT/videos.txt"
   # A priced product, a short and a very long hotel name, and a product with
   # no photo and its own button text: the cases that broke layouts before.
+  # Then two cards that are only a link (no price, no button), with and
+  # without a photo: those carry the arrow chip.
   psql $DB -q -c "insert into video_product_overlays (video_id,name,product_url,image_url,price,price_cents,currency,brand_name,button_label,position,start_time,source) values
     ('$id','Sage Linen Blazer','https://example.com/p','$IMG_P','189.00',18900,'USD','Maison Demo',null,'bottom','0','manual'),
     ('$id','TraveliGo Hotel','https://example.com/h1','$IMG_H','from \$59',null,'USD','Bangkok','BOOK NOW','bottom','0','wink'),
     ('$id','The Peninsula Bangkok Riverside Suites','https://example.com/h2','$IMG_H','from \$1,240',null,'USD','Bangkok','BOOK NOW','bottom','0','wink'),
-    ('$id','Hand-rolled Silk Scarf','https://example.com/s',null,'45.00',null,'USD','Atelier Nord','SHOP LOOK','bottom','0','manual')"
+    ('$id','Hand-rolled Silk Scarf','https://example.com/s',null,'45.00',null,'USD','Atelier Nord','SHOP LOOK','bottom','0','manual'),
+    ('$id','Silver Pumps','https://example.com/l1','$IMG_P',null,null,null,'Yuul Yie',null,'bottom','0','manual'),
+    ('$id','Membership','https://example.com/l2',null,null,null,null,'Openhouse',null,'bottom','0','manual')"
 done
 echo "QA videos: $OUT/videos.txt"

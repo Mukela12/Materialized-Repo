@@ -183,7 +183,26 @@ describe('hotel cards say they are paid links (WINK DPA s.9)', () => {
     const { embedCarouselCss } = await import('../../server/embedCarousel');
     const { CAROUSEL_DEFAULTS: DEFAULT_CAROUSEL_SETTINGS } = await import('../../shared/carousel');
     expect(embedCarouselCss({ ...DEFAULT_CAROUSEL_SETTINGS, showThumbnail: false })).toMatch(/\.product-card \.aff-text\{ display:block; \}/);
-    expect(embedCarouselCss({ ...DEFAULT_CAROUSEL_SETTINGS, showThumbnail: true })).not.toMatch(/aff-text/);
+    // With photos on, the pill on the photo carries it and the text line stays hidden.
+    const withPhotos = embedCarouselCss({ ...DEFAULT_CAROUSEL_SETTINGS, showThumbnail: true });
+    expect(withPhotos).not.toMatch(/aff-text\{ display:block/);
+    // Either way the line reads in the title's colour, not the page's black.
+    expect(withPhotos).toMatch(/\.product-card \.aff-text, \.end-row \.aff-text\{ color:#FFFFFF; \}/);
+  });
+  it('a link-only card shows that it opens (4 Dec 2026)', async () => {
+    const routes = src('server/routes.ts');
+    // The arrow chip goes on cards with a link and no button of their own.
+    expect(routes).toMatch(/if\(p\.productUrl&&!p\.buyable&&!p\.linkButton\)\{\s*a\.classList\.add\("go-card"\)/);
+    // It is decoration for the link the card already is, so it is hidden from screen readers.
+    expect(routes).toMatch(/g\.className="go-chip";g\.setAttribute\("aria-hidden","true"\)/);
+    // The press state and the two beats are for touch screens only, and reduced motion stills them.
+    expect(routes).toMatch(/@media \(hover:none\)\{[^}]*\.product-card:active\{/);
+    expect(routes).toMatch(/prefers-reduced-motion:reduce\)\{\.product-card,#carousel,\.go-chip\{animation:none\}/);
+    const { embedCarouselCss } = await import('../../server/embedCarousel');
+    const { CAROUSEL_DEFAULTS: DEFAULT_CAROUSEL_SETTINGS } = await import('../../shared/carousel');
+    // Photos off: the chip under the text stands in for the one on the photo.
+    expect(embedCarouselCss({ ...DEFAULT_CAROUSEL_SETTINGS, showThumbnail: false })).toMatch(/\.product-card \.go-row\{ display:flex; \}/);
+    expect(embedCarouselCss({ ...DEFAULT_CAROUSEL_SETTINGS, showThumbnail: true })).not.toMatch(/\.product-card \.go-row\{ display:flex; \}/);
   });
   it('button labels are fitted to their button', () => {
     const routes = src('server/routes.ts');
