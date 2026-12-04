@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { Video } from "@shared/schema";
 import { videoPosterUrl } from "@shared/videoDelivery";
+import { InlinePreview, useHoverIntent } from "@/components/HoverPreview";
 
 const STATUS_COLORS: Record<string, string> = {
   draft:      "bg-muted text-muted-foreground border-border",
@@ -46,12 +47,20 @@ interface VideoCardProps {
 
 export function VideoCard({ video, onOpen, onEdit, onViewEmbed, onDelete }: VideoCardProps) {
   const categories = parseCategories(video.categories);
+  // Netflix-style (client, 4 Dec 2026): rest the pointer on a card and it
+  // grows and plays its video for ten seconds, with no play button.
+  const hover = useHoverIntent();
 
   return (
     <Card
-      className="overflow-hidden group cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5"
+      className={`relative overflow-hidden group cursor-pointer transition-[transform,box-shadow] duration-300 ease-out motion-reduce:transition-none ${
+        hover.open ? "z-10 scale-[1.08] shadow-xl motion-reduce:scale-100" : "hover:shadow-md"
+      }`}
       onClick={() => onOpen?.(video)}
+      onPointerEnter={hover.onPointerEnter}
+      onPointerLeave={hover.onPointerLeave}
       data-testid={`card-video-${video.id}`}
+      data-previewing={hover.open || undefined}
     >
       {/* ── Thumbnail ─────────────────────────────────────────── */}
       <div className="relative aspect-video bg-muted">
@@ -72,12 +81,8 @@ export function VideoCard({ video, onOpen, onEdit, onViewEmbed, onDelete }: Vide
           </div>
         )}
 
-        {/* Hover overlay */}
-        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-          <div className="h-12 w-12 rounded-full bg-white/90 flex items-center justify-center">
-            <Play className="h-5 w-5 text-black fill-black ml-0.5" />
-          </div>
-        </div>
+        {/* Plays in place on hover; the still stays underneath. */}
+        <InlinePreview videoUrl={video.videoUrl} open={hover.open} />
 
         {/* ⋮ menu — stopPropagation so it doesn't open the detail sheet.
             ALWAYS VISIBLE. It used to be opacity-0 until the card was hovered,

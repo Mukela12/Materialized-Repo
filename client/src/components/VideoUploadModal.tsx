@@ -67,7 +67,8 @@ function brandFilter(value: string, search: string, keywords?: string[]): number
   if (score <= 0) return 0;
   return suggested ? score * 0.01 : 0.5 + score * 0.5;
 }
-import { ScanGalaxy } from "@/components/ScanGalaxy";
+import { GalaxyBackdrop, ScanGalaxy } from "@/components/ScanGalaxy";
+import { StepStars } from "@/components/StepStars";
 import { videoTooLargeMessage, MAX_VIDEO_UPLOAD_LABEL } from "@shared/uploadLimits";
 
 const videoUploadSchema = z.object({
@@ -698,21 +699,10 @@ export function VideoUploadModal({
           <DialogDescription>{stepDescriptions[step]}</DialogDescription>
         </DialogHeader>
 
-        {/* Step indicator */}
+        {/* Step indicator: stars on a strip of night sky, the current one
+            pulsing with dust (client, 4 Dec 2026). */}
         {step !== "refer" && (
-          <div className="flex items-center gap-1.5 mb-2">
-            {STEP_ORDER.map((s, i) => (
-              <div key={s} className="flex items-center gap-1.5">
-                <div className={`h-2 w-2 rounded-full transition-colors ${
-                  s === step ? "bg-primary" :
-                  (STEP_ORDER.indexOf(step as (typeof STEP_ORDER)[number]) > i) ? "bg-primary/40" :
-                  "bg-muted"
-                }`} />
-                {i < STEP_ORDER.length - 1 && <div className="h-px w-6 bg-muted" />}
-              </div>
-            ))}
-            <span className="text-xs text-muted-foreground ml-1 capitalize">{step}</span>
-          </div>
+          <StepStars steps={STEP_ORDER} current={step} label={step} className="mb-2" />
         )}
 
         {/* ── STEP: UPLOAD ── */}
@@ -751,6 +741,20 @@ export function VideoUploadModal({
                     </span>
                   </div>
                 )}
+                {isUploading ? (
+                  /* While the file uploads, the scan's galaxy turns behind the
+                     progress (client, 4 Dec 2026: "something interesting on the
+                     screen" while the user waits). */
+                  <GalaxyBackdrop className="min-h-[260px] rounded-xl">
+                    <div className="flex h-full min-h-[260px] flex-col items-center justify-center gap-3 px-6 text-center" data-testid="upload-galaxy">
+                      <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#a7beff]">Uploading</p>
+                      <p className="text-2xl font-semibold tabular-nums" aria-live="polite">{progress}%</p>
+                      <div className="h-1 w-full max-w-xs overflow-hidden rounded-full bg-white/12" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label="Upload progress">
+                        <div className="h-full rounded-full bg-[#a7beff] transition-[width] duration-500 ease-out motion-reduce:transition-none" style={{ width: `${Math.max(2, progress)}%` }} />
+                      </div>
+                    </div>
+                  </GalaxyBackdrop>
+                ) : (
                 <div
                   className="border-2 border-dashed rounded-xl p-12 text-center cursor-pointer transition-colors hover:border-primary hover:bg-primary/5"
                   onDragOver={(e) => e.preventDefault()}
@@ -765,15 +769,6 @@ export function VideoUploadModal({
                     onChange={handleFileSelect}
                     data-testid="input-video-file"
                   />
-                  {isUploading ? (
-                    <div className="space-y-4">
-                      <Loader2 className="h-12 w-12 mx-auto text-primary animate-spin" />
-                      <p className="text-sm text-muted-foreground">Uploading… {progress}%</p>
-                      <div className="w-full max-w-xs mx-auto h-2 bg-muted rounded-full overflow-hidden">
-                        <div className="h-full bg-primary transition-all" style={{ width: `${progress}%` }} />
-                      </div>
-                    </div>
-                  ) : (
                     <div className="space-y-4">
                       <div className="h-16 w-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
                         <Upload className="h-8 w-8 text-primary" />
@@ -797,8 +792,8 @@ export function VideoUploadModal({
                         </div>
                       </div>
                     </div>
-                  )}
                 </div>
+                )}
               </>
             )}
           </>

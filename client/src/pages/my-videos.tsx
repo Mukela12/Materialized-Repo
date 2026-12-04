@@ -20,6 +20,7 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import type { Video as VideoType, Brand } from "@shared/schema";
+import { CATEGORY_CHIP, CATEGORY_CHIP_OFF } from "@/lib/categoryColors";
 
 const CATEGORY_FILTERS = [
   { value: "all",         label: "All" },
@@ -262,22 +263,27 @@ export default function MyVideos({ audience = "creator" }: { audience?: "creator
           </div>
         </div>
 
-        {/* Category pills */}
+        {/* Category pills, in the Editing Suite's colours: the chosen one
+            takes its category's tint and outline (client, 4 Dec 2026). */}
         <div className="flex flex-wrap gap-2" data-testid="category-filters">
-          {CATEGORY_FILTERS.map((cat) => (
-            <button
-              key={cat.value}
-              data-testid={`filter-category-${cat.value}`}
-              onClick={() => setCategoryFilter(cat.value)}
-              className={`px-3 py-1 rounded-full text-xs font-medium border transition-all ${
-                categoryFilter === cat.value
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-muted/50 text-muted-foreground border-border hover:border-primary/50"
-              }`}
-            >
-              {cat.label}
-            </button>
-          ))}
+          {CATEGORY_FILTERS.map((cat) => {
+            const on = categoryFilter === cat.value;
+            const tint = cat.value === "all" ? "bg-foreground/10 text-foreground border-foreground/30" : CATEGORY_CHIP[cat.value];
+            return (
+              <button
+                key={cat.value}
+                type="button"
+                aria-pressed={on}
+                data-testid={`filter-category-${cat.value}`}
+                onClick={() => setCategoryFilter(cat.value)}
+                className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-150 ${
+                  on ? tint : `${CATEGORY_CHIP_OFF} hover:text-foreground hover:border-foreground/25`
+                }`}
+              >
+                {cat.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 

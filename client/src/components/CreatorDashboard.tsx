@@ -26,8 +26,8 @@ import {
   DASHBOARD_CURRENCIES, formatWatchDuration, pctChange,
   type CreatorDashboard as Dashboard, type DashboardAudience, type DashboardCurrency, type DashboardProduct, type DashboardSeriesPoint, type DashboardViewSource,
 } from "@shared/creatorDashboard";
-import { THUMB_ZOOM } from "@/lib/thumbZoom";
 import { SampleTag } from "@/components/SampleTag";
+import { PreviewVideoCell } from "@/components/HoverPreview";
 
 const DAY = 86_400_000;
 type Preset = "1d" | "7d" | "30d" | "custom";
@@ -557,13 +557,12 @@ function VideoTable({ d, money }: { d: Dashboard; money: { exact: (c: number) =>
         <ul className="mt-3 divide-y md:hidden" data-testid="list-dashboard-videos">
           {d.videos.map((v) => (
             <li key={v.videoId} className="group/vid px-4 py-3">
-              <div className="flex items-center gap-3">
-                {v.thumbnailUrl ? <img src={v.thumbnailUrl} alt="" className={`h-10 w-10 shrink-0 rounded-md object-cover ${THUMB_ZOOM}`} loading="lazy" /> : <div className="h-10 w-10 shrink-0 rounded-md bg-muted" />}
+              <PreviewVideoCell thumbnailUrl={v.thumbnailUrl} videoUrl={v.videoUrl} title={v.title} thumbClassName="h-10 w-10 rounded-md" className="flex items-center gap-3">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{v.title}</p>
                   <p className="truncate text-[11px] text-muted-foreground">{sub(v)}</p>
                 </div>
-              </div>
+              </PreviewVideoCell>
               <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
                 <div className="flex justify-between"><dt className="text-muted-foreground">Views</dt><dd className="tabular-nums">{num(v.views)}</dd></div>
                 <div className="flex justify-between"><dt className="text-muted-foreground">Clicks</dt><dd className="tabular-nums">{num(v.clicks)}</dd></div>
@@ -594,13 +593,12 @@ function VideoTable({ d, money }: { d: Dashboard; money: { exact: (c: number) =>
               {d.videos.map((v) => (
                 <tr key={v.videoId} className="group/vid hover:bg-muted/40">
                   <td className="max-w-[280px] px-5 py-2.5">
-                    <div className="flex items-center gap-3">
-                      {v.thumbnailUrl ? <img src={v.thumbnailUrl} alt="" className={`h-9 w-9 shrink-0 rounded-md object-cover ${THUMB_ZOOM}`} loading="lazy" /> : <div className="h-9 w-9 shrink-0 rounded-md bg-muted" />}
+                    <PreviewVideoCell thumbnailUrl={v.thumbnailUrl} videoUrl={v.videoUrl} title={v.title} thumbClassName="h-9 w-9 rounded-md" className="flex items-center gap-3">
                       <div className="min-w-0">
                         <p className="truncate font-medium">{v.title}</p>
                         <p className="truncate text-[11px] text-muted-foreground">{sub(v)}</p>
                       </div>
-                    </div>
+                    </PreviewVideoCell>
                   </td>
                   <td className="px-3 py-2.5 text-right tabular-nums">{num(v.views)}</td>
                   <td className="px-3 py-2.5 text-right tabular-nums">{num(v.clicks)}</td>

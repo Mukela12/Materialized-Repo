@@ -733,6 +733,42 @@ main :where(p, h1, h2, h3, h4, li, dd, td) {
 }
 @media (prefers-reduced-motion: reduce) { .brand-beat i { animation: none; } }
 
+/* Hover previews (HoverPreview.tsx): the line under a playing preview fills
+   over the ten seconds it plays. */
+@keyframes hover-preview-count { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.hover-preview-count { transform: scaleX(0); animation: hover-preview-count 10s linear forwards; }
+@media (prefers-reduced-motion: reduce) { .hover-preview-count { animation: none; transform: scaleX(1); } }
+/* The enlarged preview grows out of the small thumbnail (--pop-from is the
+   thumbnail's width over the preview's). */
+@keyframes hover-pop { from { transform: scale(var(--pop-from, .3)); opacity: .6; } }
+.hover-pop { animation: hover-pop 240ms cubic-bezier(.22, 1, .36, 1); }
+@media (prefers-reduced-motion: reduce) { .hover-pop { animation: none; } }
+
+/* The upload's steps as stars on a strip of night sky (StepStars.tsx, client,
+   4 Dec 2026: "like interstellar ... pulsing to show each step, with flecks of
+   space dust"). The sky is the scan galaxy's #020410 with a few fixed specks. */
+.step-sky { position: relative; display: inline-flex; align-items: center; padding: 12px 16px; border-radius: 9999px; background: #020410; box-shadow: inset 0 0 0 1px rgba(167,190,255,.14); overflow: hidden; }
+.step-sky::before { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 1px; border-radius: 9999px; background: transparent; pointer-events: none;
+  box-shadow: 9px 6px rgba(200,214,255,.35), 23px 21px rgba(200,214,255,.25), 41px 4px rgba(200,214,255,.3), 57px 19px rgba(200,214,255,.2), 74px 8px rgba(255,244,226,.35), 92px 23px rgba(200,214,255,.25), 108px 5px rgba(200,214,255,.3), 126px 17px rgba(190,170,255,.3), 143px 9px rgba(200,214,255,.22), 160px 22px rgba(200,214,255,.3), 176px 4px rgba(255,176,214,.25); }
+.step-star { position: relative; display: block; width: 8px; height: 8px; border-radius: 9999px; background: rgba(167,190,255,.22); transition: background-color .3s ease-out, box-shadow .3s ease-out; }
+.step-star[data-state="done"] { background: #a7beff; box-shadow: 0 0 6px 1px rgba(167,190,255,.55); }
+.step-star[data-state="current"] { background: #fff; box-shadow: 0 0 0 2px rgba(167,190,255,.3), 0 0 12px 3px rgba(167,190,255,.75); animation: step-star-pulse 1.8s ease-in-out infinite; }
+.step-link { display: block; width: 22px; height: 1px; margin: 0 7px; background: rgba(167,190,255,.16); }
+.step-link[data-lit] { background: rgba(167,190,255,.6); }
+.step-dust { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.step-dust i { position: absolute; left: -1.25px; top: -1.25px; width: 2.5px; height: 2.5px; box-shadow: 0 0 3px rgba(214,228,255,.9); border-radius: 9999px; background: #d6e4ff; opacity: 0; animation: step-dust 2.2s ease-out infinite; }
+.step-dust i:nth-child(odd) { width: 2px; height: 2px; background: #fff4e2; }
+@keyframes step-star-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 2px rgba(167,190,255,.3), 0 0 10px 2px rgba(167,190,255,.6); }
+  50% { transform: scale(1.35); box-shadow: 0 0 0 4px rgba(167,190,255,.12), 0 0 18px 6px rgba(167,190,255,.85); }
+}
+@keyframes step-dust {
+  0% { transform: translate(0, 0) scale(1); opacity: 0; }
+  15% { opacity: .95; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(.4); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .step-star[data-state="current"] { animation: none; } .step-dust { display: none; } }
+
 /* Creator dashboard (client, 17 Nov 2026: "a little more bouncy ... cute").
    Capsule bars grow from the baseline with a spring, the donut pops in, and the
    rate rings draw round. All off for reduced motion. */

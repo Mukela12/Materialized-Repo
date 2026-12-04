@@ -356,6 +356,8 @@ export interface DashboardVideo {
   id: string;
   title: string;
   thumbnail_url: string | null;
+  /** For the preview that plays on hover. */
+  video_url?: string | null;
   creator_name?: string | null;
   categories: string | null;
   status: string | null;
@@ -391,6 +393,7 @@ export function videoRow(v: DashboardVideo, f: VideoFacts | undefined): Dashboar
     videoId: v.id,
     title: v.title,
     thumbnailUrl: v.thumbnail_url ?? null,
+    videoUrl: v.video_url ?? null,
     creatorName: v.creator_name ?? null,
     category: firstCategory(v.categories),
     views: x.views,
@@ -633,7 +636,7 @@ async function loadVideos(db: Db, scope: DashboardScope, category: string | null
     ? sql`coalesce((select min(r.at) from (${repostsSql()}) r where r.who = ${scope.userId} and r.video_id = v.id), v.created_at)`
     : sql`v.created_at`;
   const r = await db.execute(sql`
-    select v.id, v.title, v.thumbnail_url, v.categories, v.status::text as status, ${started} as created_at,
+    select v.id, v.title, v.thumbnail_url, v.video_url, v.categories, v.status::text as status, ${started} as created_at,
       u.display_name as creator_name
     from videos v left join users u on u.id = v.creator_id
     where v.id in (${videoSetSql(scope)}) ${categorySql("v", category)}

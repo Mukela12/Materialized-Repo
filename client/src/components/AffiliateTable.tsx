@@ -13,7 +13,7 @@ import type { Video } from "@shared/schema";
 import { useTableControls } from "@/hooks/useTableControls";
 import { exportToCsv } from "@/lib/exportCsv";
 import { TableToolbar, SortableHeader } from "@/components/TableToolbar";
-import { THUMB_ZOOM } from "@/lib/thumbZoom";
+import { PreviewVideoCell } from "@/components/HoverPreview";
 
 interface AffiliateTableProps {
   videos: Video[];
@@ -94,12 +94,9 @@ export function AffiliateTable({ videos, isLoading, formatMoney }: AffiliateTabl
             {rows.map((video) => (
               <li key={video.id} className="group/vid p-3" data-testid={`card-video-perf-${video.id}`}>
                 <div className="flex items-start gap-3">
-                  <div className={`w-14 h-9 rounded-md bg-muted flex-shrink-0 overflow-hidden ${THUMB_ZOOM}`}>
-                    {video.thumbnailUrl
-                      ? <img src={video.thumbnailUrl} alt="" className="w-full h-full object-cover" />
-                      : <div className="w-full h-full bg-gradient-to-br from-primary/20 to-chart-2/20" />}
-                  </div>
-                  <p className="flex-1 min-w-0 text-sm font-medium leading-snug line-clamp-2">{video.title}</p>
+                  <PreviewVideoCell thumbnailUrl={video.thumbnailUrl} videoUrl={video.videoUrl} title={video.title} thumbClassName="w-14 h-9 rounded-md" className="flex flex-1 min-w-0 items-start gap-3">
+                    <p className="flex-1 min-w-0 text-sm font-medium leading-snug line-clamp-2">{video.title}</p>
+                  </PreviewVideoCell>
                   <Badge
                     variant="secondary"
                     className={`shrink-0 text-[11px] ${
@@ -155,20 +152,9 @@ export function AffiliateTable({ videos, isLoading, formatMoney }: AffiliateTabl
               rows.map((video) => (
                 <TableRow key={video.id} className="group/vid" data-testid={`row-video-${video.id}`}>
                   <TableCell className="font-medium">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-16 h-9 rounded-md bg-muted flex-shrink-0 overflow-hidden ${THUMB_ZOOM}`}>
-                        {video.thumbnailUrl ? (
-                          <img
-                            src={video.thumbnailUrl}
-                            alt=""
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-primary/20 to-chart-2/20" />
-                        )}
-                      </div>
+                    <PreviewVideoCell thumbnailUrl={video.thumbnailUrl} videoUrl={video.videoUrl} title={video.title} thumbClassName="w-16 h-9 rounded-md" className="flex items-center gap-3">
                       <span className="truncate max-w-[180px]">{video.title}</span>
-                    </div>
+                    </PreviewVideoCell>
                   </TableCell>
                   <TableCell>
                     <span className="font-medium">{video.totalViews || 0}</span>

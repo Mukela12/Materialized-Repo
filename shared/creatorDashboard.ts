@@ -86,6 +86,8 @@ export interface DashboardVideoRow {
   videoId: string;
   title: string;
   thumbnailUrl: string | null;
+  /** The video itself, so its thumbnail can play a short preview on hover. */
+  videoUrl?: string | null;
   /** Who made the video (shown to brands and Publishers). */
   creatorName: string | null;
   /** First category on the video, or null. */

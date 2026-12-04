@@ -50,7 +50,11 @@ export interface ToolkitView {
 
 export type Tone = (typeof TONES)[number];
 
-/** The backlit surface shared by every card here. */
+/**
+ * The backlit surface shared by every card here. On hover the card grows
+ * rather than only lifting (client, 4 Dec 2026: "can we make each card
+ * grow/enlarge on-hover, not just shift upwards").
+ */
 export function glow(tone: Tone) {
   return {
     style: { ["--tl" as string]: tone.l, ["--td" as string]: tone.d },
@@ -58,11 +62,11 @@ export function glow(tone: Tone) {
       "group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card",
       "shadow-[0_14px_32px_-18px_color-mix(in_srgb,var(--tl)_70%,transparent)]",
       "transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
-      "hover:-translate-y-1 hover:border-[color:color-mix(in_srgb,var(--tl)_45%,hsl(var(--border)))]",
+      "[@media(hover:hover)]:hover:z-10 [@media(hover:hover)]:hover:scale-[1.06] hover:border-[color:color-mix(in_srgb,var(--tl)_45%,hsl(var(--border)))]",
       "hover:shadow-[0_22px_44px_-18px_color-mix(in_srgb,var(--tl)_85%,transparent)]",
       "dark:shadow-[0_14px_32px_-18px_color-mix(in_srgb,var(--td)_60%,transparent)]",
       "dark:hover:shadow-[0_22px_44px_-18px_color-mix(in_srgb,var(--td)_75%,transparent)]",
-      "motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+      "motion-reduce:transition-none motion-reduce:!scale-100",
     ),
   };
 }

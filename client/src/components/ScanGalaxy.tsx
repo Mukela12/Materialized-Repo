@@ -233,6 +233,21 @@ function GalaxyCanvas({ found }: { found: number | null }) {
   return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />;
 }
 
+/**
+ * The same turning galaxy behind anything the user waits for (client, 4 Dec
+ * 2026: "Loading (video): same galactic background to the container while the
+ * user waits, so there is something interesting on the screen"). Fills its
+ * container; put content in `children`.
+ */
+export function GalaxyBackdrop({ children, className }: { children?: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("relative isolate overflow-hidden bg-[#020410] text-white", className)} data-testid="galaxy-backdrop">
+      <GalaxyCanvas found={null} />
+      {children && <div className="relative z-10 h-full">{children}</div>}
+    </div>
+  );
+}
+
 /** Count from 0 to `target` over `ms`, easing out. Jumps straight there with reduced motion. */
 export function useCountUp(target: number | null, ms = 900): number {
   const [n, setN] = useState(0);

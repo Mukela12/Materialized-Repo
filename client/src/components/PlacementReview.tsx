@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { GalaxyBackdrop } from "@/components/ScanGalaxy";
 import { videoDeliveryUrl } from "@shared/videoDelivery";
 import { NO_CATALOG_NOTE } from "@shared/detectionNotes";
 import { formatMoney } from "@/lib/currency";
@@ -76,6 +77,8 @@ export function PlacementReview({ videoId, videoUrl, onImported }: PlacementRevi
   const [aspect, setAspect] = useState(9 / 16);
   const [duration, setDuration] = useState(0);
   const [playhead, setPlayhead] = useState(0);
+  /** Until the first frame arrives the stage shows the galaxy (client, 4 Dec 2026). */
+  const [frameReady, setFrameReady] = useState(false);
   useEffect(() => {
     const v = videoRef.current;
     if (!v || !selected) return;
@@ -255,6 +258,7 @@ export function PlacementReview({ videoId, videoUrl, onImported }: PlacementRevi
             className="placement-stage relative mx-auto overflow-hidden rounded-xl bg-neutral-950"
             style={{ aspectRatio: aspect, width: `min(100%, calc(var(--placement-stage-h) * ${aspect.toFixed(4)}))` }}
           >
+            {!frameReady && <GalaxyBackdrop className="absolute inset-0" />}
             <video
               ref={videoRef}
               src={src}
@@ -267,6 +271,8 @@ export function PlacementReview({ videoId, videoUrl, onImported }: PlacementRevi
                 if (v.videoWidth && v.videoHeight) setAspect(v.videoWidth / v.videoHeight);
                 if (Number.isFinite(v.duration)) setDuration(v.duration);
               }}
+              onLoadedData={() => setFrameReady(true)}
+              onPlaying={() => setFrameReady(true)}
               onTimeUpdate={(e) => setPlayhead(e.currentTarget.currentTime)}
               onSeeked={(e) => setPlayhead(e.currentTarget.currentTime)}
               data-testid="placement-video"

@@ -24,16 +24,17 @@ import { TokenPayOption } from "@/components/TokenPayOption";
 import { walletPost, useInvalidateWallet, tokenLabel, useTokenBalance } from "@/hooks/useWallet";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { OverlayComposer } from "@/components/OverlayComposer";
+import { CATEGORY_CHIP, CATEGORY_CHIP_OFF } from "@/lib/categoryColors";
 
 const CATEGORIES = [
-  { value: "fashion",     label: "Fashion",          color: "bg-pink-500/15 text-pink-600 border-pink-500/20" },
-  { value: "travel",      label: "Travel",            color: "bg-blue-500/15 text-blue-600 border-blue-500/20" },
-  { value: "skincare",    label: "Skincare",          color: "bg-violet-500/15 text-violet-600 border-violet-500/20" },
-  { value: "cuisine_bev", label: "Cuisine & Bev",     color: "bg-orange-500/15 text-orange-600 border-orange-500/20" },
-  { value: "health",      label: "Health",            color: "bg-green-500/15 text-green-600 border-green-500/20" },
-  { value: "eco",         label: "Eco",               color: "bg-emerald-500/15 text-emerald-600 border-emerald-500/20" },
-  { value: "interiors",   label: "Interiors",         color: "bg-stone-500/15 text-stone-600 border-stone-500/20" },
-  { value: "auto",        label: "Auto",              color: "bg-slate-500/15 text-slate-600 border-slate-500/20" },
+  { value: "fashion",     label: "Fashion",          color: CATEGORY_CHIP.fashion },
+  { value: "travel",      label: "Travel",            color: CATEGORY_CHIP.travel },
+  { value: "skincare",    label: "Skincare",          color: CATEGORY_CHIP.skincare },
+  { value: "cuisine_bev", label: "Cuisine & Bev",     color: CATEGORY_CHIP.cuisine_bev },
+  { value: "health",      label: "Health",            color: CATEGORY_CHIP.health },
+  { value: "eco",         label: "Eco",               color: CATEGORY_CHIP.eco },
+  { value: "interiors",   label: "Interiors",         color: CATEGORY_CHIP.interiors },
+  { value: "auto",        label: "Auto",              color: CATEGORY_CHIP.auto },
 ];
 
 function parseCategories(raw: string | null | undefined): string[] {
@@ -409,7 +410,7 @@ export function VideoDetailSheet({ video, open, onOpenChange, onPreview }: Props
                     onClick={() => toggleCategory(cat.value)}
                     disabled={maxed}
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all
-                      ${selected ? cat.color + " ring-1 ring-current/30" : "bg-muted/50 text-muted-foreground border-border"}
+                      ${selected ? cat.color : CATEGORY_CHIP_OFF}
                       ${maxed ? "opacity-40 cursor-not-allowed" : "cursor-pointer hover:opacity-80"}
                     `}
                   >

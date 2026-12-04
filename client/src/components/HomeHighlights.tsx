@@ -13,7 +13,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Metric, TONES, moneyFormat, num } from "@/components/CreatorDashboard";
 import type { CreatorDashboard as Dashboard, DashboardAudience, DashboardVideoRow } from "@shared/creatorDashboard";
-import { THUMB_ZOOM } from "@/lib/thumbZoom";
+import { PreviewVideoCell } from "@/components/HoverPreview";
 import { SampleTag } from "@/components/SampleTag";
 
 const DAY = 86_400_000;
@@ -63,13 +63,14 @@ function TopVideo({ v, rank, audience, money }: { v: DashboardVideoRow; rank: nu
     >
       <div className="flex min-w-0 items-center gap-3 md:w-[38%] md:shrink-0">
         <span className="w-4 shrink-0 text-center text-sm font-semibold tabular-nums text-[color:var(--tl)] dark:text-[color:var(--td)]">{rank + 1}</span>
-        {v.thumbnailUrl
-          ? <img src={v.thumbnailUrl} alt="" className={`h-11 w-11 shrink-0 rounded-lg object-cover ${THUMB_ZOOM}`} loading="lazy" />
-          : <div className="h-11 w-11 shrink-0 rounded-lg bg-muted" />}
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium">{v.title}</p>
-          {audience !== "creator" && v.creatorName && <p className="truncate text-[11px] text-muted-foreground">{v.creatorName}</p>}
-        </div>
+        {/* Rest the pointer here and the cover grows into a large preview
+            that plays for ten seconds (client, 4 Dec 2026). */}
+        <PreviewVideoCell thumbnailUrl={v.thumbnailUrl} videoUrl={v.videoUrl} title={v.title} thumbClassName="h-11 w-11 rounded-lg" className="flex min-w-0 cursor-default items-center gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{v.title}</p>
+            {audience !== "creator" && v.creatorName && <p className="truncate text-[11px] text-muted-foreground">{v.creatorName}</p>}
+          </div>
+        </PreviewVideoCell>
       </div>
       <dl className={`grid flex-1 gap-x-3 gap-y-2 pl-7 md:pl-0 ${audience === "publisher" ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3 sm:grid-cols-5"}`}>
         <VideoStat label="Views" value={num(v.views)} />
