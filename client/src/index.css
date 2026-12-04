@@ -719,6 +719,20 @@ main :where(p, h1, h2, h3, h4, li, dd, td) {
 .wishlist-heart-pop { animation: wishlist-heart-pop .34s cubic-bezier(.2, .8, .3, 1); }
 @media (prefers-reduced-motion: reduce) { .wishlist-heart-pop { animation: none; } }
 
+/* Featured Brands search (client, 4 Dec 2026: "…" with a beating animation,
+   "just to show the search engine is alive"). Three dots beat lub-dub, one
+   after another, then rest. Still with reduced motion. */
+.brand-beat i { display: block; width: 4px; height: 4px; border-radius: 9999px; background: hsl(var(--primary)); opacity: .55; animation: brand-beat 1.4s cubic-bezier(.4, 0, .2, 1) infinite; }
+.brand-beat i:nth-child(2) { animation-delay: .12s; }
+.brand-beat i:nth-child(3) { animation-delay: .24s; }
+@keyframes brand-beat {
+  0%, 40%, 100% { transform: scale(1); opacity: .45; }
+  10% { transform: scale(1.55); opacity: 1; }
+  20% { transform: scale(1.05); opacity: .6; }
+  28% { transform: scale(1.35); opacity: .9; }
+}
+@media (prefers-reduced-motion: reduce) { .brand-beat i { animation: none; } }
+
 /* Creator dashboard (client, 17 Nov 2026: "a little more bouncy ... cute").
    Capsule bars grow from the baseline with a spring, the donut pops in, and the
    rate rings draw round. All off for reduced motion. */

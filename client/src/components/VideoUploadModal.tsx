@@ -52,6 +52,21 @@ import type { Brand } from "@shared/schema";
 import { OverlayComposer } from "@/components/OverlayComposer";
 import { PlacementReview } from "@/components/PlacementReview";
 import { NO_CATALOG_NOTE } from "@shared/detectionNotes";
+import { brandCompletion, brandKey, suggestedBrandsFor } from "@shared/brandSuggestions";
+import { defaultFilter } from "cmdk";
+
+/**
+ * The brand search's ranking: cmdk's own score, with every brand on MTRLZD
+ * above every washed-out suggestion, so the ones that can be picked are never
+ * pushed below names that cannot.
+ */
+const SUGGESTED = "__suggested";
+function brandFilter(value: string, search: string, keywords?: string[]): number {
+  const suggested = !!keywords?.includes(SUGGESTED);
+  const score = defaultFilter(value, search, suggested ? [] : keywords);
+  if (score <= 0) return 0;
+  return suggested ? score * 0.01 : 0.5 + score * 0.5;
+}
 import { ScanGalaxy } from "@/components/ScanGalaxy";
 import { videoTooLargeMessage, MAX_VIDEO_UPLOAD_LABEL } from "@shared/uploadLimits";
 
@@ -141,6 +156,7 @@ export function VideoUploadModal({
   const [createdVideoId, setCreatedVideoId] = useState<string | null>(null);
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [brandPopoverOpen, setBrandPopoverOpen] = useState(false);
+  const [brandQuery, setBrandQuery] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [enableAiDetection, setEnableAiDetection] = useState(true);
   const [carouselSettings, setCarouselSettings] = useState<CarouselSettings>(defaultCarouselSettings);
@@ -339,6 +355,28 @@ export function VideoUploadModal({
     e.preventDefault();
     const file = e.dataTransfer.files?.[0];
     if (file && file.type.startsWith("video/")) await validateAndUpload(file);
+  };
+
+  /**
+   * Featured Brands search (client, 4 Dec 2026): it predicts as you type, and
+   * well-known brands that are not on MTRLZD yet are listed washed out so the
+   * search never looks empty. They cannot be picked; "Invite" takes the
+   * creator to the standard invite form with the name filled in.
+   */
+  const suggestedBrands = useMemo(() => suggestedBrandsFor(brands.map((b) => b.name)), [brands]);
+  const brandGhost = useMemo(
+    () => brandCompletion(brandQuery, [...brands.map((b) => b.name), ...suggestedBrands]),
+    [brandQuery, brands, suggestedBrands],
+  );
+  // What "Invite" offers: the predicted name when there is one ("pra" invites Prada).
+  const typedBrand = (brandGhost ? brandQuery + brandGhost : brandQuery).trim();
+  const typedIsOnPlatform = typedBrand !== "" && brands.some((b) => brandKey(b.name) === brandKey(typedBrand));
+  const inviteBrand = (name: string) => {
+    const suggested = suggestedBrands.find((n) => brandKey(n) === brandKey(name));
+    referralForm.setValue("brandName", suggested ?? name.trim());
+    setBrandPopoverOpen(false);
+    setBrandQuery("");
+    setStep("refer");
   };
 
   const toggleBrand = (brandId: string) => {
@@ -843,24 +881,38 @@ export function VideoUploadModal({
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-full p-0" align="start">
-                    <Command>
-                      <CommandInput placeholder="Search brands…" />
+                    <Command filter={brandFilter}>
+                      <div className="relative">
+                        <CommandInput
+                          placeholder="Search brands"
+                          value={brandQuery}
+                          onValueChange={setBrandQuery}
+                          className="pr-10"
+                          data-testid="input-search-brands"
+                          onKeyDown={(e) => {
+                            // Tab, or the right arrow at the end, takes the faint completion.
+                            const atEnd = e.currentTarget.selectionStart === brandQuery.length;
+                            if (brandGhost && (e.key === "Tab" || (e.key === "ArrowRight" && atEnd))) {
+                              e.preventDefault();
+                              setBrandQuery(brandQuery + brandGhost);
+                            }
+                          }}
+                        />
+                        {/* The completion, drawn behind the typed text at the input's own position. */}
+                        {brandGhost && (
+                          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-9 right-10 flex items-center overflow-hidden text-sm">
+                            <span className="invisible whitespace-pre">{brandQuery}</span>
+                            <span className="whitespace-pre text-muted-foreground/60" data-testid="text-brand-completion">{brandGhost}</span>
+                          </div>
+                        )}
+                        {/* "The search is alive": three dots on a heartbeat. */}
+                        <span aria-hidden="true" className="brand-beat pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 gap-[3px]" data-testid="brand-search-beat">
+                          <i /><i /><i />
+                        </span>
+                      </div>
                       <CommandList>
                         <CommandEmpty>
-                          <div className="p-4 text-center">
-                            <p className="text-sm text-muted-foreground mb-3">Brand not found?</p>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => { setBrandPopoverOpen(false); setStep("refer"); }}
-                              className="gap-2"
-                              data-testid="button-refer-brand"
-                            >
-                              <Plus className="h-4 w-4" />
-                              Invite Brand
-                            </Button>
-                          </div>
+                          <p className="px-4 py-3 text-center text-sm text-muted-foreground">No brand by that name yet.</p>
                         </CommandEmpty>
                         <CommandGroup>
                           {brands.map((brand) => (
@@ -871,6 +923,26 @@ export function VideoUploadModal({
                             </CommandItem>
                           ))}
                         </CommandGroup>
+                        {/* Not on MTRLZD yet: shown, washed out, and not selectable. Their
+                            own group, because cmdk only re-sorts items that can be picked:
+                            in one group they stayed above the real brands. */}
+                        <CommandGroup>
+                          {suggestedBrands.map((name) => (
+                            <CommandItem key={`suggested-${name}`} value={name} keywords={[SUGGESTED]} disabled className="text-muted-foreground data-[disabled=true]:opacity-45" data-testid="item-suggested-brand">
+                              <span className="mr-2 h-4 w-4 shrink-0" aria-hidden="true" />
+                              {name}
+                              <span className="sr-only"> (not on MTRLZD yet)</span>
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                        {typedBrand && !typedIsOnPlatform && (
+                          <CommandGroup forceMount className="border-t">
+                            <CommandItem forceMount value={`invite ${typedBrand}`} keywords={[SUGGESTED]} onSelect={() => inviteBrand(typedBrand)} className="gap-2" data-testid="button-refer-brand">
+                              <Plus className="h-4 w-4" />
+                              Invite {suggestedBrands.find((n) => brandKey(n) === brandKey(typedBrand)) ?? typedBrand} to MTRLZD
+                            </CommandItem>
+                          </CommandGroup>
+                        )}
                       </CommandList>
                     </Command>
                   </PopoverContent>
