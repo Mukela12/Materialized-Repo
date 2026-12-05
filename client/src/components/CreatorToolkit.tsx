@@ -18,7 +18,7 @@
  */
 import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Check, Copy, Film, LockOpen, Megaphone, Play, Trophy } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Film, LockOpen, Megaphone, Trophy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +28,7 @@ import { apiRequest, queryClient, serverMessage } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
 import { copyText } from "@/lib/clipboard";
 import { TONES } from "@/components/CreatorDashboard";
+import { InlinePreview, useAutoPreview } from "@/components/HoverPreview";
 import {
   JingleLock, LockedVoucher, UnlockDialog, periodLabel, untilLabel, useJingleOnView, useToolkitCheckoutReturn,
   type JingleLockHandle, type UnlockOffer,
@@ -114,9 +115,15 @@ export function CardImage({ src, caption }: { src: string; caption: string }) {
   );
 }
 
-/** A video that plays inline when tapped, with the poster (or a quiet panel) before. */
+/**
+ * A tool's video. No play button (client, 5 Dec 2026: "auto-play 10-seconds
+ * on-hover (all video thumbnails, no play button)"): it plays muted for ten
+ * seconds on hover, or on a phone when the card reaches the middle of the
+ * screen. Clicking or tapping it plays the whole video with sound and controls.
+ */
 export function ExplainerVideo({ src, poster, label, caption = "" }: { src: string; poster: string; label: string; caption?: string }) {
   const [playing, setPlaying] = useState(false);
+  const preview = useAutoPreview<HTMLButtonElement>();
   if (!src) return <CardImage src={poster} caption={caption} />;
   return (
     <div className="relative aspect-video w-full bg-black">
@@ -124,16 +131,17 @@ export function ExplainerVideo({ src, poster, label, caption = "" }: { src: stri
         <video src={src} poster={poster || undefined} className="h-full w-full object-cover" controls autoPlay playsInline />
       ) : (
         <button
+          ref={preview.ref}
+          {...preview.handlers}
           type="button"
           onClick={() => setPlaying(true)}
-          className="group/play absolute inset-0 flex items-center justify-center"
-          aria-label={`Play the video about ${label}`}
+          className="absolute inset-0 block cursor-pointer overflow-hidden"
+          aria-label={`Play the video about ${label} with sound`}
+          data-testid="button-toolkit-video"
         >
           {poster ? <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
             : <video src={`${src}#t=0.5`} className="absolute inset-0 h-full w-full object-cover" muted playsInline preload="metadata" />}
-          <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-black shadow-lg transition-transform duration-200 group-hover/play:scale-105 group-active/play:scale-[0.97]">
-            <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
-          </span>
+          <InlinePreview videoUrl={src} open={preview.open} />
         </button>
       )}
       <HoverCaption text={caption} hidden={playing} />

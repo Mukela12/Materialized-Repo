@@ -12,6 +12,7 @@ import { ShoppingBag, Play, Search, ListVideo, X, Lock, Video } from "lucide-rea
 import { LICENSE_FEE } from "@shared/pricing";
 import { AddToPlaylistModal } from "@/components/AddToPlaylistModal";
 import { WishlistHeart } from "@/components/WishlistHeart";
+import { PreviewCover, previewPoster } from "@/components/HoverPreview";
 
 type GlobalListing = {
   id: string;
@@ -20,7 +21,7 @@ type GlobalListing = {
   category: string | null;
   totalLicenses: number;
   publishStatus?: string | null;
-  video: { id: string; title: string; thumbnailUrl: string | null } | null;
+  video: { id: string; title: string; thumbnailUrl: string | null; videoUrl?: string | null } | null;
   creator: { displayName: string; avatarUrl: string | null } | null;
 };
 
@@ -189,9 +190,9 @@ export default function BrandLibrary() {
                     isSelected ? "ring-2 ring-primary shadow-md" : "hover:shadow-md"
                   }`}
                 >
-                  <div className="relative aspect-video bg-muted">
-                    {listing.video?.thumbnailUrl ? (
-                      <img src={listing.video.thumbnailUrl} alt={title} className="w-full h-full object-cover" />
+                  <PreviewCover videoUrl={listing.video?.videoUrl} className="relative aspect-video bg-muted">
+                    {previewPoster(listing.video?.thumbnailUrl, listing.video?.videoUrl) ? (
+                      <img src={previewPoster(listing.video?.thumbnailUrl, listing.video?.videoUrl)} alt={title} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <Play className="w-10 h-10 text-muted-foreground" />
@@ -203,7 +204,7 @@ export default function BrandLibrary() {
                         {CATEGORIES.find((c) => c.value === cat)?.label ?? listing.category}
                       </span>
                     )}
-                  </div>
+                  </PreviewCover>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm line-clamp-1">{title}</CardTitle>
                     <CardDescription>by {listing.creator?.displayName ?? "Unknown Creator"}</CardDescription>

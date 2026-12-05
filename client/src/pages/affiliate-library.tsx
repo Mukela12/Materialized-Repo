@@ -11,6 +11,7 @@ import { ShoppingBag, Play, Search, ListVideo, X, Users } from "lucide-react";
 import { CURRENCY_SYMBOL } from "@/lib/currency";
 import { AddToPlaylistModal } from "@/components/AddToPlaylistModal";
 import { WishlistHeart } from "@/components/WishlistHeart";
+import { PreviewCover, previewPoster } from "@/components/HoverPreview";
 
 type GlobalListing = {
   id: string;
@@ -22,7 +23,7 @@ type GlobalListing = {
   listingDescription: string | null;
   category: string | null;
   totalLicenses: number;
-  video: { id: string; title: string; thumbnailUrl: string | null } | null;
+  video: { id: string; title: string; thumbnailUrl: string | null; videoUrl?: string | null } | null;
   creator: { displayName: string; avatarUrl: string | null } | null;
 };
 
@@ -169,9 +170,9 @@ export default function AffiliateLibrary() {
                   data-testid={`card-listing-${listing.id}`}
                   onClick={() => toggleSelect(listing.id)}
                 >
-                  <div className="relative aspect-video bg-muted">
-                    {listing.video?.thumbnailUrl ? (
-                      <img src={listing.video.thumbnailUrl} alt={title} className="w-full h-full object-cover" />
+                  <PreviewCover videoUrl={listing.video?.videoUrl} className="relative aspect-video bg-muted">
+                    {previewPoster(listing.video?.thumbnailUrl, listing.video?.videoUrl) ? (
+                      <img src={previewPoster(listing.video?.thumbnailUrl, listing.video?.videoUrl)} alt={title} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <Play className="w-12 h-12 text-muted-foreground" />
@@ -183,7 +184,7 @@ export default function AffiliateLibrary() {
                         {CATEGORIES.find((c) => c.value === cat)?.label ?? listing.category}
                       </span>
                     )}
-                  </div>
+                  </PreviewCover>
                   <CardHeader>
                     <CardTitle className="text-lg line-clamp-1">{title}</CardTitle>
                     <CardDescription>by {listing.creator?.displayName || "Unknown Creator"}</CardDescription>

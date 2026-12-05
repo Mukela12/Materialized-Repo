@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Play, Search } from "lucide-react";
 import { WishlistHeart } from "@/components/WishlistHeart";
 import heartIcon from "@assets/WISHLIST_ICON_materialized_saas_1773416652092.png";
+import { PreviewCover, previewPoster } from "@/components/HoverPreview";
 
 const CATEGORIES = [
   { value: "all",         label: "All" },
@@ -42,7 +43,7 @@ type WishlistEntry = {
     listingDescription: string | null;
     category: string | null;
     totalLicenses: number;
-    video: { id: string; title: string; thumbnailUrl: string | null } | null;
+    video: { id: string; title: string; thumbnailUrl: string | null; videoUrl?: string | null } | null;
     creator: { displayName: string; avatarUrl: string | null } | null;
   };
 };
@@ -158,10 +159,10 @@ export default function WishlistPage() {
                   data-testid={`wishlist-card-${item.globalListingId}`}
                   className="overflow-hidden transition-all hover:shadow-md"
                 >
-                  <div className="relative aspect-video bg-muted">
-                    {item.listing.video?.thumbnailUrl ? (
+                  <PreviewCover videoUrl={item.listing.video?.videoUrl} className="relative aspect-video bg-muted">
+                    {previewPoster(item.listing.video?.thumbnailUrl, item.listing.video?.videoUrl) ? (
                       <img
-                        src={item.listing.video.thumbnailUrl}
+                        src={previewPoster(item.listing.video?.thumbnailUrl, item.listing.video?.videoUrl)}
                         alt={title}
                         className="w-full h-full object-cover"
                       />
@@ -175,7 +176,7 @@ export default function WishlistPage() {
                         {CATEGORIES.find((c) => c.value === cat)?.label ?? item.listing.category}
                       </span>
                     )}
-                  </div>
+                  </PreviewCover>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm line-clamp-1">{title}</CardTitle>
                     <CardDescription>by {item.listing.creator?.displayName ?? "Unknown Creator"}</CardDescription>

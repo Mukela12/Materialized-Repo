@@ -15,9 +15,15 @@
  * Nothing loads until the pointer has rested for a moment, so sweeping across
  * a grid does not start a dozen downloads. The video is muted, plays for ten
  * seconds and settles back on the still, with a thin line counting the ten
- * seconds. Only for a real pointer: a touch screen has no hover and keeps the
- * tap. With reduced motion the enlarged still shows, with no glide and no
+ * seconds. With reduced motion the enlarged still shows, with no glide and no
  * playback.
+ *
+ * Phones (client, 5 Dec 2026, from her iPhone: "auto-play 10-seconds on-hover
+ * (all video thumbnails, no play button)"): a finger cannot hover, so on a
+ * touch screen the video nearest the middle of the screen plays instead, in
+ * its own thumbnail, muted, for the same ten seconds. One at a time, so a
+ * scrolled list never downloads a dozen videos, and not at all with Data Saver
+ * or reduced motion.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -49,6 +55,82 @@ export function useHoverIntent() {
       window.clearTimeout(timer.current);
       setOpen(false);
     },
+  };
+}
+
+/**
+ * Touch screens: the previews on screen, and which one plays. A preview is a
+ * candidate while at least 60% of it shows; the one whose centre is nearest
+ * the middle of the window plays. Exported for tests.
+ */
+export function pickCentred(items: { id: number; top: number; height: number; ratio: number }[], viewHeight: number): number | null {
+  let best: number | null = null, bestD = Infinity;
+  for (const it of items) {
+    if (it.ratio < 0.6) continue;
+    const d = Math.abs(it.top + it.height / 2 - viewHeight / 2);
+    if (d < bestD) { bestD = d; best = it.id; }
+  }
+  return best;
+}
+
+type Watched = { id: number; el: Element; ratio: number; setOpen: (open: boolean) => void };
+const watched = new Map<Element, Watched>();
+let nextId = 1, current: Watched | null = null, observer: IntersectionObserver | null = null, frame = 0;
+
+function choose() {
+  frame = 0;
+  const items = Array.from(watched.values()).map((w) => {
+    const r = w.el.getBoundingClientRect();
+    return { id: w.id, top: r.top, height: r.height, ratio: w.ratio };
+  });
+  const id = pickCentred(items, window.innerHeight);
+  const next = Array.from(watched.values()).find((w) => w.id === id) ?? null;
+  if (next === current) return;
+  current?.setOpen(false);
+  current = next;
+  current?.setOpen(true);
+}
+const scheduleChoose = () => { if (!frame) frame = requestAnimationFrame(choose); };
+
+function watch(el: Element, setOpen: (open: boolean) => void) {
+  observer ??= new IntersectionObserver((entries) => {
+    for (const e of entries) { const w = watched.get(e.target); if (w) w.ratio = e.intersectionRatio; }
+    scheduleChoose();
+  }, { threshold: [0, 0.6, 1] });
+  watched.set(el, { id: nextId++, el, ratio: 0, setOpen });
+  observer.observe(el);
+  if (watched.size === 1) window.addEventListener("scroll", scheduleChoose, { passive: true, capture: true });
+  return () => {
+    const w = watched.get(el);
+    observer?.unobserve(el);
+    watched.delete(el);
+    if (w && current === w) { current = null; scheduleChoose(); }
+    if (!watched.size) window.removeEventListener("scroll", scheduleChoose, { capture: true });
+  };
+}
+
+const saveData = () => typeof navigator !== "undefined" && !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+
+/**
+ * Hover on a computer, the middle of the screen on a phone. Spread `handlers`
+ * on the hover target and put `ref` on the element that shows the video.
+ * `byHover` says the pointer opened it (cards grow only then: a card growing
+ * under a scrolling thumb would jump).
+ */
+export function useAutoPreview<T extends Element = HTMLDivElement>() {
+  const hover = useHoverIntent();
+  const ref = useRef<T>(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || canHover() || reducedMotion() || saveData() || typeof IntersectionObserver === "undefined") return;
+    return watch(el, setInView);
+  }, []);
+  return {
+    ref,
+    open: hover.open || inView,
+    byHover: hover.open,
+    handlers: { onPointerEnter: hover.onPointerEnter, onPointerLeave: hover.onPointerLeave },
   };
 }
 
@@ -145,8 +227,8 @@ export function PreviewThumb({ thumbnailUrl, videoUrl, title, className, intent 
   videoUrl: string | null | undefined;
   title: string;
   className?: string;
-  /** From useHoverIntent on the row, when the row is the hover target. */
-  intent: { open: boolean };
+  /** From useAutoPreview on the row, when the row is the hover target. */
+  intent: { open: boolean; byHover?: boolean };
 }) {
   const poster = previewPoster(thumbnailUrl, videoUrl);
   const thumbRef = useRef<HTMLDivElement>(null);
@@ -154,10 +236,11 @@ export function PreviewThumb({ thumbnailUrl, videoUrl, title, className, intent 
   const ratio = useRef(16 / 9);
 
   useLayoutEffect(() => {
-    if (!intent.open || !thumbRef.current || !poster) { setBox(null); return; }
+    // A phone plays the video in the thumbnail itself (below), not a floating copy.
+    if (!intent.open || intent.byHover === false || !thumbRef.current || !poster) { setBox(null); return; }
     const r = thumbRef.current.getBoundingClientRect();
     setBox(popBox(r, ratio.current, { width: window.innerWidth, height: window.innerHeight }));
-  }, [intent.open, poster]);
+  }, [intent.open, intent.byHover, poster]);
 
   // Scrolling moves the thumbnail out from under a fixed preview, so close it.
   useEffect(() => {
@@ -180,6 +263,7 @@ export function PreviewThumb({ thumbnailUrl, videoUrl, title, className, intent 
             onLoad={(e) => { const i = e.currentTarget; if (i.naturalWidth && i.naturalHeight) ratio.current = i.naturalWidth / i.naturalHeight; }}
           />
         )}
+        {intent.open && intent.byHover === false && videoUrl && !still && <PreviewVideo url={videoUrl} />}
       </div>
       {box && createPortal(
         <div
@@ -227,10 +311,28 @@ export function PreviewVideoCell({ thumbnailUrl, videoUrl, title, thumbClassName
   className?: string;
   children?: React.ReactNode;
 }) {
-  const intent = useHoverIntent();
+  const p = useAutoPreview();
   return (
-    <div className={className} onPointerEnter={intent.onPointerEnter} onPointerLeave={intent.onPointerLeave} data-testid="preview-video-cell">
-      <PreviewThumb thumbnailUrl={thumbnailUrl} videoUrl={videoUrl} title={title} className={thumbClassName} intent={intent} />
+    <div ref={p.ref} className={className} {...p.handlers} data-testid="preview-video-cell">
+      <PreviewThumb thumbnailUrl={thumbnailUrl} videoUrl={videoUrl} title={title} className={thumbClassName} intent={p} />
+      {children}
+    </div>
+  );
+}
+
+/**
+ * A card's cover box that previews its video. The video goes first, so the
+ * still (unpositioned) sits under it and badges positioned after it stay on top.
+ */
+export function PreviewCover({ videoUrl, className, children }: {
+  videoUrl: string | null | undefined;
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  const p = useAutoPreview();
+  return (
+    <div ref={p.ref} {...p.handlers} className={className} data-previewing={p.open || undefined} data-testid="preview-cover">
+      <InlinePreview videoUrl={videoUrl} open={p.open} />
       {children}
     </div>
   );

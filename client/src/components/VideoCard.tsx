@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { Video } from "@shared/schema";
 import { videoPosterUrl } from "@shared/videoDelivery";
-import { InlinePreview, useHoverIntent } from "@/components/HoverPreview";
+import { InlinePreview, useAutoPreview } from "@/components/HoverPreview";
 
 const STATUS_COLORS: Record<string, string> = {
   draft:      "bg-muted text-muted-foreground border-border",
@@ -48,22 +48,23 @@ interface VideoCardProps {
 export function VideoCard({ video, onOpen, onEdit, onViewEmbed, onDelete }: VideoCardProps) {
   const categories = parseCategories(video.categories);
   // Netflix-style (client, 4 Dec 2026): rest the pointer on a card and it
-  // grows and plays its video for ten seconds, with no play button.
-  const hover = useHoverIntent();
+  // grows and plays its video for ten seconds, with no play button. On a
+  // phone the card in the middle of the screen plays instead (5 Dec), without
+  // growing, so the grid does not jump under a scrolling thumb.
+  const preview = useAutoPreview();
 
   return (
     <Card
       className={`relative overflow-hidden group cursor-pointer transition-[transform,box-shadow] duration-300 ease-out motion-reduce:transition-none ${
-        hover.open ? "z-10 scale-[1.08] shadow-xl motion-reduce:scale-100" : "hover:shadow-md"
+        preview.byHover ? "z-10 scale-[1.08] shadow-xl motion-reduce:scale-100" : "hover:shadow-md"
       }`}
       onClick={() => onOpen?.(video)}
-      onPointerEnter={hover.onPointerEnter}
-      onPointerLeave={hover.onPointerLeave}
+      {...preview.handlers}
       data-testid={`card-video-${video.id}`}
-      data-previewing={hover.open || undefined}
+      data-previewing={preview.open || undefined}
     >
       {/* ── Thumbnail ─────────────────────────────────────────── */}
-      <div className="relative aspect-video bg-muted">
+      <div ref={preview.ref} className="relative aspect-video bg-muted">
         {video.thumbnailUrl || videoPosterUrl(video.videoUrl) ? (
           <img
             /* A stored thumbnail if there is one, otherwise a frame cut from the
@@ -81,8 +82,8 @@ export function VideoCard({ video, onOpen, onEdit, onViewEmbed, onDelete }: Vide
           </div>
         )}
 
-        {/* Plays in place on hover; the still stays underneath. */}
-        <InlinePreview videoUrl={video.videoUrl} open={hover.open} />
+        {/* Plays in place; the still stays underneath. */}
+        <InlinePreview videoUrl={video.videoUrl} open={preview.open} />
 
         {/* ⋮ menu — stopPropagation so it doesn't open the detail sheet.
             ALWAYS VISIBLE. It used to be opacity-0 until the card was hovered,

@@ -8335,7 +8335,7 @@ export async function registerRoutes(
           addedAt: item.createdAt,
           listing: {
             ...listing,
-            video: video ? { id: video.id, title: video.title, thumbnailUrl: video.thumbnailUrl } : null,
+            video: video ? { id: video.id, title: video.title, thumbnailUrl: video.thumbnailUrl, videoUrl: video.videoUrl } : null,
             creator: creator ? { displayName: creator.displayName, avatarUrl: creator.avatarUrl } : null,
           },
         };

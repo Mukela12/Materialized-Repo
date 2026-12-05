@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import type { User } from "@shared/schema";
+import { PreviewVideoCell } from "@/components/HoverPreview";
 
 type CampaignAffiliate = {
   id: string;
@@ -36,9 +37,8 @@ type VideoLibraryItem = {
   id: string;
   videoId: string;
   creatorId: string;
-  title: string;
-  description: string | null;
-  thumbnailUrl: string | null;
+  listingTitle: string | null;
+  video?: { title: string; thumbnailUrl: string | null; videoUrl: string | null } | null;
   listingFee: string;
   publishStatus: string;
   totalLicenses: number;
@@ -169,21 +169,22 @@ export default function AffiliateDashboard() {
                     className="flex items-center justify-between p-3 rounded-lg bg-muted/50"
                     data-testid={`library-item-${item.id}`}
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-16 rounded-lg bg-muted overflow-hidden flex items-center justify-center">
-                        {item.thumbnailUrl ? (
-                          <img src={item.thumbnailUrl} alt="" className="h-full w-full object-cover" />
-                        ) : (
-                          <Video className="h-5 w-5 text-muted-foreground" />
-                        )}
-                      </div>
+                    {/* /api/library sends the video nested, so the old top-level
+                        title and thumbnail were always empty. */}
+                    <PreviewVideoCell
+                      thumbnailUrl={item.video?.thumbnailUrl}
+                      videoUrl={item.video?.videoUrl}
+                      title={item.listingTitle || item.video?.title || ""}
+                      thumbClassName="h-10 w-16 rounded-lg"
+                      className="flex items-center gap-3"
+                    >
                       <div>
-                        <p className="font-medium text-sm line-clamp-1">{item.title}</p>
+                        <p className="font-medium text-sm line-clamp-1">{item.listingTitle || item.video?.title}</p>
                         <p className="text-xs text-muted-foreground">
                           {CURRENCY_SYMBOL}{item.listingFee} · {item.totalLicenses} licensed
                         </p>
                       </div>
-                    </div>
+                    </PreviewVideoCell>
                     <Badge variant="secondary">
                       <Eye className="h-3 w-3 mr-1" />
                       View
