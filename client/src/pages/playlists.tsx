@@ -379,7 +379,7 @@ export default function PlaylistsPage() {
 
             {/* ── Payment / Publish section ── */}
             {currentStatus !== "published" && !detailLoading && (
-              <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/20 p-4 space-y-3">
+              <div className="rounded-inner border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/20 p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <CreditCard className="h-4 w-4 text-amber-600 dark:text-amber-400" />
@@ -463,7 +463,7 @@ export default function PlaylistsPage() {
                 their own site and wanting the frame a shade darker; locking it
                 would mean re-licensing every video to change a corner radius. */}
             {openDetail && (
-              <div className="rounded-xl border border-border p-4 space-y-3">
+              <div className="rounded-inner border border-border p-4 space-y-3">
                 <div>
                   <span className="font-semibold text-sm">Playlist styling</span>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -480,7 +480,7 @@ export default function PlaylistsPage() {
 
             {/* ── Embed code section (published only) ── */}
             {currentStatus === "published" && (detail?.embedCode || openDetail?.embedCode) && (
-              <div className="rounded-xl border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950/20 p-4 space-y-3">
+              <div className="rounded-inner border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950/20 p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Code2 className="h-4 w-4 text-green-600 dark:text-green-400" />

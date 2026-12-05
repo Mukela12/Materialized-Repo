@@ -167,14 +167,14 @@ export function AdminActivity() {
             : <>Nothing recorded yet. Visits are counted from now on. Admin accounts are left out.</>}
         </p>
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-lg border p-0.5" role="group" aria-label="Period">
+          <div className="inline-flex rounded-full border p-0.5" role="group" aria-label="Period">
             {WINDOWS.map((d) => (
               <button
                 key={d}
                 onClick={() => setDays(d)}
                 data-testid={`activity-window-${d}`}
                 aria-pressed={days === d}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                className={`px-3 py-1 text-xs font-medium rounded-full transition-colors ${
                   days === d ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >

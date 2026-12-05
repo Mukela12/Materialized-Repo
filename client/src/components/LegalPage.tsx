@@ -47,7 +47,7 @@ export function LegalPage({
           </Link>
         </div>
 
-        <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 sm:p-8 md:p-10 shadow-xl">
+        <div className="bg-white/[0.03] border border-white/10 rounded-panel p-6 sm:p-8 md:p-10 shadow-xl">
           <h1
             className="text-2xl md:text-3xl font-semibold text-white mb-2"
             data-testid={`text-${testIdPrefix}-title`}

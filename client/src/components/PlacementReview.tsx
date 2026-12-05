@@ -177,7 +177,7 @@ export function PlacementReview({ videoId, videoUrl, onImported }: PlacementRevi
   }
   if (!job || job.status === "none" || (job.status !== "processing" && job.status !== "queued" && allResults.length === 0)) {
     return (
-      <div className="rounded-xl border border-dashed px-6 py-10 text-center" data-testid="placement-review-empty">
+      <div className="rounded-panel border border-dashed px-6 py-10 text-center" data-testid="placement-review-empty">
         <ScanSearch className="mx-auto h-6 w-6 text-muted-foreground" />
         <p className="mt-3 text-sm font-medium">No AI placements to review</p>
         <p className="mt-1 text-xs text-muted-foreground">
@@ -359,7 +359,7 @@ export function PlacementReview({ videoId, videoUrl, onImported }: PlacementRevi
         </div>
 
         {selected && (
-          <div className="placement-grid__insp rounded-xl border bg-card p-4" data-testid="placement-inspector">
+          <div className="placement-grid__insp rounded-panel border bg-card p-4" data-testid="placement-inspector">
             <div className="flex items-start gap-3">
               <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border bg-muted">
                 {selected.product?.imageUrl

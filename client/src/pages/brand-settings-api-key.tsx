@@ -175,7 +175,7 @@ export default function BrandSettingsApiKey() {
         </CardContent>
       </Card>
 
-      <div className="p-4 rounded-xl bg-muted/50 text-sm text-muted-foreground space-y-1">
+      <div className="p-4 rounded-inner bg-muted/50 text-sm text-muted-foreground space-y-1">
         <p className="font-medium text-foreground">Security notice</p>
         <p>API keys grant full access to your account. Never share them publicly or commit them to version control. Revoke immediately if compromised.</p>
       </div>

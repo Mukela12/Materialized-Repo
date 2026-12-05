@@ -62,7 +62,7 @@ export function PayoutNudgeBanner() {
 
   return (
     <div
-      className="mb-4 rounded-xl border border-sky-500/40 bg-sky-500/10 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+      className="mb-4 rounded-inner border border-sky-500/40 bg-sky-500/10 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
       data-testid="banner-payout-nudge"
     >
       <div className="flex items-start gap-3">

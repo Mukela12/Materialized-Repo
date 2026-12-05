@@ -110,7 +110,7 @@ function LedgerRow({ entry }: { entry: WalletEntry }) {
 
   return (
     <div
-      className="flex items-center justify-between gap-4 rounded-xl border border-border p-4"
+      className="flex items-center justify-between gap-4 rounded-inner border border-border p-4"
       data-testid={`wallet-entry-${entry.id}`}
     >
       <div className="flex items-center gap-3 min-w-0">
@@ -181,7 +181,7 @@ export default function WalletPage() {
 
       {/* Compliance statement — deliberately at the top, not a footnote. */}
       <div
-        className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-4"
+        className="flex items-start gap-3 rounded-inner border border-border bg-muted/40 p-4"
         data-testid="banner-not-cashable"
       >
         <Lock className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />

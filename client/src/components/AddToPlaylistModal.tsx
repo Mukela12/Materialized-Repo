@@ -250,7 +250,7 @@ export function AddToPlaylistModal({ open, onClose, selectedListingIds }: Props)
         {/* ── PAYMENT state ── */}
         {step === "payment" && (
           <div className="space-y-5 py-2">
-            <div className="rounded-xl bg-muted/50 border p-4 space-y-3">
+            <div className="rounded-inner bg-muted/50 border p-4 space-y-3">
               <div className="flex items-center gap-2 text-sm font-medium">
                 <CreditCard className="h-4 w-4 text-primary" />
                 Licensing Fee Summary

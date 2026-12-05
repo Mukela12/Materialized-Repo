@@ -158,7 +158,7 @@ export default function BrandCampaignDetail() {
       </div>
 
       {/* Campaign summary card */}
-      <div className="bg-card border border-border rounded-2xl p-5 space-y-4">
+      <div className="bg-card border border-border rounded-panel p-5 space-y-4">
         {/* Launch date & creator */}
         <div className="grid grid-cols-2 gap-3">
           <InfoChip icon={<Video size={13} />} label="Launched">

@@ -137,7 +137,7 @@ export default function PartnerSales() {
               {/* Phone: one card per sale. */}
               <div className="space-y-3 md:hidden">
                 {sales.map((s) => (
-                  <div key={s.id} className={cn("rounded-xl border bg-card p-4", !counted(s) && "opacity-60")} data-testid={`sale-card-${s.id}`}>
+                  <div key={s.id} className={cn("rounded-panel border bg-card p-4", !counted(s) && "opacity-60")} data-testid={`sale-card-${s.id}`}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-medium truncate">{s.product ?? s.video}</p>
@@ -236,7 +236,7 @@ export default function PartnerSales() {
 
 function Tile({ label, value, sub, testid }: { label: string; value: string; sub: string; testid: string }) {
   return (
-    <div className="min-w-0 rounded-xl border bg-card p-3 sm:p-4" data-testid={testid}>
+    <div className="min-w-0 rounded-panel border bg-card p-3 sm:p-4" data-testid={testid}>
       <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground truncate">{label}</p>
       <p className="mt-0.5 text-lg sm:text-2xl font-semibold tabular-nums leading-tight truncate">{value}</p>
       <p className="mt-0.5 text-[11px] sm:text-xs text-muted-foreground truncate">{sub}</p>
@@ -250,7 +250,7 @@ function StatusBadge({ sale }: { sale: Pick<Sale, "status" | "payableAt"> }) {
 
 function Empty({ icon: Icon, text }: { icon: typeof Receipt; text: string }) {
   return (
-    <div className="rounded-xl border border-dashed p-10 text-center">
+    <div className="rounded-panel border border-dashed p-10 text-center">
       <Icon className="mx-auto h-7 w-7 text-muted-foreground" />
       <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">{text}</p>
     </div>

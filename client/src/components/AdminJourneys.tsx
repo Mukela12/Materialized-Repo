@@ -107,7 +107,7 @@ export function AdminJourneys() {
             <button
               key={j.segment}
               onClick={() => setOpen(j.segment)}
-              className="text-left rounded-xl border bg-card p-4 hover:border-primary/50 transition-colors"
+              className="text-left rounded-panel border bg-card p-4 hover:border-primary/50 transition-colors"
               data-testid={`journey-${j.segment}`}
             >
               <div className="flex items-start justify-between gap-3">
@@ -296,7 +296,7 @@ function ImportList({ journey }: { journey: Journey }) {
     reader.readAsText(file);
   };
   return (
-    <div className="rounded-xl border p-4 space-y-3" data-testid="journey-import">
+    <div className="rounded-inner border p-4 space-y-3" data-testid="journey-import">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="text-sm font-medium">Add people from a list</p>
@@ -354,7 +354,7 @@ function SenderSettings({ journey }: { journey: Journey }) {
     onError: (err) => toast({ title: "Couldn't save", description: serverMessage(err) || "Please try again.", variant: "destructive" }),
   });
   return (
-    <div className="rounded-xl border p-4" data-testid="journey-sender">
+    <div className="rounded-inner border p-4" data-testid="journey-sender">
       <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 sm:items-end">
         <div className="space-y-1.5">
           <Label className="text-xs">From name</Label>
@@ -541,12 +541,12 @@ function StepEditor({ step, data, onClose }: { step: Step; data: Overview; onClo
           <DialogTitle className="flex items-center gap-2 text-base min-w-0"><Mail className="h-4 w-4 shrink-0" /> <span className="truncate">{step.subject}</span></DialogTitle>
           <DialogDescription>{timingLabel(draft.anchor, Number(draft.day) || 0)}</DialogDescription>
         </DialogHeader>
-        <div className="flex lg:hidden rounded-lg border p-0.5 text-sm">
+        <div className="flex lg:hidden rounded-full border p-0.5 text-sm">
           {(["edit", "preview"] as const).map((p) => (
             <button
               key={p}
               onClick={() => setPane(p)}
-              className={`flex-1 rounded-md py-1.5 capitalize ${pane === p ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+              className={`flex-1 rounded-full py-1.5 capitalize ${pane === p ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
               data-testid={`pane-${p}`}
             >
               {p}

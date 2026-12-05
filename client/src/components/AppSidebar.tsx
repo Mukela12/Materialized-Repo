@@ -195,7 +195,7 @@ export function AppSidebar({ user }: AppSidebarProps) {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search menu..."
-            className="pl-9 h-10 rounded-lg bg-sidebar-accent/30"
+            className="pl-9 h-10 rounded-full bg-sidebar-accent/30"
             data-testid="input-search-menu"
             value={menuQuery}
             onChange={(e) => setMenuQuery(e.target.value)}

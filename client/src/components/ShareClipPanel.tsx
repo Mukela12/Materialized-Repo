@@ -130,7 +130,7 @@ export function ShareClipPanel({ videoId, title, shoppableUrl }: {
   const working = starting || job?.status === "queued" || job?.status === "rendering" || (job?.status === "ready" && !file);
 
   return (
-    <div className="rounded-xl border bg-card p-4 space-y-3" data-testid="share-clip-panel">
+    <div className="rounded-panel border bg-card p-4 space-y-3" data-testid="share-clip-panel">
       <div>
         <p className="flex items-center gap-2 text-sm font-semibold">
           <Sparkles className="h-4 w-4 text-primary" /> Share on socials

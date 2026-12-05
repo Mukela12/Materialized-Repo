@@ -86,7 +86,7 @@ export default function ResetPassword() {
         </div>
 
         {status === "form" && (
-          <div className="bg-card border border-border rounded-2xl p-8 shadow-xl">
+          <div className="bg-card border border-border rounded-panel p-8 shadow-xl">
             <h1 className="text-xl font-semibold text-foreground mb-1">Set a new password</h1>
             <p className="text-sm text-muted-foreground mb-6">
               Choose a strong password for your account.
@@ -177,7 +177,7 @@ export default function ResetPassword() {
         )}
 
         {status === "success" && (
-          <div className="bg-card border border-border rounded-2xl p-8 shadow-xl text-center">
+          <div className="bg-card border border-border rounded-panel p-8 shadow-xl text-center">
             <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-4">
               <svg className="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -198,7 +198,7 @@ export default function ResetPassword() {
         )}
 
         {status === "error" && (
-          <div className="bg-card border border-border rounded-2xl p-8 shadow-xl text-center">
+          <div className="bg-card border border-border rounded-panel p-8 shadow-xl text-center">
             <div className="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-4">
               <svg className="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

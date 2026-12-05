@@ -74,7 +74,7 @@ function CampaignCard({
     <div
       data-testid={`card-campaign-${campaign.id}`}
       onClick={onClick}
-      className="bg-card border border-border rounded-2xl p-5 cursor-pointer hover:border-primary/60 hover:bg-muted/30 transition-all group"
+      className="bg-card border border-border rounded-panel p-5 cursor-pointer hover:border-primary/60 hover:bg-muted/30 transition-all group"
     >
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
@@ -300,20 +300,20 @@ export default function BrandCampaigns() {
       {/* Tabs */}
       <Tabs value={tab} onValueChange={(v) => setTab(v as "active" | "expired")}>
         <TabsList
-          className="border border-border rounded-2xl p-1 mb-2 w-full h-10"
+          className="border border-border rounded-full p-1 mb-2 w-full h-10"
           data-testid="tabs-campaign-status"
         >
           <TabsTrigger
             value="active"
             data-testid="tab-active"
-            className="flex-1 rounded-xl text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground transition-all"
+            className="flex-1 rounded-full text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground transition-all"
           >
             Active <span className="ml-1.5 opacity-60">({active.length})</span>
           </TabsTrigger>
           <TabsTrigger
             value="expired"
             data-testid="tab-expired"
-            className="flex-1 rounded-xl text-xs data-[state=active]:bg-secondary data-[state=active]:text-secondary-foreground text-muted-foreground transition-all"
+            className="flex-1 rounded-full text-xs data-[state=active]:bg-secondary data-[state=active]:text-secondary-foreground text-muted-foreground transition-all"
           >
             Expired <span className="ml-1.5 opacity-60">({expired.length})</span>
           </TabsTrigger>

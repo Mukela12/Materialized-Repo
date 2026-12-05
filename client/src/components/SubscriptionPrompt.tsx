@@ -52,7 +52,7 @@ export function SubscriptionPrompt() {
 
   return (
     <div
-      className="mb-4 rounded-xl border border-primary/40 bg-primary/10 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+      className="mb-4 rounded-inner border border-primary/40 bg-primary/10 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
       data-testid="banner-choose-plan"
     >
       <div>

@@ -129,7 +129,7 @@ export function AllowancesEditor() {
           {PLANS.map(({ key, label }) => {
             const d = draftFor(key);
             return (
-              <div key={key} className="rounded-lg border border-border p-4 space-y-3" data-testid={`allowance-card-${key}`}>
+              <div key={key} className="rounded-inner border border-border p-4 space-y-3" data-testid={`allowance-card-${key}`}>
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-semibold">{label}</p>
                   <label className="flex items-center gap-2 text-xs">

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
 import * as QRCode from "qrcode";
 import {
-  ArrowDownRight, ArrowRight, Check, Copy, Instagram, LoaderCircle,
+  ArrowRight, Check, Copy, Instagram, LoaderCircle,
   Pause, Play, Share2, Volume2, VolumeX, X,
 } from "lucide-react";
 import { HomepageProductCarousel } from "@/components/HomepageProductCarousel";
@@ -240,7 +240,7 @@ export default function ParisCreatorWeek() {
           <button className="pcw-share-button" type="button" onClick={shareInvite} aria-label="Share invitation">
             {copied ? <Check size={17} /> : <Share2 size={17} />}
           </button>
-          <a className="pcw-header-cta" href="#claim">Get your voucher <ArrowRight size={15} /></a>
+          <a className="pcw-header-cta" href="#claim">Get your voucher</a>
         </div>
       </header>
 
@@ -250,7 +250,7 @@ export default function ParisCreatorWeek() {
           <h1 id="pcw-title"><span>YOUR CONTENT.</span><span className="chromatic">YOUR COMMERCE.</span><span>YOUR CUT.</span></h1>
           <p className="pcw-hero-deck">Turn videos into shoppable experiences.<br />Enhance your brand partnerships.<br />Unlock an extra 5% MTRLZD affiliate commission.</p>
           <div className="pcw-hero-actions">
-            <a className="pcw-button pcw-button-primary" href="#claim">Claim A Creator Pass <ArrowDownRight size={16} /></a>
+            <a className="pcw-button pcw-button-primary" href="#claim">Claim A Creator Pass</a>
           </div>
         </div>
 
@@ -270,7 +270,7 @@ export default function ParisCreatorWeek() {
               <button className="pcw-hotspot-trigger" type="button" onClick={() => setProductOpen((open) => !open)} aria-expanded={productOpen} aria-label="Show Miro Misljen Little Black Dress product details">
                 <span className="pcw-hotspot-pulse" />
               </button>
-              <span className="pcw-hotspot-card"><b>MIRO MISLJEN</b><strong>Little Black Dress</strong><small>€790</small><a href="https://www.etsy.com/listing/4454443883/one-shoulder-black-dress-one-size-34-to?ref=shop_home_active_14&amp;frs=1&amp;logging_key=b2c6b649fb5b9c4ad8cea5cc9f68f260b736d7a4%3A4454443883" target="_blank" rel="noopener noreferrer">View the look <ArrowRight size={11} /></a></span>
+              <span className="pcw-hotspot-card"><b>MIRO MISLJEN</b><strong>Little Black Dress</strong><small>€790</small><a href="https://www.etsy.com/listing/4454443883/one-shoulder-black-dress-one-size-34-to?ref=shop_home_active_14&amp;frs=1&amp;logging_key=b2c6b649fb5b9c4ad8cea5cc9f68f260b736d7a4%3A4454443883" target="_blank" rel="noopener noreferrer">View the look</a></span>
             </div>
             <div className="pcw-home-product">
               <HomepageProductCarousel />
@@ -315,7 +315,7 @@ export default function ParisCreatorWeek() {
               from November 19 to December 19, 2026. Winner announced December 19, 2026.
             </p>
           </div>
-          <a className="pcw-competition-cta" href="#claim">ENTER NOW <ArrowRight size={16} /></a>
+          <a className="pcw-competition-cta" href="#claim">ENTER NOW</a>
           <div className="pcw-sponsor"><span>Sponsored by</span><a href="/" aria-label="MTRLZD sponsor"><img src="/mtrlzd-wordmark.png" alt="MTRLZD" width={130} height={32} loading="lazy" /></a></div>
         </div>
       </section>
@@ -361,7 +361,7 @@ export default function ParisCreatorWeek() {
             </label>
             {requestError && <div className="pcw-request-error" role="alert"><X size={16} /><span>{requestError}</span></div>}
             <button className="pcw-button pcw-submit" type="submit" disabled={busy}>
-              {busy ? <><LoaderCircle className="pcw-spinner" size={17} /> Reserving your passes…</> : <>Get your voucher <ArrowRight size={17} /></>}
+              {busy ? <><LoaderCircle className="pcw-spinner" size={17} /> Reserving your passes…</> : "Get your voucher"}
             </button>
             <p className="pcw-privacy">By submitting, you agree to receive information about your MTRLZD Creator Passes.</p>
           </form>
@@ -376,11 +376,11 @@ export default function ParisCreatorWeek() {
                 </div>
                 {/* A way to use the passes: her version showed the codes only. */}
                 <div className="pcw-pass-actions">
-                  <a className="pcw-button pcw-button-primary" href={signupUrl(claim.creatorCode)} data-testid="pcw-activate">Activate my pass <ArrowRight size={15} /></a>
+                  <a className="pcw-button pcw-button-primary" href={signupUrl(claim.creatorCode)} data-testid="pcw-activate">Activate my pass</a>
                   <button type="button" className="pcw-button pcw-button-ghost" data-testid="pcw-copy-friend" onClick={async () => {
                     const link = new URL(signupUrl(claim.friendCode), window.location.origin).href;
                     setShareMessage(await copyText(link) ? "Your friend's sign-up link is copied. Send it to them." : `Your friend's link: ${link}`);
-                  }}>Copy friend's link <Copy size={14} /></button>
+                  }}>Copy friend's link</button>
                 </div>
                 <p className="pcw-expiry">Activate both codes within <strong>14 days</strong>, by <strong>{formatExpiry(claim.expiresAt)}</strong>.</p>
                 <div className={`pcw-email-status is-${claim.emailStatus}`} role="status">

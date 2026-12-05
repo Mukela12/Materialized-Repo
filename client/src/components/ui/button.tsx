@@ -62,12 +62,63 @@ export interface ButtonProps
   asChild?: boolean
 }
 
+/**
+ * Buttons with words are text only (client, 5 Dec 2026: "on the button
+ * sitewide, such as Continue, Upload Video etc. remove arrow and icons from
+ * buttons, just text-only"), so their icons are hidden; a button that is only
+ * an icon keeps it. A label kept for screen readers (sr-only) is not words on
+ * screen, and a label shown only from a breakpoint up ("hidden sm:inline")
+ * hides the icon only from that breakpoint, so the button is never empty.
+ *
+ * textFrom says where words show: "always", "sm", "md", "lg", "xl", or null
+ * for no words. Icons (components without children) have none; anything
+ * else is looked into.
+ */
+export type TextFrom = "always" | "sm" | "md" | "lg" | "xl" | null
+const ORDER: Exclude<TextFrom, null>[] = ["always", "sm", "md", "lg", "xl"]
+const earliest = (a: TextFrom, b: TextFrom): TextFrom =>
+  a == null ? b : b == null ? a : ORDER[Math.min(ORDER.indexOf(a), ORDER.indexOf(b))]
+const latest = (a: Exclude<TextFrom, null>, b: Exclude<TextFrom, null>): TextFrom =>
+  ORDER[Math.max(ORDER.indexOf(a), ORDER.indexOf(b))]
+
+export function textFrom(node: React.ReactNode): TextFrom {
+  if (node == null || typeof node === "boolean") return null
+  if (typeof node === "string") return node.trim() ? "always" : null
+  if (typeof node === "number" || typeof node === "bigint") return "always"
+  if (Array.isArray(node)) return node.reduce<TextFrom>((at, n) => earliest(at, textFrom(n)), null)
+  if (React.isValidElement(node)) {
+    const props = node.props as { children?: React.ReactNode; className?: string }
+    const cls = props.className ?? ""
+    if (node.type === "svg" || /(^|\s)sr-only(\s|$)/.test(cls)) return null
+    const inner = textFrom(props.children)
+    if (inner == null || !/(^|\s)hidden(\s|$)/.test(cls)) return inner
+    // Hidden, then shown from a breakpoint up: words show from the later of the two.
+    const shown = cls.match(/(?:^|\s)(sm|md|lg|xl):(?:inline|block|flex|inline-flex|inline-block)(?=\s|$)/)?.[1] as TextFrom | undefined
+    return shown ? latest(shown, inner) : null
+  }
+  return null
+}
+
+/** Hides every icon in a text button except a loading spinner or one marked data-keep-icon. Literal per breakpoint so Tailwind sees each. */
+export const TEXT_ONLY: Record<Exclude<TextFrom, null>, string> = {
+  always: "[&_svg:not(.animate-spin):not([data-keep-icon])]:hidden",
+  sm: "sm:[&_svg:not(.animate-spin):not([data-keep-icon])]:hidden",
+  md: "md:[&_svg:not(.animate-spin):not([data-keep-icon])]:hidden",
+  lg: "lg:[&_svg:not(.animate-spin):not([data-keep-icon])]:hidden",
+  xl: "xl:[&_svg:not(.animate-spin):not([data-keep-icon])]:hidden",
+}
+
+export function textOnlyClass(children: React.ReactNode): string | false {
+  const at = textFrom(children)
+  return at != null && TEXT_ONLY[at]
+}
+
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "button"
     return (
       <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
+        className={cn(buttonVariants({ variant, size }), textOnlyClass(props.children), className)}
         ref={ref}
         {...props}
       />

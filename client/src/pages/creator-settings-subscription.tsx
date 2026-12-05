@@ -274,13 +274,13 @@ export default function CreatorSettingsSubscription() {
       </div>
 
       {isSuccess && (
-        <div className="flex items-center gap-3 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl text-green-800 dark:text-green-300 text-sm">
+        <div className="flex items-center gap-3 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-inner text-green-800 dark:text-green-300 text-sm">
           <CheckCircle className="h-4 w-4 shrink-0" />
           Subscription activated. You can now upload unlimited videos!
         </div>
       )}
       {isCancelled && (
-        <div className="flex items-center gap-3 p-4 bg-muted border border-border rounded-xl text-muted-foreground text-sm">
+        <div className="flex items-center gap-3 p-4 bg-muted border border-border rounded-inner text-muted-foreground text-sm">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           Checkout was cancelled. Your plan has not changed.
         </div>
@@ -294,7 +294,7 @@ export default function CreatorSettingsSubscription() {
         every `trial.x` below throws. It also narrows the type for the whole block.
       */}
       {!trialLoading && trial && isOnTrial && (
-        <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5 space-y-3">
+        <div className="rounded-panel border border-primary/30 bg-primary/5 p-5 space-y-3">
           <div className="flex items-center gap-2">
             <Video className="h-4 w-4 text-primary" />
             <p className="font-semibold text-sm text-foreground">Free Trial</p>
@@ -331,7 +331,7 @@ export default function CreatorSettingsSubscription() {
             one-off fee should not discover that separately.
           */}
           {trial.eligibleForIntroOffer && (
-            <div className="rounded-xl border border-primary/40 bg-background p-4 space-y-2">
+            <div className="rounded-inner border border-primary/40 bg-background p-4 space-y-2">
               <p className="font-semibold text-sm text-foreground">
                 Get started for ${trial.introOfferSetupFee}
               </p>
@@ -487,7 +487,7 @@ export default function CreatorSettingsSubscription() {
 
         <CardContent className="space-y-4">
           {/* Amount stepper */}
-          <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-muted/30 p-4">
+          <div className="flex items-center justify-between gap-4 rounded-inner border border-border bg-muted/30 p-4">
             <div>
               <p className="text-xs text-muted-foreground mb-1">Tokens to apply</p>
               <div className="flex items-center gap-2">
@@ -581,7 +581,7 @@ export default function CreatorSettingsSubscription() {
               return (
                 <div
                   key={plan.id}
-                  className={`relative rounded-2xl border p-4 space-y-3 flex flex-col ${plan.popular ? "border-primary bg-primary/5" : "border-border"}`}
+                  className={`relative rounded-inner border p-4 space-y-3 flex flex-col ${plan.popular ? "border-primary bg-primary/5" : "border-border"}`}
                 >
                   {plan.popular && (
                     <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] px-2.5 py-0.5 border-0 rounded-full font-medium">

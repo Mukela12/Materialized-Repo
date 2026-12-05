@@ -56,7 +56,7 @@ export function SetupFeeBanner() {
 
   return (
     <div
-      className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+      className="mb-4 rounded-inner border border-amber-500/40 bg-amber-500/10 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
       data-testid="banner-setup-fee"
     >
       <div>

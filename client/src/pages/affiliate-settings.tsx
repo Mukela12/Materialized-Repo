@@ -161,7 +161,7 @@ export default function AffiliateSettings() {
             <CardContent className="space-y-4">
               {!stripeStatus?.connected ? (
                 <div className="space-y-4">
-                  <div className="flex items-start gap-3 p-4 bg-muted rounded-lg">
+                  <div className="flex items-start gap-3 p-4 bg-muted rounded-inner">
                     <CreditCard className="w-5 h-5 mt-0.5 text-muted-foreground" />
                     <div>
                       <p className="font-medium">Set Up Payouts</p>
@@ -181,7 +181,7 @@ export default function AffiliateSettings() {
                 </div>
               ) : !stripeStatus?.onboarded ? (
                 <div className="space-y-4">
-                  <div className="flex items-start gap-3 p-4 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-800">
+                  <div className="flex items-start gap-3 p-4 bg-amber-50 dark:bg-amber-950/30 rounded-inner border border-amber-200 dark:border-amber-800">
                     <AlertCircle className="w-5 h-5 mt-0.5 text-amber-600" />
                     <div>
                       <p className="font-medium text-amber-800 dark:text-amber-200">Complete Onboarding</p>
@@ -202,7 +202,7 @@ export default function AffiliateSettings() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="flex items-start gap-3 p-4 bg-green-50 dark:bg-green-950/30 rounded-lg border border-green-200 dark:border-green-800">
+                  <div className="flex items-start gap-3 p-4 bg-green-50 dark:bg-green-950/30 rounded-inner border border-green-200 dark:border-green-800">
                     <CheckCircle2 className="w-5 h-5 mt-0.5 text-green-600" />
                     <div>
                       <p className="font-medium text-green-800 dark:text-green-200">Payouts Active</p>

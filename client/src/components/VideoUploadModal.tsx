@@ -710,7 +710,7 @@ export function VideoUploadModal({
           <>
             {/* Trial exhausted gate */}
             {trialStatus?.isTrialExhausted && !trialStatus.hasActiveSubscription ? (
-              <div className="rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-8 text-center space-y-4">
+              <div className="rounded-panel border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-8 text-center space-y-4">
                 <div className="h-14 w-14 mx-auto rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center">
                   <Lock className="h-7 w-7 text-amber-600 dark:text-amber-400" />
                 </div>
@@ -756,7 +756,7 @@ export function VideoUploadModal({
                   </GalaxyBackdrop>
                 ) : (
                 <div
-                  className="border-2 border-dashed rounded-xl p-12 text-center cursor-pointer transition-colors hover:border-primary hover:bg-primary/5"
+                  className="border-2 border-dashed rounded-panel p-12 text-center cursor-pointer transition-colors hover:border-primary hover:bg-primary/5"
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={handleDrop}
                   onClick={() => document.getElementById("video-input")?.click()}

@@ -71,7 +71,7 @@ export default function Login() {
           <img src={materializedLogo} alt="Materialized" style={{ height: 40, width: "auto" }} />
         </div>
 
-        <div className="bg-card border border-border rounded-2xl p-8 shadow-xl">
+        <div className="bg-card border border-border rounded-panel p-8 shadow-xl">
           {/* Say why they are here. Arriving at a bare login screen mid-task
               reads as the previous page having broken. */}
           {new URLSearchParams(window.location.search).get("reason") === "expired" ? (

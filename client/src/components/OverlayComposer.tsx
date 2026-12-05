@@ -200,7 +200,7 @@ export function OverlayComposer({
   const hasPlacements = (detections?.results?.length ?? 0) > 0;
 
   return (
-    <div className="space-y-3 border border-border rounded-xl p-4 bg-muted/30">
+    <div className="space-y-3 border border-border rounded-inner p-4 bg-muted/30">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Layers className="h-4 w-4 text-primary" />

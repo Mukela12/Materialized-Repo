@@ -59,7 +59,7 @@ export function glow(tone: Tone) {
   return {
     style: { ["--tl" as string]: tone.l, ["--td" as string]: tone.d },
     className: cn(
-      "group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card",
+      "group relative flex min-w-0 flex-col overflow-hidden rounded-panel border bg-card",
       "shadow-[0_14px_32px_-18px_color-mix(in_srgb,var(--tl)_70%,transparent)]",
       "transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
       "[@media(hover:hover)]:hover:z-10 [@media(hover:hover)]:hover:scale-[1.06] hover:border-[color:color-mix(in_srgb,var(--tl)_45%,hsl(var(--border)))]",
@@ -402,7 +402,7 @@ export function CreatorToolkit({ email, onEnterChallenge }: { email: string; onE
   if (isLoading || !data) {
     return (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-72 rounded-2xl" />)}
+        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-72 rounded-panel" />)}
       </div>
     );
   }

@@ -143,7 +143,7 @@ export function PricingEstimator({
           </p>
         </div>
 
-        <div className="rounded-xl border border-border p-4 space-y-2">
+        <div className="rounded-inner border border-border p-4 space-y-2">
           <div className="flex justify-between text-sm">
             <span className="text-muted-foreground">{PLAN_CONFIG[current].name}</span>
             <span className="tabular-nums">{money(bill.planPrice)}</span>

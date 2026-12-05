@@ -6,6 +6,9 @@ export default {
   theme: {
     extend: {
       borderRadius: {
+        // Client, 4-5 Dec 2026: containers 30px, pill buttons 50px, checkboxes 100px.
+        panel: "30px",
+        inner: "20px", /* a box inside a panel */
         lg: ".5625rem", /* 9px */
         md: ".375rem", /* 6px */
         sm: ".1875rem", /* 3px */

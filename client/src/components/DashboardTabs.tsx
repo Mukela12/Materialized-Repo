@@ -23,14 +23,14 @@ export function DashboardTabs({ activeTab, onTabChange }: DashboardTabsProps) {
     <Tabs value={activeTab} onValueChange={onTabChange} className="w-full">
       {/* The list is the scroller (TabsList fades its hidden edge). 12px
           radius around 4px padding, so the triggers are 8px. */}
-      <TabsList className="flex h-12 w-full items-center justify-start gap-1 rounded-xl bg-muted/50 p-1">
+      <TabsList className="flex h-12 w-full items-center justify-start gap-1 rounded-full bg-muted/50 p-1">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           return (
             <TabsTrigger
               key={tab.id}
               value={tab.id}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] text-sm font-medium whitespace-nowrap data-[state=active]:bg-background data-[state=active]:shadow-sm"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap data-[state=active]:bg-background data-[state=active]:shadow-sm"
               data-testid={`tab-${tab.id}`}
               onFocus={(e) => e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" })}
               onClick={(e) => e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" })}

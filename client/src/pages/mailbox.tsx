@@ -173,10 +173,10 @@ export default function Mailbox() {
       </div>
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as any)}>
-        <TabsList className="border border-border rounded-2xl p-1 mb-2 w-full h-10">
+        <TabsList className="border border-border rounded-full p-1 mb-2 w-full h-10">
           <TabsTrigger
             value="unread"
-            className="flex-1 rounded-xl text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground transition-all flex items-center gap-1.5"
+            className="flex-1 rounded-full text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground transition-all flex items-center gap-1.5"
           >
             <Bell size={12} />
             Unread
@@ -188,7 +188,7 @@ export default function Mailbox() {
           </TabsTrigger>
           <TabsTrigger
             value="activity"
-            className="flex-1 rounded-xl text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground transition-all flex items-center gap-1.5"
+            className="flex-1 rounded-full text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground transition-all flex items-center gap-1.5"
           >
             <Activity size={12} />
             All Activity

@@ -201,7 +201,7 @@ function AddProductSheet({
         <div className="px-6 py-5 space-y-5">
           {/* API key warning */}
           {!isApiConnected && (
-            <div className="bg-amber-500/8 border border-amber-500/25 rounded-2xl p-4 flex gap-3">
+            <div className="bg-amber-500/8 border border-amber-500/25 rounded-inner p-4 flex gap-3">
               <AlertTriangle size={18} className="text-amber-400 shrink-0 mt-0.5" />
               <div>
                 <p className="text-sm font-semibold text-amber-300 mb-0.5">API key required for live data</p>
@@ -230,7 +230,7 @@ function AddProductSheet({
             <Select value={productType} onValueChange={setProductType}>
               <SelectTrigger
                 data-testid="select-product-type"
-                className="rounded-xl"
+                className="rounded-full"
               >
                 <SelectValue placeholder="Select type…" />
               </SelectTrigger>
@@ -397,7 +397,7 @@ function AddProductSheet({
               data-testid="button-cancel-product"
               variant="outline"
               onClick={handleClose}
-              className="flex-1 rounded-xl"
+              className="flex-1 rounded-full"
             >
               Cancel
             </Button>
@@ -803,7 +803,7 @@ export default function BrandInventory() {
             </>
           ) : (
             <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-green-50 dark:bg-green-950/30 rounded-lg">
+              <div className="flex items-center justify-between p-4 bg-green-50 dark:bg-green-950/30 rounded-inner">
                 <div className="flex items-center gap-3">
                   <div className="h-3 w-3 bg-green-500 rounded-full animate-pulse" />
                   <div>
@@ -819,7 +819,7 @@ export default function BrandInventory() {
               </div>
 
               {activeConnection?.webhookUrl && (
-                <div className="p-4 border rounded-lg space-y-3" data-testid="webhook-settings">
+                <div className="p-4 border rounded-inner space-y-3" data-testid="webhook-settings">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Code2 className="h-4 w-4 text-muted-foreground" />
@@ -867,7 +867,7 @@ export default function BrandInventory() {
               )}
 
               {webhookSetup && (
-                <div className="p-4 border rounded-lg space-y-3 bg-muted/40" data-testid="webhook-setup-details">
+                <div className="p-4 border rounded-inner space-y-3 bg-muted/40" data-testid="webhook-setup-details">
                   <p className="text-sm font-medium">
                     {webhookSetup.status === "registered"
                       ? "Webhook registered automatically."

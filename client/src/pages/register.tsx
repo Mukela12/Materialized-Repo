@@ -126,7 +126,7 @@ export default function Register() {
           <div className="flex justify-center mb-8">
             <img src={materializedLogo} alt="Materialized" style={{ height: 40, width: "auto" }} />
           </div>
-          <div className="bg-card border border-border rounded-2xl p-8 shadow-xl text-center">
+          <div className="bg-card border border-border rounded-panel p-8 shadow-xl text-center">
             <div className="w-16 h-16 rounded-full bg-[#1351aa]/20 flex items-center justify-center mx-auto mb-4">
               <svg className="w-8 h-8 text-[#1351aa]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -161,7 +161,7 @@ export default function Register() {
           <img src={materializedLogo} alt="Materialized" style={{ height: 40, width: "auto" }} />
         </div>
 
-        <div className="bg-card border border-border rounded-2xl p-8 shadow-xl">
+        <div className="bg-card border border-border rounded-panel p-8 shadow-xl">
           <h1 className="text-xl font-semibold text-foreground mb-1">Create your account</h1>
           <p className="text-sm text-muted-foreground mb-6">Join Materialized as a creator, brand, or publisher</p>
 
@@ -284,7 +284,7 @@ export default function Register() {
                   control={form.control}
                   name="acceptFeeTerms"
                   render={({ field }) => (
-                    <FormItem className="rounded-xl border bg-muted/40 p-4">
+                    <FormItem className="rounded-inner border bg-muted/40 p-4">
                       <FeeTermsSummary pct={feeTerms.marketplaceFeePct} />
                       <div className="mt-3 flex items-start gap-2">
                         <FormControl>

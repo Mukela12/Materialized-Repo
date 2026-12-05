@@ -143,7 +143,7 @@ export function BookingConnectCard() {
           </form>
         ) : saved ? (
           <div className="space-y-4" data-testid="booking-platform-saved">
-            <div className="flex items-center gap-3 rounded-xl border bg-muted/30 p-4">
+            <div className="flex items-center gap-3 rounded-inner border bg-muted/30 p-4">
               <span
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white ${justSaved ? "mz-saved-pop" : ""}`}
                 aria-hidden="true"

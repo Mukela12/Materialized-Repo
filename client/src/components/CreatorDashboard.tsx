@@ -242,7 +242,7 @@ function TrendChart({ series, bucket, money }: { series: DashboardSeriesPoint[];
             <p className="text-[12px] font-medium text-muted-foreground">{current.label}</p>
             <p className="mt-1 text-2xl font-semibold tracking-[-0.03em] tabular-nums" data-testid="text-trend-total">{fmt(total)}</p>
           </div>
-          <div className="flex rounded-lg bg-muted p-0.5" role="tablist" aria-label="Chart metric">
+          <div className="flex rounded-full bg-muted p-0.5" role="tablist" aria-label="Chart metric">
             {SERIES_METRICS.map((m) => (
               <button
                 key={m.key}
@@ -251,7 +251,7 @@ function TrendChart({ series, bucket, money }: { series: DashboardSeriesPoint[];
                 aria-selected={metric === m.key}
                 onClick={() => setMetric(m.key)}
                 className={cn(
-                  "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                  "rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
                   metric === m.key ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
                 data-testid={`button-trend-${m.key}`}
@@ -263,7 +263,7 @@ function TrendChart({ series, bucket, money }: { series: DashboardSeriesPoint[];
         </div>
         <div className="mt-4 h-56" data-testid="chart-dashboard-trend">
           {total === 0 ? (
-            <div className="flex h-full items-center justify-center rounded-lg bg-muted/30 px-6 text-center text-sm text-muted-foreground">
+            <div className="flex h-full items-center justify-center rounded-inner bg-muted/30 px-6 text-center text-sm text-muted-foreground">
               {metric === "grossCents" ? "No sales yet in this period." : metric === "clicks" ? "No product clicks yet in this period." : "No views yet in this period."}
             </div>
           ) : (
@@ -678,7 +678,7 @@ export function PerformanceDashboard({ audience }: { audience: DashboardAudience
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-lg bg-muted p-0.5" role="group" aria-label="Period">
+          <div className="flex rounded-full bg-muted p-0.5" role="group" aria-label="Period">
             {PRESETS.map((pr) => (
               <button
                 key={pr.id}
@@ -686,7 +686,7 @@ export function PerformanceDashboard({ audience }: { audience: DashboardAudience
                 onClick={() => choosePreset(pr)}
                 aria-pressed={preset === pr.id}
                 className={cn(
-                  "rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
+                  "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
                   preset === pr.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
                 data-testid={`button-period-${pr.id}`}
@@ -700,7 +700,7 @@ export function PerformanceDashboard({ audience }: { audience: DashboardAudience
                   type="button"
                   aria-pressed={preset === "custom"}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
+                    "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
                     preset === "custom" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
                   )}
                   data-testid="button-period-custom"
@@ -733,7 +733,7 @@ export function PerformanceDashboard({ audience }: { audience: DashboardAudience
               ))}
             </SelectContent>
           </Select>
-          <div className="flex rounded-lg bg-muted p-0.5" role="group" aria-label="Currency">
+          <div className="flex rounded-full bg-muted p-0.5" role="group" aria-label="Currency">
             {DASHBOARD_CURRENCIES.map((cur) => (
               <button
                 key={cur}
@@ -741,7 +741,7 @@ export function PerformanceDashboard({ audience }: { audience: DashboardAudience
                 onClick={() => setCurrency(cur)}
                 aria-pressed={currency === cur}
                 className={cn(
-                  "rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors",
+                  "rounded-full px-2.5 py-1.5 text-xs font-semibold transition-colors",
                   currency === cur ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
                 data-testid={`button-currency-${cur}`}
@@ -757,7 +757,7 @@ export function PerformanceDashboard({ audience }: { audience: DashboardAudience
         <Card><CardContent className="p-6 text-sm text-muted-foreground">The dashboard could not load. Try again in a moment.</CardContent></Card>
       ) : isLoading || !data || !c || !p ? (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-[112px] rounded-xl" />)}
+          {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-[112px] rounded-panel" />)}
         </div>
       ) : (
         <>

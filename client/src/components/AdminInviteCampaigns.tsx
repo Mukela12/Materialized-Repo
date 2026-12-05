@@ -125,7 +125,7 @@ export function AdminInviteCampaigns() {
       ) : isLoading || !data ? (
         <div className="flex justify-center py-6"><RefreshCw className="h-5 w-5 animate-spin text-muted-foreground" /></div>
       ) : data.campaigns.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">No campaigns yet. Make one, upload the list, check the emails, then start it.</p>
+        <p className="rounded-inner border border-dashed p-4 text-sm text-muted-foreground">No campaigns yet. Make one, upload the list, check the emails, then start it.</p>
       ) : (
         data.campaigns.map((c) => (
           <CampaignCard key={c.id} c={c} data={data} open={open === c.id} onToggle={() => setOpen(open === c.id ? null : c.id)} />

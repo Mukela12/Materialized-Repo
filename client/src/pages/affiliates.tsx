@@ -277,7 +277,7 @@ export default function Affiliates() {
                   </div>
                 )}
                 {csvData.length > 0 && (
-                  <div className="border rounded-lg p-4 max-h-48 overflow-auto">
+                  <div className="border rounded-inner p-4 max-h-48 overflow-auto">
                     <p className="text-sm font-medium mb-2">Preview ({csvData.length} entries):</p>
                     <div className="space-y-1">
                       {csvData.slice(0, 5).map((row, i) => (

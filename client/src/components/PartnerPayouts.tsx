@@ -24,7 +24,7 @@ const day = (s: string) => new Date(s).toLocaleDateString(undefined, { day: "num
 
 function Tile({ label, value, sub, testId }: { label: string; value: string; sub: string; testId: string }) {
   return (
-    <div className="min-w-0 rounded-xl border bg-background p-2.5 sm:p-4" data-testid={testId}>
+    <div className="min-w-0 rounded-inner border bg-background p-2.5 sm:p-4" data-testid={testId}>
       <p className="truncate text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground sm:text-xs">{label}</p>
       <p className="mt-0.5 truncate text-base font-semibold leading-tight tabular-nums sm:text-2xl">{value}</p>
       <p className="mt-0.5 truncate text-[11px] text-muted-foreground sm:text-xs">{sub}</p>

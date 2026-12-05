@@ -1144,7 +1144,6 @@ export default function Landing() {
             style={{ background: "transparent" }}
             data-testid="button-mobile-signin"
           >
-            <CircleUserRound className="w-4 h-4 shrink-0" strokeWidth={1.5} />
             Sign In
           </button>
         </Link>

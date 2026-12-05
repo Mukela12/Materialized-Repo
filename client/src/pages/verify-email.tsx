@@ -59,7 +59,7 @@ export default function VerifyEmail() {
           <img src={materializedLogo} alt="Materialized" style={{ height: 40, width: "auto" }} />
         </div>
 
-        <div className="bg-card border border-border rounded-2xl p-8 shadow-xl text-center">
+        <div className="bg-card border border-border rounded-panel p-8 shadow-xl text-center">
           {status === "verifying" && (
             <>
               <div className="w-16 h-16 rounded-full bg-[#1351aa]/20 flex items-center justify-center mx-auto mb-4 animate-pulse">

@@ -177,13 +177,13 @@ export default function BrandSettingsSubscription() {
 
       {/* Checkout return banners */}
       {isSuccess && (
-        <div className="flex items-center gap-3 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl text-green-800 dark:text-green-300 text-sm">
+        <div className="flex items-center gap-3 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-inner text-green-800 dark:text-green-300 text-sm">
           <CheckCircle className="h-4 w-4 shrink-0" />
           Subscription activated. Welcome aboard!
         </div>
       )}
       {isCancelled && (
-        <div className="flex items-center gap-3 p-4 bg-muted border border-border rounded-xl text-muted-foreground text-sm">
+        <div className="flex items-center gap-3 p-4 bg-muted border border-border rounded-inner text-muted-foreground text-sm">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           Checkout was cancelled. Your plan has not changed.
         </div>

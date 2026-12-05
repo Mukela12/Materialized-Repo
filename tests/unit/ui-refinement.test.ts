@@ -157,14 +157,13 @@ describe("round 7: scroll affordance, hero metric, concentric corners", () => {
   });
 
   it("nested rounded shapes are concentric: inner radius = outer - padding", () => {
-    // tailwind: md = 6px. List 10px, padding 4px, trigger 6px.
+    // Tabs are pills since 5 Dec 2026: a pill inside a pill is concentric at any padding.
     const tabs = code("client/src/components/ui/tabs.tsx");
-    expect(tabs).toMatch(/rounded-\[10px\] bg-muted p-1/);
-    expect(tabs).toMatch(/whitespace-nowrap rounded-md px-3/);
-    // Creator tab bar: 12px (rounded-xl), padding 4px, triggers 8px.
+    expect(tabs).toMatch(/rounded-full bg-muted p-1/);
+    expect(tabs).toMatch(/whitespace-nowrap rounded-full px-3\.5/);
     const dash = code("client/src/components/DashboardTabs.tsx");
-    expect(dash).toMatch(/rounded-xl bg-muted\/50 p-1/);
-    expect(dash).toMatch(/rounded-\[8px\] text-sm/);
+    expect(dash).toMatch(/rounded-full bg-muted\/50 p-1/);
+    expect(dash).toMatch(/rounded-full text-sm/);
     // Dock: 30px surface; 5px padding -> 25px items; 4px padding -> 26px.
     const css = read("client/src/index.css");
     expect(css).toMatch(/\.mz-dock-surface \{[^}]*padding: 5px; border-radius: 30px;/);

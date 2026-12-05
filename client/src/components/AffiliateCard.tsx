@@ -29,7 +29,7 @@ export function AffiliateCard({ trackingId, referralCode, commissionRate }: Affi
         </p>
         
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="flex items-center gap-3 p-4 rounded-xl bg-muted/50">
+          <div className="flex items-center gap-3 p-4 rounded-inner bg-muted/50">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
               <Link2 className="h-5 w-5 text-primary" />
             </div>
@@ -49,7 +49,7 @@ export function AffiliateCard({ trackingId, referralCode, commissionRate }: Affi
             </Button>
           </div>
           
-          <div className="flex items-center gap-3 p-4 rounded-xl bg-muted/50">
+          <div className="flex items-center gap-3 p-4 rounded-inner bg-muted/50">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-chart-2/10">
               <Tag className="h-5 w-5 text-chart-2" />
             </div>
@@ -69,7 +69,7 @@ export function AffiliateCard({ trackingId, referralCode, commissionRate }: Affi
             </Button>
           </div>
           
-          <div className="flex items-center gap-3 p-4 rounded-xl bg-muted/50">
+          <div className="flex items-center gap-3 p-4 rounded-inner bg-muted/50">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-chart-3/10">
               <Percent className="h-5 w-5 text-chart-3" />
             </div>

@@ -49,7 +49,7 @@ export default function Unsubscribe() {
         <div className="flex justify-center mb-8">
           <img src={materializedLogo} alt="MTRLZD" style={{ height: 40, width: "auto" }} />
         </div>
-        <div className="bg-card border border-border rounded-2xl p-8 shadow-xl text-center" data-testid="unsubscribe-card">
+        <div className="bg-card border border-border rounded-panel p-8 shadow-xl text-center" data-testid="unsubscribe-card">
           {isLoading ? (
             <p className="text-sm text-muted-foreground">One moment…</p>
           ) : isError || !data ? (

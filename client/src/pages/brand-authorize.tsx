@@ -121,7 +121,7 @@ export default function BrandAuthorize() {
               <strong className="text-white"> Materialized Brand Agreement</strong> (via DocuSign).
               Once signed, you'll receive the embeddable code to publish the shoppable video on your website.
             </p>
-            <div className="bg-[#1351aa]/10 border border-[#1351aa]/20 rounded-lg p-4 mb-6">
+            <div className="bg-[#1351aa]/10 border border-[#1351aa]/20 rounded-inner p-4 mb-6">
               <p className="text-[#1351aa] text-sm font-medium">Next steps:</p>
               <ol className="text-white/60 text-sm mt-2 space-y-1 text-left list-decimal list-inside">
                 <li>Check your inbox for the DocuSign agreement</li>
@@ -169,14 +169,14 @@ export default function BrandAuthorize() {
             </p>
 
             {outreach.creatorMessage && (
-              <div className="bg-white/5 border border-white/10 rounded-lg p-4 mb-5">
+              <div className="bg-white/5 border border-white/10 rounded-inner p-4 mb-5">
                 <p className="text-white/40 text-xs uppercase tracking-wider mb-2">Message from the creator</p>
                 <p className="text-white/80 text-sm italic leading-relaxed">"{outreach.creatorMessage}"</p>
               </div>
             )}
 
             {outreach.videoTitle && (
-              <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-lg p-4 mb-6">
+              <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-inner p-4 mb-6">
                 <Video className="w-5 h-5 text-[#1351aa] shrink-0" />
                 <div>
                   <p className="text-white/40 text-xs uppercase tracking-wider">Video</p>
@@ -185,7 +185,7 @@ export default function BrandAuthorize() {
               </div>
             )}
 
-            <div className="bg-[#1351aa]/10 border border-[#1351aa]/20 rounded-lg p-4 mb-6 text-sm text-white/70 leading-relaxed">
+            <div className="bg-[#1351aa]/10 border border-[#1351aa]/20 rounded-inner p-4 mb-6 text-sm text-white/70 leading-relaxed">
               <p className="font-medium text-[#1351aa] mb-1">What happens when you click below:</p>
               <ol className="list-decimal list-inside space-y-1">
                 <li>We'll send you a <strong className="text-white">Materialized Brand Agreement</strong> via DocuSign</li>
@@ -219,7 +219,7 @@ export default function BrandAuthorize() {
                 Not for us this time
               </button>
             ) : (
-              <div className="mt-5 rounded-lg border border-white/10 bg-white/5 p-4 space-y-3" data-testid="brand-decline-form">
+              <div className="mt-5 rounded-inner border border-white/10 bg-white/5 p-4 space-y-3" data-testid="brand-decline-form">
                 <label className="block text-white/60 text-xs" htmlFor="decline-note">A note for the creator (optional)</label>
                 <textarea
                   id="decline-note"

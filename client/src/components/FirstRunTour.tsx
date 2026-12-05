@@ -166,7 +166,7 @@ export function FirstRunTour({ portal, user }: { portal: Portal; user: CurrentUs
           boxShadow: "0 0 0 9999px rgba(0,0,0,0.62)",
         }}
       />
-      <div className="absolute rounded-2xl border bg-popover p-5 text-popover-foreground shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200" style={cardStyle}>
+      <div className="absolute rounded-panel border bg-popover p-5 text-popover-foreground shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200" style={cardStyle}>
         <p className="text-xs font-medium text-muted-foreground">Step {pos + 1} of {visibleSteps.length}</p>
         <p className="mt-1 text-base font-semibold">{step.title}</p>
         <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{step.body}</p>

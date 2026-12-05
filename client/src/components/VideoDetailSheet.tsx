@@ -347,7 +347,7 @@ export function VideoDetailSheet({ video, open, onOpenChange, onPreview }: Props
             "Get Embed Code" on the card menu, so from here it looked removed.
           */}
           {onPreview && video && (
-            <div className="rounded-xl border border-primary/30 bg-primary/5 p-4" data-testid="sheet-preview-share">
+            <div className="rounded-inner border border-primary/30 bg-primary/5 p-4" data-testid="sheet-preview-share">
               <div className="flex items-start gap-3">
                 <div className="h-9 w-9 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
                   <Clapperboard className="h-4 w-4 text-primary" />
@@ -423,7 +423,7 @@ export function VideoDetailSheet({ video, open, onOpenChange, onPreview }: Props
           </div>
 
           {/* Global Video Library listing — the $49 / 1-token flow */}
-          <div className="space-y-3 border border-border rounded-xl p-4 bg-muted/30">
+          <div className="space-y-3 border border-border rounded-inner p-4 bg-muted/30">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Library className="h-4 w-4 text-primary" />
@@ -477,7 +477,7 @@ export function VideoDetailSheet({ video, open, onOpenChange, onPreview }: Props
               change about one video's carousel and she should not have to know
               they live in different places. The Brand Kit is still where the
               defaults are set; this is the per-video exception she asked for. */}
-          <div className="space-y-3 border border-border rounded-xl p-4 bg-muted/30">
+          <div className="space-y-3 border border-border rounded-inner p-4 bg-muted/30">
             <VideoCarouselOverride videoId={video.id} videoUrl={video.videoUrl} />
           </div>
 

@@ -190,7 +190,7 @@ export default function ProgramInvites() {
           on a phone, so they don't push the list and message down the screen. */}
       <div className={cn("grid gap-2 sm:gap-3", shown.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
         {shown.map((t) => (
-          <div key={t} className="min-w-0 rounded-xl border bg-card p-3 sm:p-4" data-testid={`seat-${t}`}>
+          <div key={t} className="min-w-0 rounded-panel border bg-card p-3 sm:p-4" data-testid={`seat-${t}`}>
             <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">{WORD[t]}s</p>
             {seats[t].problem ? (
               <p className="mt-1 text-xs sm:text-sm leading-snug text-muted-foreground">{seats[t].problem}</p>
@@ -223,7 +223,7 @@ export default function ProgramInvites() {
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="space-y-6 min-w-0">
               {/* 1. People */}
-              <section className="rounded-xl border bg-card p-4 space-y-3">
+              <section className="rounded-panel border bg-card p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-semibold">1. Who to invite</h2>
                   <div className="flex items-center gap-1">
@@ -293,7 +293,7 @@ export default function ProgramInvites() {
               </section>
 
               {/* 2. Message */}
-              <section className="rounded-xl border bg-card p-4 space-y-3">
+              <section className="rounded-panel border bg-card p-4 space-y-3">
                 <h2 className="font-semibold">2. Your message</h2>
                 <div className="space-y-1.5">
                   <Label htmlFor="program-subject">Subject</Label>
@@ -333,7 +333,7 @@ export default function ProgramInvites() {
               </div>
 
               {results && (
-                <section className="rounded-xl border bg-card p-4 space-y-2" data-testid="send-results">
+                <section className="rounded-panel border bg-card p-4 space-y-2" data-testid="send-results">
                   <h2 className="font-semibold">Last send</h2>
                   <ul className="space-y-1 text-sm">
                     {results.map((r, i) => (

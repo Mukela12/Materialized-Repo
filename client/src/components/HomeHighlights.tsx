@@ -114,7 +114,7 @@ export function HomeHighlights({ audience }: { audience: DashboardAudience }) {
         <Card><CardContent className="p-5 text-sm text-muted-foreground">This month's numbers could not load. Try again in a moment.</CardContent></Card>
       ) : isLoading || !c || !p ? (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[112px] rounded-xl" />)}
+          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[112px] rounded-panel" />)}
         </div>
       ) : (
         <>

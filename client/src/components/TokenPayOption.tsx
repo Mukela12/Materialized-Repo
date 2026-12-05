@@ -119,7 +119,7 @@ export function TokenPayOption({
   return (
     <div
       className={cn(
-        "rounded-xl border border-primary/25 bg-primary/[0.06] dark:bg-primary/[0.08] p-4 space-y-3",
+        "rounded-inner border border-primary/25 bg-primary/[0.06] dark:bg-primary/[0.08] p-4 space-y-3",
         className,
       )}
       data-testid={`${testId}-panel`}
