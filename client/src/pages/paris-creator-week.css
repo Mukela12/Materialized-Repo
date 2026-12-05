@@ -1213,3 +1213,61 @@
 /* Activate / copy-friend buttons under the claimed passes (live app, 27 Oct 2026). */
 .pcw-pass-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; }
 .pcw-pass-actions .pcw-button { flex: 1 1 180px; font-size: 11px; letter-spacing: .03em; }
+
+/* ── Creator Film Awards (client, 5 Dec 2026): the same page, new event ── */
+.pcw-brand-text {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  color: var(--pcw-ink);
+  font-size: clamp(9px, .9vw, 11px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: .14em;
+  text-decoration: none;
+}
+.pcw-brand-text span:last-child { color: transparent; -webkit-text-stroke: .6px rgba(250,244,255,.9); }
+.pcw-hero-content > .pcw-eyebrow { margin: 0 0 14px; color: #ffc6f7; font-size: 10px; }
+.pcw-categories {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(255,255,255,.2);
+  border-bottom: 1px solid rgba(255,255,255,.2);
+}
+.pcw-categories li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 12px;
+  border-left: 1px solid rgba(255,255,255,.14);
+  font-size: 12px;
+  font-weight: 600;
+}
+.pcw-categories li:first-child { border-left: 0; padding-left: 0; }
+.pcw-categories li span {
+  color: transparent;
+  background: linear-gradient(105deg,#fff2ff 2%,#ffa9ef 40%,#a7c3ff 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.06em;
+}
+.pcw-field-legend { margin-bottom: 8px; color: #c5cbe0; font-size: 12px; }
+.pcw-category-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.pcw-category-options .pcw-platform-choice { justify-content: center; padding: 0 6px; }
+.pcw-textarea { height: auto; min-height: 110px; padding: 14px 16px; resize: vertical; font: inherit; font-size: 16px; }
+@media (max-width: 640px) {
+  .pcw-categories { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pcw-categories li:nth-child(4) { border-left: 0; padding-left: 0; }
+  .pcw-categories li:nth-child(n+4) { border-top: 1px solid rgba(255,255,255,.14); }
+  .pcw-category-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* "US$25,000" is nine characters where "€2,000" was six: size it to its own column so it is never cut. */
+.pcw-prize--long { min-width: 0; container-type: inline-size; }
+.pcw-prize--long strong { font-size: min(19cqi, 82px); font-variant-numeric: tabular-nums; white-space: nowrap; }

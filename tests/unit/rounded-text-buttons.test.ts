@@ -39,10 +39,10 @@ describe('Rounded corners and text-only buttons (client, 4-5 Dec 2026)', () => {
     expect(src('client/src/components/ui/button.tsx')).toMatch(/whitespace-nowrap rounded-full/);
   });
 
-  it('the Paris Creator Week buttons are text only', () => {
-    const pcw = src('client/src/pages/paris-creator-week.tsx');
-    expect(pcw).not.toMatch(/Get your voucher <ArrowRight/);
-    expect(pcw).not.toMatch(/ArrowDownRight/);
-    expect(pcw).toMatch(/>Activate my pass<\/a>/);
+  it('the Creator Film Awards buttons are text only', () => {
+    const page = src('client/src/pages/creator-film-awards.tsx');
+    expect(page).toMatch(/>Enter now<\/a>/);
+    expect(page).toMatch(/>Enter the awards<\/a>/);
+    expect(page).not.toMatch(/Enter now <ArrowRight/);
   });
 });

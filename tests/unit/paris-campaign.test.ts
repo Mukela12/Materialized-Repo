@@ -35,8 +35,9 @@ describe("the passes", () => {
     expect(src).toMatch(/db\.transaction\(async \(tx\) =>/);
   });
   it("the page and the homepage tab are wired", () => {
-    expect(read("client/src/App.tsx")).toMatch(/<Route path="\/paris-creator-week" component=\{ParisCreatorWeek\} \/>/);
-    expect(read("client/src/pages/landing.tsx")).toMatch(/data-testid="link-paris-creator-week-tab"/);
+    // The page became the Creator Film Awards (5 Dec 2026); its old address lands there.
+    expect(read("client/src/App.tsx")).toMatch(/<Route path="\/paris-creator-week"><Redirect to="\/creator-film-awards" replace \/><\/Route>/);
+    expect(read("client/src/pages/landing.tsx")).toMatch(/data-testid="link-cannes-tab"/);
     expect(read("server/routes.ts")).toMatch(/registerParisCampaignRoutes\(app\)/);
   });
 });

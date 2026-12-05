@@ -59,7 +59,7 @@ import WishlistPage from "@/pages/wishlist";
 import Login from "@/pages/login";
 import Register from "@/pages/register";
 import Unsubscribe from "@/pages/unsubscribe";
-import ParisCreatorWeek from "@/pages/paris-creator-week";
+import CreatorFilmAwards from "@/pages/creator-film-awards";
 import VerifyEmail from "@/pages/verify-email";
 import ForgotPassword from "@/pages/forgot-password";
 import ResetPassword from "@/pages/reset-password";
@@ -608,7 +608,7 @@ function App() {
     location.startsWith("/verify-email") ||
     location.startsWith("/reset-password") ||
     location.startsWith("/unsubscribe/") ||
-    location === "/paris-creator-week";
+    location === "/creator-film-awards" || location === "/paris-creator-week";
   // Public legal pages — kept out of the authenticated shell entirely.
   const isPolicyRoute = location === "/privacy" || location === "/cookies";
 
@@ -625,7 +625,9 @@ function App() {
               <Route path="/forgot-password" component={ForgotPassword} />
               <Route path="/reset-password/:token" component={ResetPassword} />
               <Route path="/unsubscribe/:token" component={Unsubscribe} />
-              <Route path="/paris-creator-week" component={ParisCreatorWeek} />
+              <Route path="/creator-film-awards" component={CreatorFilmAwards} />
+              {/* Paris Creator Week became the Creator Film Awards (client, 5 Dec 2026); old links land there. */}
+              <Route path="/paris-creator-week"><Redirect to="/creator-film-awards" replace /></Route>
               <Route path="/privacy" component={Privacy} />
               <Route path="/cookies" component={Cookies} />
             </Switch>

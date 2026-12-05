@@ -129,8 +129,9 @@ export async function toolkitReport(month: string, now: Date = new Date()) {
         count(*) filter (where created_at >= localtimestamp - interval '30 days')::int as last30
       from toolkit_clicks where audience = 'creator' group by 1 order by 2 desc`),
     d.execute(sql`
-      select r.email, r.handle, r.created_at, u.display_name, u.role::text as role
-      from film_award_registrations r join users u on u.id = r.user_id
+      select r.email, r.handle, r.created_at, coalesce(u.display_name, r.full_name) as display_name,
+        coalesce(u.role::text, r.joining_as) as role, r.kind, r.source, r.category, r.platform, r.brand_name, r.message
+      from film_award_registrations r left join users u on u.id = r.user_id
       order by r.created_at desc limit 2000`),
     d.execute(sql`
       with e as (
@@ -157,7 +158,7 @@ export async function toolkitReport(month: string, now: Date = new Date()) {
     unlocks,
     window: { from: w.from.toISOString(), to: w.to.toISOString() },
     clicks: clicks.rows as { tool_name: string; total: number; last30: number }[],
-    registrations: regs.rows as { email: string; handle: string; created_at: string; display_name: string; role: string }[],
+    registrations: regs.rows as { email: string; handle: string; created_at: string; display_name: string; role: string; kind: string; source: string; category: string | null; platform: string | null; brand_name: string | null; message: string | null }[],
     entries: ranked as { id: string; title: string; thumbnail_url: string | null; creator: string; email: string; views: number; clicks: number; sales: number; reposts: number; total: number }[],
   };
 }

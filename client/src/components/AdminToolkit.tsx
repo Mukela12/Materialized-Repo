@@ -9,6 +9,7 @@
  * line, and the announcement bar above the cards is edited at the top.
  */
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { CATEGORY_LABEL, type FilmAwardCategory } from "@shared/film-awards";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Download, ImagePlus, Loader2, Save, X } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,6 +28,8 @@ import {
   ANNOUNCEMENT_MAX, HOVER_MAX, TOOLKIT_UNLOCK_OFFER, monthKey, type CreatorToolkit, type ToolCard,
 } from "@shared/creatorToolkit";
 
+const categoryLabel = (c: string | null) => (c ? CATEGORY_LABEL[c as FilmAwardCategory] ?? c : "");
+
 /** How many image uploads are running; Save waits for them. */
 export const UploadsBusy = createContext<(delta: number) => void>(() => {});
 
@@ -39,7 +42,7 @@ interface Report {
   window: { from: string; to: string };
   unlocks?: { active: number; cardUnlocks: number; cardCents: number; tokenUnlocks: number; tokens: number };
   clicks: { tool_name: string; total: number; last30: number }[];
-  registrations: { email: string; handle: string; created_at: string; display_name: string; role: string }[];
+  registrations: { email: string; handle: string; created_at: string; display_name: string; role: string; kind: string; source: string; category: string | null; platform: string | null; brand_name: string | null; message: string | null }[];
   entries: { id: string; title: string; creator: string; email: string; views: number; clicks: number; sales: number; reposts: number; total: number }[];
 }
 
@@ -320,17 +323,29 @@ export function AdminToolkit() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
-            <CardTitle className="text-base">Film Awards registrations{r ? ` (${r.registrations.length})` : ""}</CardTitle>
+            <CardTitle className="text-base">Creator Film Awards{r ? ` (${r.registrations.length})` : ""}</CardTitle>
             {r && r.registrations.length > 0 && (
-              <Button variant="outline" size="sm" className="gap-1.5" onClick={() => exportToCsv("film-awards-registrations", r.registrations, [
+              <Button variant="outline" size="sm" className="gap-1.5" onClick={() => exportToCsv("creator-film-awards", r.registrations, [
+                { header: "Type", value: (x) => (x.kind === "enquiry" ? "Brand enquiry" : "Entry") },
                 { header: "Name", value: (x) => x.display_name }, { header: "Email", value: (x) => x.email }, { header: "Handle", value: (x) => x.handle },
+                { header: "Platform", value: (x) => x.platform ?? "" },
+                { header: "Category", value: (x) => categoryLabel(x.category) },
+                { header: "Brand", value: (x) => x.brand_name ?? "" }, { header: "Message", value: (x) => x.message ?? "" },
+                { header: "From", value: (x) => (x.source === "awards-page" ? "Awards page" : "Creator Toolkit") },
                 { header: "Account", value: (x) => (x.role === "affiliate" ? "publisher" : x.role) }, { header: "Registered", value: (x) => new Date(x.created_at).toISOString().slice(0, 10) },
               ])}><Download className="h-3.5 w-3.5" />CSV</Button>
             )}
           </CardHeader>
           <CardContent>
-            {!r || r.registrations.length === 0 ? <p className="text-sm text-muted-foreground">No registrations yet.</p> : (
-              <ul className="divide-y text-sm">{r.registrations.slice(0, 8).map((x) => <li key={x.email} className="flex justify-between gap-3 py-2"><span className="truncate">{x.display_name}</span><span className="shrink-0 text-muted-foreground">{x.handle}</span></li>)}</ul>
+            {!r || r.registrations.length === 0 ? <p className="text-sm text-muted-foreground">No entries or enquiries yet.</p> : (
+              <ul className="divide-y text-sm">{r.registrations.slice(0, 8).map((x) => (
+                <li key={`${x.kind}-${x.email}`} className="flex justify-between gap-3 py-2">
+                  <span className="truncate">{x.display_name}{x.kind === "enquiry" && x.brand_name ? `, ${x.brand_name}` : ""}</span>
+                  <span className="shrink-0 text-muted-foreground">
+                    {x.kind === "enquiry" ? "Brand enquiry" : [categoryLabel(x.category), x.handle].filter(Boolean).join(" · ")}
+                  </span>
+                </li>
+              ))}</ul>
             )}
           </CardContent>
         </Card>
