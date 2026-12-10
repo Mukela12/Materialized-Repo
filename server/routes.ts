@@ -9307,6 +9307,7 @@ ${embedCarouselCss(carousel)}
      */
     function fitButtons(){
       fitNames();
+      fitBrands();
       var bs=carousel.querySelectorAll(".product-card .buy-btn");
       for(var i=0;i<bs.length;i++){
         var b=bs[i];
@@ -9365,6 +9366,44 @@ ${embedCarouselCss(carousel)}
           if(fs<=8)break;
           n.style.fontSize=Math.max(8,Math.floor(fs*Math.min(0.97,(room-2)/widest)*10)/10)+"px";
         }
+      }
+    }
+    /**
+     * The brand line is never cut off (10 Dec 2026: "MATERIALIZED FASHION"
+     * read "MATERIALIZ..." in the larger serif of the default card). A brand
+     * too wide for its card first gives up a little size (to 85%) to stay on
+     * one line; a brand of several words then takes a second line, as a
+     * magazine would set it; only if two lines are still not enough does it
+     * shrink further, down to 60% and never below 7px, breaking inside a word
+     * as the very last resort.
+     */
+    function fitBrands(){
+      var bs=carousel.querySelectorAll(".product-card .product-brand");
+      for(var i=0;i<bs.length;i++){
+        var b=bs[i];
+        if(!b.offsetParent)continue;
+        b.style.fontSize="";b.style.whiteSpace="";b.style.overflowWrap="";b.style.textOverflow="";
+        if(b.scrollWidth<=b.clientWidth+0.5)continue;
+        var base=parseFloat(getComputedStyle(b).fontSize)||10,floor=Math.max(7,base*0.6),fs=base;
+        var over=function(){return b.scrollWidth>b.clientWidth+0.5;};
+        var shrinkTo=function(min){
+          for(var pass=0;pass<6&&over()&&fs>min;pass++){
+            var cs=getComputedStyle(b),pad=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+            fs=Math.max(min,Math.floor(fs*Math.min(0.97,(b.clientWidth-pad)/(b.scrollWidth-pad))*10)/10);
+            b.style.fontSize=fs+"px";
+          }
+        };
+        shrinkTo(Math.max(floor,base*0.85));
+        if(!over())continue;
+        if((b.textContent||"").trim().indexOf(" ")>-1){
+          // Two lines at most: shrink while a third line or a too-long word remains.
+          b.style.whiteSpace="normal";b.style.textOverflow="clip";
+          var lines=function(){var lh=parseFloat(getComputedStyle(b).lineHeight)||fs*1.1;return Math.round(b.clientHeight/lh);};
+          for(var k=0;k<8&&(lines()>2||over())&&fs>floor;k++){fs=Math.max(floor,Math.round(fs*0.94*10)/10);b.style.fontSize=fs+"px";}
+        }else{
+          shrinkTo(floor);
+        }
+        if(over()){b.style.whiteSpace="normal";b.style.overflowWrap="anywhere";b.style.textOverflow="clip";}
       }
     }
     /** The edge fade, only on the side(s) there is more to scroll to. */

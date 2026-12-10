@@ -33,6 +33,15 @@ describe("the editorial card", () => {
     expect(css).toMatch(/\.product-card:hover,\.product-card:active\{background-color:rgba\(11, 11, 12, 0\.82\)\}/);
   });
 
+  it("keeps a margin under a link card's last line, and never cuts a brand off", () => {
+    expect(embedCarouselCss(CAROUSEL_DEFAULTS)).toContain(".product-card:not(:has(.buy-btn)){padding-bottom:var(--ed-pad)}");
+    const routes = readFileSync("server/routes.ts", "utf8");
+    expect(routes).toMatch(/function fitButtons\(\)\{\s*fitNames\(\);\s*fitBrands\(\);/);
+    // Several words wrap to a second line before the brand shrinks hard.
+    expect(routes).toContain('if((b.textContent||"").trim().indexOf(" ")>-1){');
+    expect(routes).toContain('b.style.overflowWrap="anywhere"');
+  });
+
   it("holds no second name line when the cards stack, and does in a row", () => {
     const lone = /stands alone[^\n]*\.product-name\{min-height:0\}/;
     expect(embedCarouselCss(CAROUSEL_DEFAULTS)).toMatch(lone);

@@ -209,6 +209,9 @@ function editorialCardCss(s: CarouselSettings): string {
     .product-price{font-family:${serif};font-weight:400;opacity:1;letter-spacing:0;font-size:calc(var(--card-price,10px) * 1.12 * ${s.priceFontSize / 100})}
     .product-card .product-price{margin-top:3px}
     .product-card .buy-btn{width:auto;margin:0 var(--ed-pad) var(--ed-pad);letter-spacing:.16em;box-shadow:none}
+    /* A link card has no button to sit on: the card itself keeps the margin,
+       or its last line touches the bottom edge. */
+    .product-card:not(:has(.buy-btn)){padding-bottom:var(--ed-pad)}
     .end-row .product-brand{margin-top:0}
     .end-row .product-name{min-height:0}
   `;
