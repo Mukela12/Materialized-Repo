@@ -23,7 +23,8 @@ import {
   sniffFontFormat, sanitiseFontLabel, customFontKey, FONT_FORMATS, MAX_FONT_BYTES,
 } from "@shared/brandFonts";
 import { uploadFont } from "./cloudinaryService";
-import { resolveEmbedSettings, embedCarouselCss, widgetInlineStyles, embedFontFaceCss } from "./embedCarousel";
+import { googleFontStylesheet } from "../shared/fonts";
+import { resolveEmbedSettings, embedCarouselCss, widgetInlineStyles, embedFontFaceCss, embedGoogleFontLinks } from "./embedCarousel";
 import {
   resolvePlaylistStyle, playlistFrameStyles, playlistPlaybackFlags,
   playlistBootstrapScript, playlistRenderScript,
@@ -9107,6 +9108,7 @@ export async function registerRoutes(
 ${fontFaces}
 ${embedCarouselCss(carousel)}
   </style>
+  ${embedGoogleFontLinks(carousel)}
 </head>
 <body>
   <div id="player">
@@ -9604,9 +9606,11 @@ ${embedCarouselCss(carousel)}
       // cannot disagree about what a carousel looks like.
       const widgetKit = await storage.getBrandKit(video.creatorId).catch(() => undefined);
       const widgetOverride = await storage.getVideoCarouselOverride(video.id).catch(() => undefined);
-      const widgetStyles = widgetInlineStyles(
-        resolveEmbedSettings(widgetKit ?? null, widgetOverride ?? null),
-      );
+      const widgetSettings = resolveEmbedSettings(widgetKit ?? null, widgetOverride ?? null);
+      const widgetStyles = widgetInlineStyles(widgetSettings);
+      // The brand's page has none of our fonts: ask Google for the title font
+      // (the default is Instrument Serif since 10 Dec 2026), once per page.
+      const widgetFontHref = googleFontStylesheet(widgetSettings.titleFont);
 
       res.set("Content-Type", "application/javascript");
       res.set("Cache-Control", "public, max-age=300");
@@ -9648,6 +9652,8 @@ ${embedCarouselCss(carousel)}
   v.play().catch(function(){});
   var products=${JSON.stringify(products)};
   var WSTYLE=${JSON.stringify(widgetStyles)};
+  var FONT_HREF=${JSON.stringify(widgetFontHref)};
+  if(FONT_HREF&&!document.querySelector('link[href="'+FONT_HREF+'"]')){var fl=document.createElement("link");fl.rel="stylesheet";fl.href=FONT_HREF;document.head.appendChild(fl);}
   // Photos switched off: the paid-link label goes in text instead of on the photo.
   var NO_THUMB=/display:none/.test(WSTYLE.image);
   if(products.length){

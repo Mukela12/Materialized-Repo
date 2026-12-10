@@ -86,29 +86,38 @@ export interface CarouselSettings {
 
 /** The single source for what a carousel looks like before anyone styles it. */
 export const CAROUSEL_DEFAULTS: CarouselSettings = {
-  position: "bottom",
+  /*
+   * The client's own reel, 9 Dec 2026 ("Can we style the Default product
+   * carousel as per the vid I edited yesterday?", 10 Dec): one dark card at
+   * the left of the frame as each product comes on screen, its photo across
+   * the top, the brand in a narrow serif, the product name in italic, and a
+   * dark grey BUY NOW pill. Until then the default was a glass dock along the
+   * bottom with a blue button (black panel at 55%, #1351aa, system font).
+   * Only an account that saved its own Brand Kit, or a video with its own
+   * style, keeps a different look: each saved value wins over these.
+   */
+  position: "left",
   positionOffsetX: 0,
   positionOffsetY: 0,
   delayUntilEnd: false,
 
-  // Black at 55% is what the hard-coded panel already rendered as, so an
-  // existing carousel looks identical after this change until someone edits it.
-  carouselBackgroundColor: "#000000",
-  backgroundOpacity: 55,
-  cornerRadius: 16,
+  carouselBackgroundColor: "#0b0b0c",
+  backgroundOpacity: 82,
+  cornerRadius: 14,
 
-  buttonColor: "#1351aa",
+  buttonColor: "#2c2c2e",
   buttonTextColor: "#FFFFFF",
-  buttonHoverColor: "#0f3f85",
+  // Flicks to white on hover; buttonHoverTextColor turns the label black.
+  buttonHoverColor: "#FFFFFF",
   buttonOpacity: 100,
-  buttonCornerRadius: 999, // pill, which is what the button already was
+  buttonCornerRadius: 999,
   buttonLabel: "BUY NOW",
 
   brandTitleColor: "#FFFFFF",
   productTitleColor: "#FFFFFF",
 
   buttonFont: "system",
-  titleFont: "system",
+  titleFont: "instrument-serif",
   titleFontSize: 100,
   priceFontSize: 100,
   buttonFontSize: 100,

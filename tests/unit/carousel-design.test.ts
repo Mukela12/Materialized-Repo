@@ -29,13 +29,15 @@ describe("the player's carousel", () => {
   });
 
   it("has glass only when the panel is not set fully clear", () => {
-    expect(embedCarouselCss({ ...CAROUSEL_DEFAULTS })).toMatch(/backdrop-filter:blur\(18px\)/);
+    // The dock look: a sans title font (the editorial card is tested below).
+    const dock = { ...CAROUSEL_DEFAULTS, titleFont: "system" };
+    expect(embedCarouselCss(dock)).toMatch(/backdrop-filter:blur\(18px\)/);
     // A clear panel has no glass of its own; each card carries its own
     // instead, so text never sits straight on a bright frame.
-    const clear = embedCarouselCss({ ...CAROUSEL_DEFAULTS, backgroundOpacity: 0 });
+    const clear = embedCarouselCss({ ...dock, backgroundOpacity: 0 });
     expect(clear).not.toMatch(/#carousel\{[^}]*backdrop-filter/);
     expect(clear).toMatch(/\.product-card\{ background:rgba\(10,10,14,\.4\); -webkit-backdrop-filter:blur\(14px\)/);
-    expect(embedCarouselCss({ ...CAROUSEL_DEFAULTS })).not.toMatch(/\.product-card\{ background:rgba\(10,10,14/);
+    expect(embedCarouselCss(dock)).not.toMatch(/\.product-card\{ background:rgba\(10,10,14/);
   });
 
   it("keeps every creator choice: colours, fonts, sizes, toggles", () => {

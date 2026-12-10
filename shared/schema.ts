@@ -441,15 +441,15 @@ export const brandKits = pgTable("brand_kits", {
   defaultButtonFont: text("default_button_font"),
   defaultButtonColor: text("default_button_color"), // hex color
   defaultButtonTextColor: text("default_button_text_color"), // hex color
-  defaultCornerRadius: integer("default_corner_radius").default(16),
-  defaultBackgroundOpacity: integer("default_background_opacity").default(55),
+  defaultCornerRadius: integer("default_corner_radius"), // NULL = CAROUSEL_DEFAULTS (0068)
+  defaultBackgroundOpacity: integer("default_background_opacity"), // NULL = CAROUSEL_DEFAULTS (0068)
   defaultShowThumbnail: boolean("default_show_thumbnail").default(true),
   defaultShowButton: boolean("default_show_button").default(true),
   defaultShowPrice: boolean("default_show_price").default(true),
   defaultShowTitle: boolean("default_show_title").default(true),
   // Text since 0057: a ready-made label or the account's own, up to 9 characters.
   defaultButtonLabel: text("default_button_label").default("BUY NOW"),
-  defaultPosition: carouselPositionEnum("default_position").default("bottom"),
+  defaultPosition: carouselPositionEnum("default_position"), // NULL = CAROUSEL_DEFAULTS (0068)
 
   // ── The rest of the client's styling list (0022) ──────────────────────────
   // The carousel's own panel color. It was hard-coded black at whatever
@@ -1335,6 +1335,7 @@ export const FONT_OPTIONS = [
   { value: "outfit", label: "Outfit" },
   { value: "lora", label: "Lora" },
   { value: "space-grotesk", label: "Space Grotesk" },
+  { value: "instrument-serif", label: "Instrument Serif" },
 ] as const;
 
 // Video category options for taxonomy

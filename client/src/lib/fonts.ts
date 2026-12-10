@@ -24,7 +24,7 @@
 // fonts identically. BUILT_IN_FONTS is re-exported unchanged.
 export { BUILT_IN_FONTS } from "@shared/fonts";
 import { fontFaceRule, FONT_FORMATS, type FontFormat } from "@shared/brandFonts";
-import { fontStack as sharedFontStack } from "@shared/fonts";
+import { fontStack as sharedFontStack, googleFontStylesheet } from "@shared/fonts";
 
 /**
  * The picker's Google-hosted families, loaded ON DEMAND.
@@ -37,17 +37,23 @@ import { fontStack as sharedFontStack } from "@shared/fonts";
  */
 export const ON_DEMAND_GOOGLE_FONTS = [
   "Inter", "Roboto", "Poppins", "Montserrat", "Playfair Display",
-  "DM Sans", "Outfit", "Lora", "Space Grotesk",
+  "DM Sans", "Outfit", "Lora", "Space Grotesk", "Instrument Serif",
 ] as const;
 
 export function fontStack(font: string | null | undefined): string {
   if (typeof document !== "undefined" && font) {
-    const hit = ON_DEMAND_GOOGLE_FONTS.find((f) => f.toLowerCase() === font.trim().toLowerCase());
-    if (hit && !requested.has(hit)) {
-      requested.add(hit);
+    // Settings store the KEY ("playfair"), and this only ever matched the
+    // LABEL ("Playfair Display"), so a preview set in a Google font asked for
+    // nothing and drew the fallback unless another page had loaded it. The key
+    // is looked up first, the label kept for callers that pass one.
+    const byKey = googleFontStylesheet(font.trim());
+    const hit = byKey ? null : ON_DEMAND_GOOGLE_FONTS.find((f) => f.toLowerCase() === font.trim().toLowerCase());
+    const href = byKey ?? (hit ? googleFontHref(hit) : null);
+    if (href && !requested.has(href)) {
+      requested.add(href);
       const link = document.createElement("link");
       link.rel = "stylesheet";
-      link.href = googleFontHref(hit);
+      link.href = href;
       document.head.appendChild(link);
     }
   }

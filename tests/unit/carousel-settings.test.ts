@@ -29,12 +29,17 @@ describe("the defaults", () => {
     }
   });
 
-  it("keeps the look the hard-coded carousel already had", () => {
-    // These two reproduce the previous `rgba(0,0,0,opacity)` panel exactly, so
-    // an already-published carousel does not change appearance the day this
-    // ships. It changes when someone edits it, and not before.
-    expect(CAROUSEL_DEFAULTS.carouselBackgroundColor).toBe("#000000");
-    expect(CAROUSEL_DEFAULTS.backgroundOpacity).toBe(55);
+  it("is the card from the client's reel", () => {
+    // 10 Dec 2026: "Can we style the Default product carousel as per the vid
+    // I edited yesterday?" A dark card on the left, a serif title, a dark grey
+    // pill that flicks to white. (Until then: black at 55%, bottom, blue.)
+    expect(CAROUSEL_DEFAULTS.position).toBe("left");
+    expect(CAROUSEL_DEFAULTS.carouselBackgroundColor).toBe("#0b0b0c");
+    expect(CAROUSEL_DEFAULTS.backgroundOpacity).toBe(82);
+    expect(CAROUSEL_DEFAULTS.titleFont).toBe("instrument-serif");
+    expect(CAROUSEL_DEFAULTS.buttonColor).toBe("#2c2c2e");
+    expect(CAROUSEL_DEFAULTS.buttonHoverColor).toBe("#FFFFFF");
+    expect(CAROUSEL_DEFAULTS.buttonLabel).toBe("BUY NOW");
   });
 
   it("keeps the button and the panel on separate radii", () => {

@@ -15,9 +15,14 @@
  *   landing page CTA. Green is reserved for "published" and other success
  *   states, where it means done rather than act here.
  *
+ * SINCE 10 DEC 2026, #2c2c2e
+ *   The client restyled the default carousel after her own reel: a dark grey
+ *   BUY NOW pill on a dark card (shared/carousel.ts, CAROUSEL_DEFAULTS). The
+ *   blue stays the app's accent; it is no longer the carousel's default.
+ *
  * THIS IS ONLY A DEFAULT
  *   It is what a brand sees before choosing anything. A saved brand kit, or a
  *   per-video override, wins over it everywhere it is used.
  */
-export const CAROUSEL_DEFAULT_BUTTON_COLOR = "#1351aa";
+export const CAROUSEL_DEFAULT_BUTTON_COLOR = "#2c2c2e";
 export const CAROUSEL_DEFAULT_BUTTON_TEXT_COLOR = "#FFFFFF";

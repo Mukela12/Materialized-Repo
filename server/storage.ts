@@ -1408,14 +1408,14 @@ export class MemStorage implements IStorage {
       defaultButtonFont: kit.defaultButtonFont ?? null,
       defaultButtonColor: kit.defaultButtonColor ?? null,
       defaultButtonTextColor: kit.defaultButtonTextColor ?? null,
-      defaultCornerRadius: kit.defaultCornerRadius ?? 16,
-      defaultBackgroundOpacity: kit.defaultBackgroundOpacity ?? 55,
+      defaultCornerRadius: kit.defaultCornerRadius ?? null, // 0068: NULL inherits CAROUSEL_DEFAULTS
+      defaultBackgroundOpacity: kit.defaultBackgroundOpacity ?? null,
       defaultShowThumbnail: kit.defaultShowThumbnail ?? true,
       defaultShowButton: kit.defaultShowButton ?? true,
       defaultShowPrice: kit.defaultShowPrice ?? true,
       defaultShowTitle: kit.defaultShowTitle ?? true,
       defaultButtonLabel: kit.defaultButtonLabel ?? "BUY NOW",
-      defaultPosition: kit.defaultPosition ?? "bottom",
+      defaultPosition: kit.defaultPosition ?? null,
       // Added with 0022. DatabaseStorage hands the whole object to Drizzle, so
       // it picks new columns up on its own; this one names every field, so a
       // column added there and forgotten here makes the fake QUIETLY LOSE a

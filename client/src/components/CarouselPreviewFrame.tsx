@@ -125,9 +125,10 @@ export function CarouselPreviewFrame({
             </>
           ) : (
             // In a corner, not the middle: centred, it sat in the middle of the
-            // carousel mock-up drawn over the frame.
+            // carousel mock-up drawn over the frame. Top RIGHT since the default
+            // carousel moved to the left (10 Dec 2026), where it covered this.
             <div className="absolute inset-0 bg-black/20 rounded-lg">
-              <span className="absolute left-2 top-2 rounded-full bg-black/30 px-2 py-0.5 text-[10px] text-white/80">
+              <span className="absolute right-2 top-2 rounded-full bg-black/30 px-2 py-0.5 text-[10px] text-white/80">
                 {emptyLabel}
               </span>
             </div>

@@ -35,7 +35,9 @@ describe('carousel width', () => {
 
   it('scales the cards in the embed, the widget and the downloaded clip', () => {
     expect(embedCarouselCss({ ...CAROUSEL_DEFAULTS, carouselWidth: 140 })).toContain('width:calc(var(--card-w,96px) * 1.4)');
-    expect(widgetInlineStyles({ ...CAROUSEL_DEFAULTS, carouselWidth: 140 }).card).toContain('* 1.4)');
+    // A row (bottom) sets the card's width; a stacked side column fills it.
+    expect(widgetInlineStyles({ ...CAROUSEL_DEFAULTS, position: "bottom", carouselWidth: 140 }).card).toContain('* 1.4)');
+    expect(widgetInlineStyles({ ...CAROUSEL_DEFAULTS, position: "bottom", titleFont: "system", carouselWidth: 140 }).card).toContain('* 1.4)');
     const normal = cardMetrics(CAROUSEL_DEFAULTS, 390, 693).cardW;
     expect(cardMetrics({ ...CAROUSEL_DEFAULTS, carouselWidth: 140 }, 390, 693).cardW).toBeCloseTo(normal * 1.4);
   });

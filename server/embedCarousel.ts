@@ -21,7 +21,7 @@ import {
   sanitiseSettings, panelBackground, buttonBackground, buttonHoverTextColor, isStackedPosition,
   settingsFromBrandKit, applyOverride, type CarouselSettings,
 } from "../shared/carousel";
-import { fontStack } from "../shared/fonts";
+import { fontStack, isEditorialFont, googleFontStylesheet } from "../shared/fonts";
 import {
   isCustomFontKey, customFontId, fontFaceRule, type FontFormat,
 } from "../shared/brandFonts";
@@ -171,7 +171,65 @@ export function embedCarouselCss(raw: CarouselSettings): string {
     /* Commerce off: nothing over the video during playback. The end-of-video
        list is rendered by the embed's own script, not by this rule. */
     ${s.commerceEnabled ? "" : "#carousel{display:none}"}
+    ${isEditorialFont(s.titleFont) ? editorialCardCss(s) : ""}
   `.replace(/\n\s+/g, "\n").trim();
+}
+
+/**
+ * The editorial card, for a serif title font (client, 10 Dec 2026: "Can we
+ * style the Default product carousel as per the vid I edited yesterday?").
+ *
+ * Her reel draws each product as its own dark card: the photo across the top,
+ * edge to edge, a little taller than wide, then the brand in the serif, the
+ * product name in its italic, the price, and the button inset at the foot.
+ * So the panel moves from the dock onto each card, and the dock itself is only
+ * the column the cards stand in. The panel colour, opacity and corners are the
+ * same settings as before; they now style the card.
+ */
+function editorialCardCss(s: CarouselSettings): string {
+  const panel = panelBackground(s);
+  const glass = s.backgroundOpacity > 0
+    ? "-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 16px 34px -16px rgba(0,0,0,.6);"
+    : "";
+  const serif = fontStack(s.titleFont);
+  return `
+    #carousel{background:transparent;padding:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;gap:calc(var(--gap,6px) + 2px);--ed-pad:calc(var(--card-pad,6px) + 2px)}
+    .product-card{padding:0;overflow:hidden;border-radius:${s.cornerRadius}px;background-color:${panel};${glass}}
+    /* The card is the panel, so hover and press must not repaint it. */
+    .product-card:hover,.product-card:active{background-color:${panel}}
+    .product-card:active{filter:brightness(1.15)}
+    .product-card .thumb{aspect-ratio:4/5;border-radius:0;background:rgba(255,255,255,.06)}
+    .product-card .thumb::after{display:none}
+    .product-card .product-brand,.product-card .product-name,.product-card .product-price,.product-card .aff-text,.product-card .go-row{padding-left:var(--ed-pad);padding-right:var(--ed-pad)}
+    .product-brand{font-weight:400;letter-spacing:.01em;opacity:1;line-height:1.1;font-size:calc(var(--card-name,11px) * 1.32 * ${s.titleFontSize / 100})}
+    .product-card .product-brand{margin-top:var(--ed-pad)}
+    .product-name{font-style:italic;font-weight:400;letter-spacing:0;line-height:1.12;min-height:2.24em;font-size:calc(var(--card-name,11px) * 1.08 * ${s.titleFontSize / 100})}
+    .product-card .product-name{margin-top:2px}
+    ${isStackedPosition(s.position) ? "/* Stacked, each card stands alone: no second line held for alignment. */ .product-name{min-height:0}" : ""}
+    .product-price{font-family:${serif};font-weight:400;opacity:1;letter-spacing:0;font-size:calc(var(--card-price,10px) * 1.12 * ${s.priceFontSize / 100})}
+    .product-card .product-price{margin-top:3px}
+    .product-card .buy-btn{width:auto;margin:0 var(--ed-pad) var(--ed-pad);letter-spacing:.16em;box-shadow:none}
+    .end-row .product-brand{margin-top:0}
+    .end-row .product-name{min-height:0}
+  `;
+}
+
+/**
+ * The <link> tags for the Google-hosted fonts this carousel uses. The embed is
+ * a bare document on a brand's page, so nothing else loads them; the font
+ * stack's fallback covers the moment before they arrive.
+ */
+export function embedGoogleFontLinks(raw: CarouselSettings): string {
+  const s = sanitiseSettings(raw);
+  const hrefs = Array.from(new Set(
+    [s.titleFont, s.buttonFont].map((f) => googleFontStylesheet(f)).filter((h): h is string => !!h),
+  ));
+  if (hrefs.length === 0) return "";
+  return [
+    '<link rel="preconnect" href="https://fonts.googleapis.com">',
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+    ...hrefs.map((h) => `<link rel="stylesheet" href="${h.replace(/"/g, "")}">`),
+  ].join("\n  ");
 }
 
 /**
@@ -203,6 +261,38 @@ export function widgetInlineStyles(raw: CarouselSettings) {
       default:             return `bottom:${gap};left:${gap};right:${gap};justify-content:center;`;
     }
   })();
+
+  if (isEditorialFont(s.titleFont)) {
+    // The editorial card (editorialCardCss above), in inline styles: the
+    // panel on each card, the photo across its top, serif brand, italic name.
+    const serif = fontStack(s.titleFont);
+    const text = "padding:0 clamp(4px,1.4%,8px);";
+    return {
+      container:
+        `position:absolute;${edges}display:${s.commerceEnabled ? "flex" : "none"};` +
+        `flex-direction:${stacked ? "column" : "row"};gap:clamp(4px,1.2%,8px);` +
+        `overflow-${stacked ? "y" : "x"}:auto;z-index:5;scrollbar-width:none;`,
+      card:
+        `flex:0 0 auto;display:block;overflow:hidden;background:${panelBackground(s)};border-radius:${s.cornerRadius}px;` +
+        `padding:0 0 clamp(4px,1.4%,8px);` +
+        `${stacked ? "width:100%;" : `width:calc(clamp(60px,20%,100px) * ${s.carouselWidth / 100});`}text-decoration:none;`,
+      image: s.showThumbnail
+        ? "width:100%;aspect-ratio:4/5;height:auto;object-fit:cover;display:block;border-radius:0"
+        : "display:none",
+      name:
+        `font-size:calc(clamp(7px,2%,10px) * 1.08 * ${s.titleFontSize / 100});font-weight:400;font-style:italic;` +
+        `color:${s.productTitleColor};font-family:${serif};margin-top:2px;line-height:1.12;${text}` +
+        `overflow:hidden;text-overflow:ellipsis;white-space:nowrap;` +
+        `${s.showTitle ? "" : "display:none;"}`,
+      price:
+        `font-size:calc(9px * 1.12 * ${s.priceFontSize / 100});color:${s.productTitleColor};font-weight:400;` +
+        `font-family:${serif};margin-top:2px;${text}${s.showPrice ? "" : "display:none;"}`,
+      brand:
+        `font-size:calc(clamp(7px,2%,10px) * 1.32 * ${s.titleFontSize / 100});color:${s.brandTitleColor};` +
+        `text-transform:uppercase;letter-spacing:.01em;line-height:1.1;margin-top:clamp(4px,1.4%,8px);${text}` +
+        `font-family:${serif};${s.showBrand ? "" : "display:none;"}`,
+    };
+  }
 
   return {
     container:

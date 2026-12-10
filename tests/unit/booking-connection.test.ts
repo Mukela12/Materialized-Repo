@@ -130,9 +130,12 @@ describe("the button's hover colours", () => {
   });
 
   it("a button whose text does not flip keeps its own edge", () => {
-    const css = embedCarouselCss(CAROUSEL_DEFAULTS);
+    // A dark hover colour under white text: nothing to flip. (The default
+    // since 10 Dec 2026 hovers to white, which does flip; see above.)
+    const s = { ...CAROUSEL_DEFAULTS, buttonHoverColor: "#0f3f85" };
+    const css = embedCarouselCss(s);
     const rule = css.split(".end-row:hover .buy-btn{")[1].split("}")[0];
-    expect(rule.toLowerCase()).toContain(`background:${CAROUSEL_DEFAULTS.buttonHoverColor.toLowerCase()}; color:${CAROUSEL_DEFAULTS.buttonTextColor.toLowerCase()};`);
+    expect(rule.toLowerCase()).toContain(`background:${s.buttonHoverColor.toLowerCase()}; color:${s.buttonTextColor.toLowerCase()};`);
     expect(rule).not.toContain("box-shadow");
   });
 });

@@ -28,7 +28,49 @@ export const BUILT_IN_FONTS = [
   { value: "outfit", label: "Outfit", stack: "'Outfit', sans-serif" },
   { value: "lora", label: "Lora", stack: "'Lora', serif" },
   { value: "space-grotesk", label: "Space Grotesk", stack: "'Space Grotesk', sans-serif" },
+  // The serif in the client's 9 Dec 2026 reel cards: a narrow, high-contrast
+  // display face with a true italic. The default carousel's title font.
+  { value: "instrument-serif", label: "Instrument Serif", stack: "'Instrument Serif', Georgia, serif" },
 ] as const;
+
+/**
+ * The serif title fonts. With one of these the carousel card is set the way a
+ * fashion editorial sets a product (client, 10 Dec 2026, from her own reel):
+ * the brand in the serif, larger than the name and not letter-spaced, and the
+ * product name in italic. A sans title keeps the spaced uppercase brand line.
+ */
+export const EDITORIAL_FONTS: readonly string[] = ["instrument-serif", "playfair", "lora"];
+
+export function isEditorialFont(value: string | null | undefined): boolean {
+  return !!value && EDITORIAL_FONTS.includes(value);
+}
+
+/**
+ * The Google Fonts stylesheet for a built-in family that Google hosts, or null
+ * for one that is self-hosted or uploaded. The embed is a bare HTML document
+ * on a brand's page with none of the app's styles, so it must ask for the
+ * family itself: before this, a carousel set in Playfair or Lora rendered in
+ * the visitor's system font on every brand's site.
+ *
+ * Instrument Serif has one weight and an italic, so it asks for those; the
+ * others take the weight range the app's loader asks for.
+ */
+export function googleFontStylesheet(value: string | null | undefined): string | null {
+  const families: Record<string, string> = {
+    inter: "Inter:wght@300..700",
+    roboto: "Roboto:wght@300..700",
+    poppins: "Poppins:wght@300;400;500;600;700",
+    montserrat: "Montserrat:wght@300..700",
+    playfair: "Playfair+Display:ital,wght@0,400..700;1,400..700",
+    "dm-sans": "DM+Sans:wght@300..700",
+    outfit: "Outfit:wght@300..700",
+    lora: "Lora:ital,wght@0,400..700;1,400..700",
+    "space-grotesk": "Space+Grotesk:wght@300..700",
+    "instrument-serif": "Instrument+Serif:ital@0;1",
+  };
+  const f = value ? families[value] : undefined;
+  return f ? `https://fonts.googleapis.com/css2?family=${f}&display=swap` : null;
+}
 
 const BY_VALUE = new Map<string, { value: string; label: string; stack: string }>(
   BUILT_IN_FONTS.map((f) => [f.value, f]),

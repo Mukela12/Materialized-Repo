@@ -24,6 +24,7 @@ import {
 } from "@shared/carousel";
 import { carouselPositionStyles } from "@/lib/carouselPosition";
 import { fontStack } from "@/lib/fonts";
+import { isEditorialFont } from "@shared/fonts";
 
 export function CarouselMockup({
   settings,
@@ -46,10 +47,20 @@ export function CarouselMockup({
         boxShadow: "inset 0 0 0 1px rgba(255,255,255,.09), 0 14px 32px -14px rgba(0,0,0,.6)",
       }
     : {};
+  /**
+   * A serif title font sets the card as the player does (embedCarousel.ts,
+   * editorialCardCss): the brand larger and unspaced, the name in italic, the
+   * panel on each card with the photo across its top.
+   */
+  const editorial = isEditorialFont(settings.titleFont);
+  const pad = px(5);
   const brand = (text = "Brand") => settings.showBrand && (
     <p
       className="truncate uppercase"
-      style={{
+      style={editorial ? {
+        color: settings.brandTitleColor, fontWeight: 400, letterSpacing: ".01em", lineHeight: 1.1,
+        fontFamily: fontStack(settings.titleFont), fontSize: px(9.5 * 1.32 * (settings.titleFontSize / 100)),
+      } : {
         color: settings.brandTitleColor, opacity: 0.62, fontWeight: 600, letterSpacing: ".12em",
         fontFamily: fontStack(settings.titleFont), fontSize: px(7 * (settings.titleFontSize / 100)),
       }}
@@ -60,10 +71,12 @@ export function CarouselMockup({
   const name = (text: string, lines = 2) => settings.showTitle && (
     <p
       style={{
-        color: settings.productTitleColor, fontWeight: 500, lineHeight: 1.25,
-        fontFamily: fontStack(settings.titleFont), fontSize: px(9.5 * (settings.titleFontSize / 100)),
+        color: settings.productTitleColor, fontWeight: editorial ? 400 : 500, lineHeight: editorial ? 1.12 : 1.25,
+        fontStyle: editorial ? "italic" : undefined,
+        fontFamily: fontStack(settings.titleFont), fontSize: px(9.5 * (editorial ? 1.08 : 1) * (settings.titleFontSize / 100)),
         display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: lines, overflow: "hidden",
-        minHeight: lines === 2 ? "2.5em" : undefined, marginTop: px(3),
+        minHeight: lines === 2 && !(editorial && isStackedPosition(settings.position)) ? (editorial ? "2.24em" : "2.5em") : undefined,
+        marginTop: editorial ? px(2) : px(3),
       }}
     >
       {text}
@@ -75,8 +88,9 @@ export function CarouselMockup({
         // The price sits with the product, so it follows the product
         // title's color. Binding it to brandTitleColor is what made
         // "Brand title color" appear to control the price.
-        color: settings.productTitleColor, opacity: 0.9, fontWeight: 600, fontVariantNumeric: "tabular-nums",
-        fontSize: px(9 * (settings.priceFontSize / 100)),
+        color: settings.productTitleColor, opacity: editorial ? 1 : 0.9, fontWeight: editorial ? 400 : 600, fontVariantNumeric: "tabular-nums",
+        fontFamily: editorial ? fontStack(settings.titleFont) : undefined, marginTop: editorial ? px(3) : undefined,
+        fontSize: px(9 * (editorial ? 1.12 : 1) * (settings.priceFontSize / 100)),
       }}
     >
       {text}
@@ -94,9 +108,9 @@ export function CarouselMockup({
         borderRadius: `${settings.buttonCornerRadius}px`,
         fontFamily: fontStack(settings.buttonFont),
         fontSize: px(7.5 * (settings.buttonFontSize / 100)),
-        letterSpacing: ".08em", height: px(20), padding: `0 ${px(8)}`,
+        letterSpacing: editorial ? ".16em" : ".08em", height: px(20), padding: `0 ${px(8)}`,
         width: fill ? "100%" : undefined, marginTop: fill ? px(6) : 0, flexShrink: 0,
-        boxShadow: "inset 0 1px 0 rgba(255,255,255,.2), 0 1px 2px rgba(0,0,0,.3)",
+        boxShadow: editorial ? "none" : "inset 0 1px 0 rgba(255,255,255,.2), 0 1px 2px rgba(0,0,0,.3)",
       }}
       onMouseEnter={first ? () => setHovered(true) : undefined}
       onMouseLeave={first ? () => setHovered(false) : undefined}
@@ -152,6 +166,47 @@ export function CarouselMockup({
   }
 
   const stacked = isStackedPosition(settings.position);
+  if (editorial) {
+    return (
+      <div
+        className={`flex ${stacked ? "flex-col" : "flex-row items-stretch"}`}
+        style={{
+          ...carouselPositionStyles(settings.position, settings.positionOffsetX, settings.positionOffsetY),
+          gap: px(6),
+        }}
+        data-testid={testId}
+      >
+        {[0, 1].map((n) => (
+          <div
+            key={n}
+            className="flex flex-col overflow-hidden"
+            style={{
+              width: px(64 * settings.carouselWidth / 100),
+              backgroundColor: panelBackground(settings),
+              borderRadius: `${settings.cornerRadius}px`,
+              ...glass,
+            }}
+          >
+            {settings.showThumbnail && (
+              <div
+                style={{
+                  width: "100%", aspectRatio: "4 / 5",
+                  background: `linear-gradient(145deg, hsl(${20 + n * 140} 18% 78%), hsl(${20 + n * 140} 14% 58%))`,
+                }}
+              />
+            )}
+            <div className="flex flex-1 flex-col" style={{ padding: pad }}>
+              {brand()}
+              {name(n ? "Second product" : "Product name")}
+              {price(n ? "$149.00" : "$99.00")}
+              <div className="flex-1" />
+              {button(n === 0)}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
   return (
     <div
       className={`flex ${stacked ? "flex-col" : "flex-row items-end"}`}
