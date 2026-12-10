@@ -34,10 +34,14 @@ describe("the defaults", () => {
     // I edited yesterday?" A dark card on the left, a serif title, a dark grey
     // pill that flicks to white. (Until then: black at 55%, bottom, blue.)
     expect(CAROUSEL_DEFAULTS.position).toBe("left");
-    expect(CAROUSEL_DEFAULTS.carouselBackgroundColor).toBe("#0b0b0c");
-    expect(CAROUSEL_DEFAULTS.backgroundOpacity).toBe(82);
+    // "30px corners; button is #ffffff with 50% opacity; container background
+    // color is #000000 with 70% opacity"
+    expect(CAROUSEL_DEFAULTS.carouselBackgroundColor).toBe("#000000");
+    expect(CAROUSEL_DEFAULTS.backgroundOpacity).toBe(70);
+    expect(CAROUSEL_DEFAULTS.cornerRadius).toBe(30);
+    expect(CAROUSEL_DEFAULTS.buttonOpacity).toBe(50);
     expect(CAROUSEL_DEFAULTS.titleFont).toBe("instrument-serif");
-    expect(CAROUSEL_DEFAULTS.buttonColor).toBe("#2c2c2e");
+    expect(CAROUSEL_DEFAULTS.buttonColor).toBe("#FFFFFF");
     expect(CAROUSEL_DEFAULTS.buttonHoverColor).toBe("#FFFFFF");
     expect(CAROUSEL_DEFAULTS.buttonLabel).toBe("BUY NOW");
   });

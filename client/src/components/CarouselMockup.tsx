@@ -183,7 +183,8 @@ export function CarouselMockup({
             style={{
               width: px(64 * settings.carouselWidth / 100),
               backgroundColor: panelBackground(settings),
-              borderRadius: `${settings.cornerRadius}px`,
+              // A miniature: the corner shrinks with the card, as the button does.
+              borderRadius: px(settings.cornerRadius * 0.5),
               ...glass,
             }}
           >

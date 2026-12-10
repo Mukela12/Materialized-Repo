@@ -20,9 +20,12 @@
  *   BUY NOW pill on a dark card (shared/carousel.ts, CAROUSEL_DEFAULTS). The
  *   blue stays the app's accent; it is no longer the carousel's default.
  *
+ * Later that day, her exact values: white at 50% opacity (buttonOpacity in
+ * CAROUSEL_DEFAULTS carries the 50%), so the constant is now #FFFFFF.
+ *
  * THIS IS ONLY A DEFAULT
  *   It is what a brand sees before choosing anything. A saved brand kit, or a
  *   per-video override, wins over it everywhere it is used.
  */
-export const CAROUSEL_DEFAULT_BUTTON_COLOR = "#2c2c2e";
+export const CAROUSEL_DEFAULT_BUTTON_COLOR = "#FFFFFF";
 export const CAROUSEL_DEFAULT_BUTTON_TEXT_COLOR = "#FFFFFF";

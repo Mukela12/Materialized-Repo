@@ -26,11 +26,20 @@ describe("the editorial card", () => {
   it("moves the panel from the dock onto each card, photo 4:5, name in italic", () => {
     const css = embedCarouselCss(CAROUSEL_DEFAULTS);
     expect(css).toMatch(/#carousel\{background:transparent;padding:0/);
-    expect(css).toMatch(/\.product-card\{padding:0;overflow:hidden;border-radius:14px;background-color:rgba\(11, 11, 12, 0\.82\)/);
+    expect(css).toMatch(/\.product-card\{padding:0;overflow:hidden;border-radius:30px;background-color:rgba\(0, 0, 0, 0\.7\)/);
     expect(css).toMatch(/\.product-card \.thumb\{aspect-ratio:4\/5/);
     expect(css).toMatch(/\.product-name\{font-style:italic/);
     // Hover and press keep the card's own colour rather than the dock's tint.
-    expect(css).toMatch(/\.product-card:hover,\.product-card:active\{background-color:rgba\(11, 11, 12, 0\.82\)\}/);
+    expect(css).toMatch(/\.product-card:hover,\.product-card:active\{background-color:rgba\(0, 0, 0, 0\.7\)\}/);
+  });
+
+  it("floats, as in the client's reel, without fighting the rise or the hover", () => {
+    const css = embedCarouselCss(CAROUSEL_DEFAULTS);
+    expect(css).toContain("mtz-float 4.8s ease-in-out .45s infinite");
+    expect(css).toContain("@keyframes mtz-float{0%,100%{translate:0 0}50%{translate:0 -4px}}");
+    expect(css).toMatch(/prefers-reduced-motion:reduce\)\{\.product-card\{animation:none\}/);
+    // Only the editorial card floats.
+    expect(embedCarouselCss({ ...CAROUSEL_DEFAULTS, titleFont: "system" })).not.toContain("mtz-float");
   });
 
   it("keeps a margin under a link card's last line, and never cuts a brand off", () => {
@@ -57,7 +66,7 @@ describe("the editorial card", () => {
   it("is drawn by the script widget too", () => {
     const w = widgetInlineStyles(CAROUSEL_DEFAULTS);
     expect(w.container).not.toMatch(/background:/);
-    expect(w.card).toMatch(/background:rgba\(11, 11, 12, 0\.82\);border-radius:14px/);
+    expect(w.card).toMatch(/background:rgba\(0, 0, 0, 0\.7\);border-radius:30px/);
     expect(w.image).toMatch(/aspect-ratio:4\/5/);
     expect(w.name).toMatch(/font-style:italic/);
     expect(widgetInlineStyles({ ...CAROUSEL_DEFAULTS, titleFont: "system" }).name).not.toMatch(/italic/);

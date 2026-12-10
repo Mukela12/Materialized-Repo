@@ -51,10 +51,11 @@ describe("the retired green", () => {
 });
 
 describe("the carousel default color", () => {
-  it("is the dark grey of the client's reel, not a green", () => {
+  it("is the clear white of the client's reel, not a green", () => {
     // #1351aa (the MTRLZD accent) until 10 Dec 2026, when the client restyled
-    // the default carousel after her own reel: a dark grey BUY NOW pill.
-    expect(CAROUSEL_DEFAULT_BUTTON_COLOR.toLowerCase()).toBe("#2c2c2e");
+    // the default carousel after her own reel: "button is #ffffff with 50%
+    // opacity" (the 50% is buttonOpacity in CAROUSEL_DEFAULTS).
+    expect(CAROUSEL_DEFAULT_BUTTON_COLOR.toLowerCase()).toBe("#ffffff");
     expect(CAROUSEL_DEFAULT_BUTTON_TEXT_COLOR.toUpperCase()).toBe("#FFFFFF");
   });
 

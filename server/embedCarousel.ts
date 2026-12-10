@@ -212,6 +212,13 @@ function editorialCardCss(s: CarouselSettings): string {
     /* A link card has no button to sit on: the card itself keeps the margin,
        or its last line touches the bottom edge. */
     .product-card:not(:has(.buy-btn)){padding-bottom:var(--ed-pad)}
+    /* Floating, as in the client's reel: each card drifts a few pixels up and
+       back. It moves translate, not transform, so it adds to the arrival rise
+       and the hover grow instead of replacing them. */
+    .product-card{animation:mtz-rise .45s cubic-bezier(.2,.8,.2,1) backwards,mtz-float 4.8s ease-in-out .45s infinite}
+    .product-card:nth-child(2n){animation-duration:.45s,5.6s}
+    @keyframes mtz-float{0%,100%{translate:0 0}50%{translate:0 -4px}}
+    @media (prefers-reduced-motion:reduce){.product-card{animation:none}}
     .end-row .product-brand{margin-top:0}
     .end-row .product-name{min-height:0}
   `;

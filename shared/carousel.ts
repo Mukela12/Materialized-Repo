@@ -91,7 +91,11 @@ export const CAROUSEL_DEFAULTS: CarouselSettings = {
    * carousel as per the vid I edited yesterday?", 10 Dec): one dark card at
    * the left of the frame as each product comes on screen, its photo across
    * the top, the brand in a narrow serif, the product name in italic, and a
-   * dark grey BUY NOW pill. Until then the default was a glass dock along the
+   * dark grey BUY NOW pill. Her same message gave the exact values, applied
+   * the same day: "Floating animation; 30px corners; button is #ffffff with
+   * 50% opacity; container background color is #000000 with 70% opacity".
+   * The float lives in the editorial card CSS (server/embedCarousel.ts).
+   * Until then the default was a glass dock along the
    * bottom with a blue button (black panel at 55%, #1351aa, system font).
    * Only an account that saved its own Brand Kit, or a video with its own
    * style, keeps a different look: each saved value wins over these.
@@ -101,15 +105,16 @@ export const CAROUSEL_DEFAULTS: CarouselSettings = {
   positionOffsetY: 0,
   delayUntilEnd: false,
 
-  carouselBackgroundColor: "#0b0b0c",
-  backgroundOpacity: 82,
-  cornerRadius: 14,
+  carouselBackgroundColor: "#000000",
+  backgroundOpacity: 70,
+  cornerRadius: 30,
 
-  buttonColor: "#2c2c2e",
+  // A clear white pill: white at 50% over the dark card, white label.
+  buttonColor: "#FFFFFF",
   buttonTextColor: "#FFFFFF",
-  // Flicks to white on hover; buttonHoverTextColor turns the label black.
+  // Turns solid white on hover; buttonHoverTextColor turns the label black.
   buttonHoverColor: "#FFFFFF",
-  buttonOpacity: 100,
+  buttonOpacity: 50,
   buttonCornerRadius: 999,
   buttonLabel: "BUY NOW",
 
