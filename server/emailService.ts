@@ -220,6 +220,13 @@ export function renderBrandOutreachEmailHtml(opts: BrandOutreachEmailOpts): stri
         <strong>embedded on your own eCommerce site</strong> for the duration, shoppable
         with every click and sale tracked back to it.
       </p>
+      <!-- The marketplace fee, stated quietly (Beth, 12 Dec 2026: "mention the
+           15% marketplace fee during the brand invitation email, in a subtle
+           way"). Until then the brand first met the 15% after saying yes. -->
+      <p style="margin:10px 0 0;padding-top:10px;border-top:1px solid #e8e8e8;font-size:12px;color:#888;line-height:1.6;">
+        On each sale made in the video, you receive 85% at the moment of sale,
+        and MTRLZD keeps a 15% marketplace fee.
+      </p>
     </div>
 
     <p>

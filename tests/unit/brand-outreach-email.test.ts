@@ -97,6 +97,19 @@ describe("the outreach email", () => {
     expect(m.html).toMatch(/embedded on your own eCommerce/i);
   });
 
+  it("mentions the 15% marketplace fee, quietly, inside the fee box", async () => {
+    // Beth, 12 Dec 2026: "mention the 15% marketplace fee during the brand
+    // invitation email, in a subtle way".
+    const m = await render({ creatorInstagramHandle: "x" });
+    expect(m.html).toMatch(/15% marketplace fee/);
+    expect(m.html).toMatch(/receive 85% at the moment of sale/);
+    // Small print, below the $29 and before the button.
+    const fee = m.html.indexOf("15% marketplace fee");
+    expect(fee).toBeGreaterThan(m.html.indexOf("$29"));
+    expect(fee).toBeLessThan(m.html.indexOf("Let's Do This!"));
+    expect(m.html).toMatch(/font-size:12px;color:#888;[^>]*>\s*On each sale/);
+  });
+
   it("carries the offers line", async () => {
     const m = await render({ creatorInstagramHandle: "x" });
     expect(m.html).toMatch(/latest Offers for/i);
