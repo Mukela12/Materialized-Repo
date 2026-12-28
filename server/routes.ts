@@ -1719,6 +1719,36 @@ export async function registerRoutes(
     }
   });
 
+  // Partner promotions (server/partnerPromotions.ts): the "MTRLZD x {Partner}"
+  // $2,000 prize a creator can enter when they publish, if their partner runs one.
+  app.get("/api/promotions/mine", async (req, res) => {
+    try {
+      const sessionUserId = (req.session as any)?.userId;
+      if (!sessionUserId) return res.status(401).json({ error: "Authentication required" });
+      const { promotionForCreator } = await import("./partnerPromotions");
+      res.json({ promotion: await promotionForCreator(sessionUserId) });
+    } catch (error) {
+      console.error("Promotion lookup error:", error);
+      res.status(500).json({ error: "Couldn't load the promotion" });
+    }
+  });
+
+  app.post("/api/videos/:id/promotion", async (req, res) => {
+    try {
+      const sessionUserId = (req.session as any)?.userId;
+      if (!sessionUserId) return res.status(401).json({ error: "Authentication required" });
+      const promotionId = typeof req.body?.promotionId === "string" ? req.body.promotionId : "";
+      if (!promotionId) return res.status(400).json({ error: "Which promotion?" });
+      const { enterPromotion } = await import("./partnerPromotions");
+      const r = await enterPromotion(promotionId, String(req.params.id), sessionUserId);
+      if (!r.ok) return res.status(r.status).json({ error: r.error });
+      res.json({ entered: true });
+    } catch (error) {
+      console.error("Promotion entry error:", error);
+      res.status(500).json({ error: "Could not enter the promotion" });
+    }
+  });
+
   app.post("/api/film-awards/register", async (req, res) => {
     try {
       const sessionUserId = (req.session as any)?.userId;
@@ -2888,6 +2918,60 @@ export async function registerRoutes(
     } catch (err) {
       console.error("[PartnerSales] load failed:", err);
       res.status(500).json({ error: "Couldn't load your sales" });
+    }
+  });
+
+  /** A partner's promotions and their campaign stats. Their own promotions only. */
+  app.get("/api/program/promotions", async (req, res) => {
+    const userId = (req.session as any)?.userId;
+    if (!userId) return res.status(401).json({ error: "Authentication required" });
+    try {
+      const { getSender } = await import("./programSenders");
+      if (!(await getSender(userId))) return res.json([]);
+      const { promotionsForPartner } = await import("./partnerPromotions");
+      res.json(await promotionsForPartner(userId));
+    } catch (err) {
+      console.error("[PartnerPromotions] load failed:", err);
+      res.status(500).json({ error: "Couldn't load your promotions" });
+    }
+  });
+
+  // Admin: every partner promotion with its stats, and the names to pick from.
+  app.get("/api/admin/promotions", requireAdmin, async (_req, res) => {
+    try {
+      const { allPromotions, promotionChoices } = await import("./partnerPromotions");
+      const [promotions, choices] = await Promise.all([allPromotions(), promotionChoices()]);
+      res.json({ promotions, choices });
+    } catch (err) {
+      console.error("[PartnerPromotions] admin list failed:", err);
+      res.status(500).json({ error: "Couldn't load the promotions" });
+    }
+  });
+
+  app.post("/api/admin/promotions", requireAdmin, async (req, res) => {
+    const { promotionInputSchema } = await import("@shared/partnerPromotions");
+    const parsed = promotionInputSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Check the details" });
+    try {
+      const { createPromotion } = await import("./partnerPromotions");
+      res.json({ id: await createPromotion(parsed.data, (req.session as any)?.userId ?? "admin") });
+    } catch (err) {
+      console.error("[PartnerPromotions] create failed:", err);
+      res.status(500).json({ error: "Couldn't save the promotion" });
+    }
+  });
+
+  app.patch("/api/admin/promotions/:id", requireAdmin, async (req, res) => {
+    const { promotionInputSchema } = await import("@shared/partnerPromotions");
+    const parsed = promotionInputSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Check the details" });
+    try {
+      const { updatePromotion } = await import("./partnerPromotions");
+      if (!(await updatePromotion(String(req.params.id), parsed.data))) return res.status(404).json({ error: "No such promotion" });
+      res.json({ ok: true });
+    } catch (err) {
+      console.error("[PartnerPromotions] update failed:", err);
+      res.status(500).json({ error: "Couldn't save the promotion" });
     }
   });
 

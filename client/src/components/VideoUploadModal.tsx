@@ -10,6 +10,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { dayLabel, type CreatorPromotion } from "@shared/partnerPromotions";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -148,9 +149,20 @@ export function VideoUploadModal({
     queryKey: ["/api/toolkit"],
     enabled: offerChallenge && open,
   });
-  const challengeOpen = !!(offerChallenge && toolkit?.challenge.enabled && toolkit.status.open);
+  /**
+   * A partner promotion ("MTRLZD x Clipur", client 28 Dec 2026) for a creator
+   * whose partner runs one. It takes the place of the site-wide challenge box,
+   * so a creator never sees two $2,000 prizes on one form.
+   */
+  const { data: promo } = useQuery<{ promotion: CreatorPromotion | null }>({
+    queryKey: ["/api/promotions/mine"],
+    enabled: offerChallenge && open,
+  });
+  const promotion = offerChallenge ? promo?.promotion ?? null : null;
+  const challengeOpen = !!(offerChallenge && !promotion && toolkit?.challenge.enabled && toolkit.status.open);
   const [enterChallenge, setEnterChallenge] = useState(startTicked);
-  useEffect(() => { if (open) setEnterChallenge(startTicked); }, [open, startTicked]);
+  const [enterPromotion, setEnterPromotion] = useState(startTicked);
+  useEffect(() => { if (open) { setEnterChallenge(startTicked); setEnterPromotion(startTicked); } }, [open, startTicked]);
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [videoUrl, setVideoUrl] = useState<string>("");
   const [videoDurationSeconds, setVideoDurationSeconds] = useState<number | null>(null);
@@ -539,6 +551,15 @@ export function VideoUploadModal({
           await apiRequest("POST", `/api/videos/${createdVideoId}/overlays/import-detections`, {});
         } catch {
           /* video still publishes even if overlay import fails */
+        }
+        // Partner promotion entry, ticked on the details step.
+        if (promotion && enterPromotion) {
+          try {
+            await apiRequest("POST", `/api/videos/${createdVideoId}/promotion`, { promotionId: promotion.id });
+            toast({ title: `Entered in ${promotion.title}`, description: "Share it with your audience. The video with the most sales from its buttons wins." });
+          } catch {
+            toast({ title: "Published, but not entered", description: "The promotion entry did not go through. Talk to the MTRLZD team.", variant: "destructive" });
+          }
         }
         // Creator Challenge entry, ticked on the details step.
         if (challengeOpen && enterChallenge) {
@@ -976,6 +997,24 @@ export function VideoUploadModal({
                     </div>
                   </CardContent>
                 </Card>
+              )}
+
+              {promotion && (
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors hover:bg-muted/40" data-testid="label-enter-promotion">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                    checked={enterPromotion}
+                    onChange={(e) => setEnterPromotion(e.target.checked)}
+                    data-testid="checkbox-enter-promotion"
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium">Enter the {promotion.prize} Promotion</span>
+                    <span className="block text-xs text-muted-foreground">
+                      <span className="font-medium text-foreground/80" data-testid="text-promotion-title">{promotion.title} promotion.</span> The most engaged shoppable video wins {promotion.prize}. Entries close {dayLabel(promotion.entriesClose)}, and the winner is announced {dayLabel(promotion.announceOn)}. You enter when you publish.
+                    </span>
+                  </span>
+                </label>
               )}
 
               {challengeOpen && toolkit && (

@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HomeHighlights } from "@/components/HomeHighlights";
 import { PartnerPayouts } from "@/components/PartnerPayouts";
+import { PartnerPromotions } from "@/components/PartnerPromotions";
 import { BrandToolkit } from "@/components/BrandToolkit";
 import { CreatorPassesLeft } from "@/components/CreatorPassesLeft";
 import { greeting, todayLabel } from "@/lib/greeting";
@@ -195,6 +196,7 @@ export default function BrandDashboard() {
         <div className="space-y-4">
           <HomeHighlights audience="brand" />
           <PartnerPayouts role="brand" />
+          <PartnerPromotions />
           {/* Partner tools for brands, with what is coming next (client, 3 Dec 2026). */}
           <div className="pt-4 empty:hidden">
             <BrandToolkit />

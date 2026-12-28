@@ -9,6 +9,7 @@ import { TableToolbar } from "@/components/TableToolbar";
 import { VoucherManager } from "@/components/VoucherManager";
 import { AdminCrm } from "@/components/AdminCrm";
 import { ProgramSendersAdmin } from "@/components/ProgramSendersAdmin";
+import { AdminPromotions } from "@/components/AdminPromotions";
 import { AdminActivity } from "@/components/AdminActivity";
 import { AdminToolkit } from "@/components/AdminToolkit";
 import { AdminBrandToolkit } from "@/components/AdminBrandToolkit";
@@ -1841,7 +1842,7 @@ export default function AdminPipeline() {
         {activeTab === "videos" && <AdminVideos />}
         {activeTab === "brands" && <AdminBrands />}
         {activeTab === "money" && <AdminMoneyOps />}
-        {activeTab === "vouchers" && <><VoucherManager /><ProgramSendersAdmin /></>}
+        {activeTab === "vouchers" && <><VoucherManager /><ProgramSendersAdmin /><AdminPromotions /></>}
         {activeTab === "pipeline" && (
         <div>
         {/* Header */}

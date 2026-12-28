@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HomeHighlights } from "@/components/HomeHighlights";
 import { PartnerPayouts } from "@/components/PartnerPayouts";
+import { PartnerPromotions } from "@/components/PartnerPromotions";
 import { greeting, todayLabel } from "@/lib/greeting";
 import { 
   DollarSign, 
@@ -86,6 +87,7 @@ export default function AffiliateDashboard() {
           pages only, then their three best videos (client, 18 Nov 2026). */}
       <HomeHighlights audience="publisher" />
       <PartnerPayouts role="affiliate" />
+      <PartnerPromotions />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>

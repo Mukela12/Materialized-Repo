@@ -52,16 +52,39 @@ export async function toolkitForViewer(userId: string, now: Date = new Date()) {
     toolkitAccessFor(userId, t.lockTools),
   ]);
   const live = t.tools.map((tool, i) => ({ ...tool, slot: i })).filter(toolIsLive);
+  const promo = await partnerPromotionCard(userId, now);
   return {
     tools: access.unlocked ? live.map((tool) => ({ ...tool, locked: false as const, hasVoucher: tool.voucherCode.trim() !== "" })) : live.map(lockedTool),
     access,
     unlock: TOOLKIT_UNLOCK_OFFER,
-    challenge: t.challenge,
+    // A creator whose partner runs a promotion sees it on the challenge card,
+    // matching the box on their publish form (server/partnerPromotions.ts).
+    challenge: promo ? { ...t.challenge, enabled: true, title: promo.challenge.title, prize: promo.challenge.prize, body: promo.challenge.body } : t.challenge,
     awards: t.awards,
     announcement: announcementIsLive(t.announcement) ? t.announcement : null,
-    status,
-    myEntries: entries.rows as { id: string; title: string }[],
+    status: promo ? { ...status, ...promo.status } : status,
+    myEntries: promo ? promo.myEntries : (entries.rows as { id: string; title: string }[]),
     registeredHandle: (reg.rows[0]?.handle as string | undefined) ?? null,
+  };
+}
+
+/** The challenge card's content for a creator in an open partner promotion, or null. */
+async function partnerPromotionCard(userId: string, now: Date) {
+  const { promotionForCreator } = await import("./partnerPromotions");
+  const { dayEnd, dayStart } = await import("@shared/partnerPromotions");
+  const p = await promotionForCreator(userId, now);
+  if (!p) return null;
+  const mine = await (await db()).execute(sql`
+    select v.id, v.title from promotion_entries e join videos v on v.id = e.video_id
+    where e.promotion_id = ${p.id} and e.creator_id = ${userId} order by e.entered_at`);
+  return {
+    challenge: {
+      title: p.title,
+      prize: p.prize,
+      body: `Upload a video, tick Enter the ${p.prize} Promotion and publish it, then share it with your audience. The video with the most sales from its buttons wins ${p.prize}, paid by MTRLZD.`,
+    },
+    status: { open: true, closesAt: dayEnd(p.entriesClose).toISOString(), announceAt: dayStart(p.announceOn).toISOString() },
+    myEntries: mine.rows as { id: string; title: string }[],
   };
 }
 

@@ -355,6 +355,7 @@ export default function MyVideos({ audience = "creator" }: { audience?: "creator
         brands={brands}
         onUpload={handleVideoUpload}
         onReferBrand={handleReferBrand}
+        offerChallenge={audience !== "brand"}
       />
 
       <EmbedCodeModal
