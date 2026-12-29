@@ -166,7 +166,9 @@ export function AdminActivity() {
             ? <>Counting since {format(since, "d MMM yyyy")}. Earlier visits were not recorded. Admin accounts are left out.</>
             : <>Nothing recorded yet. Visits are counted from now on. Admin accounts are left out.</>}
         </p>
-        <div className="flex items-center gap-2">
+        {/* flex-wrap: the period buttons, the snapshot button and refresh are
+            wider together than a 375px screen, and pushed the page sideways. */}
+        <div className="flex max-w-full flex-wrap items-center gap-2">
           <div className="inline-flex rounded-full border p-0.5" role="group" aria-label="Period">
             {WINDOWS.map((d) => (
               <button
@@ -185,7 +187,7 @@ export function AdminActivity() {
           <SendSnapshotButton />
           <button
             onClick={() => refetch()}
-            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
             aria-label="Refresh"
             data-testid="activity-refresh"
           >
@@ -369,10 +371,10 @@ export function AdminActivity() {
                         data-testid={`person-row-${p.id}`}
                       >
                         <td className="py-2 pr-3">
-                          <p className="font-medium">
+                          <div className="font-medium">
                             {p.display_name}
                             {p.is_admin && <Badge variant="secondary" className="ml-1.5 align-middle text-[10px] font-normal" data-testid="badge-team">Team</Badge>}
-                          </p>
+                          </div>
                           <p className="text-xs text-muted-foreground">{p.email} · {ROLE[p.role] ?? p.role}</p>
                         </td>
                         <td className="py-2 px-3"><Badge variant="outline" className="font-normal">{p.source}</Badge></td>

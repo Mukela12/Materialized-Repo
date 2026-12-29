@@ -18,7 +18,7 @@ import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import {
   PLAN_ALLOWANCES, OVERAGE_RATES, estimateBill, planPriceMajor,
-  PLAN_CONFIG, type PlanKey,
+  PLAN_LABELS, type PlanKey,
 } from "@shared/plans";
 
 /** Totals and line items — always two decimals, because it is money owed. */
@@ -66,7 +66,7 @@ export function PricingEstimator({
       <CardHeader>
         <CardTitle className="text-base">{title}</CardTitle>
         <p className="text-sm text-muted-foreground">
-          {PLAN_CONFIG[current].name} includes{" "}
+          The {PLAN_LABELS[current]} Plan includes{" "}
           <strong>{allowance.views.toLocaleString()} views</strong> and{" "}
           <strong>{allowance.minutes} minutes</strong> of uploaded video a month.
           Move the sliders to see what more would cost.
@@ -94,7 +94,7 @@ export function PricingEstimator({
                     : "border border-border hover:bg-muted"
                 }`}
               >
-                {PLAN_CONFIG[p].name.replace("Materialized ", "").replace(" Plan", "")}
+                {PLAN_LABELS[p]}
                 {" · "}${planPriceMajor(p)}
               </button>
             ))}
@@ -145,7 +145,7 @@ export function PricingEstimator({
 
         <div className="rounded-inner border border-border p-4 space-y-2">
           <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">{PLAN_CONFIG[current].name}</span>
+            <span className="text-muted-foreground">{PLAN_LABELS[current]} Plan</span>
             <span className="tabular-nums">{money(bill.planPrice)}</span>
           </div>
 

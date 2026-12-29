@@ -12,7 +12,7 @@ export function SelectionTick({ selected }: { selected: boolean }) {
       {selected && <span aria-hidden="true" className="absolute inset-0 bg-primary/15 pointer-events-none" />}
       <span
         aria-hidden="true"
-        className={`absolute top-2 left-2 flex h-6 w-6 items-center justify-center rounded-md transition-[background-color,box-shadow,transform] duration-150 ease-out ${
+        className={`absolute top-2 left-2 flex h-6 w-6 items-center justify-center rounded-full transition-[background-color,box-shadow,transform] duration-150 ease-out ${
           selected
             ? "bg-primary ring-2 ring-white shadow-md shadow-primary/40 scale-105"
             : "bg-black/40 ring-[1.5px] ring-white/85 backdrop-blur-sm"

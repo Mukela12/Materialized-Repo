@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { payoutSentence } from "@/lib/payoutCopy";
 import { COMPANY } from "@/lib/company";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -22,44 +23,119 @@ import {
   Link2,
   BarChart3,
   Code,
+  Package,
+  Users,
+  Palette,
+  Library,
+  ListVideo,
+  Wallet,
 } from "lucide-react";
 
-const faqs = [
-  {
-    question: "How do I upload a video?",
-    answer: "Click the 'Upload Video' button on the dashboard or My Campaigns page. You can drag and drop your video file or click to browse. Supported formats include MP4, MOV, and WebM up to 500MB.",
-  },
-  {
-    question: "How does product detection work?",
-    answer: "After you upload a video and select the brands featured in it, our AI analyzes video frames to detect products from the brand's inventory. Detected products appear in an interactive carousel on your published video.",
-  },
-  {
-    question: "How do I earn commission?",
-    answer: "You earn commission when viewers click on products in your video carousel and make purchases. Your commission rate is shown in the Affiliate Links section of your dashboard. Payouts are processed monthly.",
-  },
-  {
-    question: "What is the 'Refer a Brand' feature?",
-    answer: "If a brand you want to feature isn't on our platform, you can refer them. Fill out the referral form with their PR contact information, and we'll send them an invitation. When they join, you earn bonus commissions on their products.",
-  },
-  {
-    question: "How do I embed videos on my website?",
-    answer: "Open any published video's menu and click 'Preview & Share', or open the video and tap 'Open preview & download'. Copy the embed code and paste it into your website's HTML. We provide both standard and responsive embed options.",
-  },
-  {
-    question: "What analytics are available?",
-    answer: "Track views, clicks, click-through rate (CTR), and revenue for each video. The Analytics page shows trends over time, geographic breakdown, and device types. You can also filter and sort performance data.",
-  },
-];
+type Audience = "creator" | "brand" | "publisher";
+type Faq = { question: string; answer: string };
+type QuickLink = { icon: React.ElementType; label: string; href: string };
 
-const quickLinks = [
-  { icon: Upload, label: "Upload Video", href: "/creator/my-videos" },
-  { icon: Link2, label: "Affiliate Links", href: "/creator" },
-  { icon: BarChart3, label: "Analytics", href: "/creator/analytics" },
-  { icon: Code, label: "Embed Codes", href: "/creator/my-videos" },
-];
+const EMBED_FAQ: Faq = {
+  question: "How do I embed videos on my website?",
+  answer: "Open any published video's menu and click 'Preview & Share', or open the video and tap 'Open preview & download'. Copy the embed code and paste it into your website's HTML. We provide both standard and responsive embed options.",
+};
+const ANALYTICS_FAQ: Faq = {
+  question: "What analytics are available?",
+  answer: "Track views, clicks, click-through rate (CTR), and revenue for each video. The Analytics page shows trends over time, geographic breakdown, and device types. You can also filter and sort performance data.",
+};
+
+/**
+ * One set of questions and shortcuts per account type (UI review, 28 Dec
+ * 2026). There was one set, written for creators, so a brand was shown "How do
+ * I earn commission?" and "Refer a Brand", and a Publisher's Help opened with
+ * "Upload Video", which a Publisher cannot do.
+ */
+const FAQS: Record<Audience, Faq[]> = {
+  creator: [
+    {
+      question: "How do I upload a video?",
+      answer: "Click the 'Upload Video' button on the dashboard or My Campaigns page. You can drag and drop your video file or click to browse. Supported formats include MP4, MOV, and WebM up to 500MB.",
+    },
+    {
+      question: "How does product detection work?",
+      answer: "After you upload a video and select the brands featured in it, our AI analyzes video frames to detect products from the brand's inventory. Detected products appear in an interactive carousel on your published video.",
+    },
+    {
+      question: "How do I earn commission?",
+      answer: `You earn commission when viewers click on products in your video carousel and make purchases. Your commission rate is shown in the Affiliate Links section of your dashboard. ${payoutSentence()}`,
+    },
+    {
+      question: "What is the 'Refer a Brand' feature?",
+      answer: "If a brand you want to feature isn't on our platform, you can refer them. Fill out the referral form with their PR contact information, and we'll send them an invitation. When they join, you earn bonus commissions on their products.",
+    },
+    EMBED_FAQ,
+    ANALYTICS_FAQ,
+  ],
+  brand: [
+    {
+      question: "How do my products get into a video?",
+      answer: "A creator uploads a video and tags your brand. Our AI analyzes the video frames to detect products from your inventory, and the detected products appear in an interactive carousel on the published video.",
+    },
+    {
+      question: "How do I add my products?",
+      answer: "Open Product Inventory. You can add a product by hand with 'Add Product', or connect your store so your catalog is brought in for you.",
+    },
+    {
+      question: "How do I invite creators?",
+      answer: "Open Connect Your Creators, enter the creator's name and email, and send the invitation. To invite several at once, upload a CSV file.",
+    },
+    {
+      question: "What does MTRLZD keep from a sale?",
+      answer: "On each sale made in a video, you receive 85% at the moment of sale, and MTRLZD keeps a 15% marketplace fee.",
+    },
+    EMBED_FAQ,
+    ANALYTICS_FAQ,
+  ],
+  publisher: [
+    {
+      question: "How do I find videos to publish?",
+      answer: "Open Video Library and browse videos from creators. Click to select the ones you want, then add them to a playlist.",
+    },
+    {
+      question: "How do I put videos on my website?",
+      answer: "Open My Playlists, choose a playlist and copy its embed code, then paste the code into your website's HTML.",
+    },
+    {
+      question: "How do I earn commission?",
+      answer: `You earn commission when a viewer buys a product through a video on your pages. ${payoutSentence()} Set up your payout account under Settings.`,
+    },
+    ANALYTICS_FAQ,
+  ],
+};
+
+const QUICK_LINKS: Record<Audience, QuickLink[]> = {
+  creator: [
+    { icon: Upload, label: "Upload Video", href: "/creator/my-videos" },
+    { icon: Link2, label: "Affiliate Links", href: "/creator" },
+    { icon: BarChart3, label: "Analytics", href: "/creator/analytics" },
+    { icon: Code, label: "Embed Codes", href: "/creator/my-videos" },
+  ],
+  brand: [
+    { icon: Package, label: "Product Inventory", href: "/brand/inventory" },
+    { icon: Users, label: "Connect Your Creators", href: "/brand/creators" },
+    { icon: BarChart3, label: "Analytics", href: "/brand/analytics" },
+    { icon: Palette, label: "Brand Kit", href: "/brand/brand-kit" },
+  ],
+  publisher: [
+    { icon: Library, label: "Video Library", href: "/affiliate/library" },
+    { icon: ListVideo, label: "My Playlists", href: "/affiliate/playlists" },
+    { icon: BarChart3, label: "Analytics", href: "/affiliate/analytics" },
+    { icon: Wallet, label: "Payout Settings", href: "/affiliate/settings" },
+  ],
+};
 
 export default function Help() {
   const [query, setQuery] = useState("");
+  // Each portal has its own help route, so the path says who is reading.
+  const [location] = useLocation();
+  const audience: Audience = location.startsWith("/brand") ? "brand" : location.startsWith("/affiliate") ? "publisher" : "creator";
+  const faqs = FAQS[audience];
+  const quickLinks = QUICK_LINKS[audience];
 
   const q = query.trim().toLowerCase();
   const visibleFaqs = q

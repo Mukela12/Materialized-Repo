@@ -153,14 +153,17 @@ export default function BrandDashboard() {
 
   return (
     <div className="space-y-6 pb-24 md:pb-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      {/* The buttons sit beside the greeting from 1024px, not 640: at 768 the
+          three of them left the greeting a column so narrow it broke into
+          four lines (UI review, 28 Dec 2026). */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">{todayLabel()}</p>
           <h1 className="mt-1 text-2xl md:text-3xl font-bold tracking-tight">{greeting(currentUser?.displayName, new Date(), { fullName: true })}</h1>
         </div>
         {/* Import first, and on a phone on a row of its own: it is the thing
             a brand should do before anything else (client, 23 Nov 2026). */}
-        <div className="flex flex-wrap gap-2 w-full sm:w-auto sm:flex-nowrap">
+        <div className="flex flex-wrap gap-2 w-full lg:w-auto lg:flex-nowrap lg:shrink-0">
           <ImportProgramButton
             className="basis-full sm:basis-auto"
             onClick={() => navigate(IMPORT_PROGRAM_PATH)}

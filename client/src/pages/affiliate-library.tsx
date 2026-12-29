@@ -180,7 +180,7 @@ export default function AffiliateLibrary() {
                     )}
                     <SelectionTick selected={isSelected} />
                     {listing.category && (
-                      <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-full text-xs font-medium ${badgeClass}`}>
+                      <span className={`absolute top-2 right-11 px-2 py-0.5 rounded-full text-xs font-medium ${badgeClass}`}>
                         {CATEGORIES.find((c) => c.value === cat)?.label ?? listing.category}
                       </span>
                     )}

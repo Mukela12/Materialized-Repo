@@ -138,7 +138,7 @@ export function EngagementBySource() {
                   <span className={`w-6 shrink-0 text-center text-sm font-semibold tabular-nums ${i < 3 ? "text-primary" : "text-muted-foreground"}`}>{i + 1}</span>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium leading-snug line-clamp-2">{r.title}</p>
-                    <p className="text-[11px] text-muted-foreground truncate">{r.creator} · <Badge variant="outline" className="px-1.5 py-0 text-[10px] font-normal">{r.source}</Badge></p>
+                    <div className="text-[11px] text-muted-foreground truncate">{r.creator} · <Badge variant="outline" className="px-1.5 py-0 text-[10px] font-normal">{r.source}</Badge></div>
                   </div>
                   <div className="grid grid-cols-[1.6fr_1fr_1fr_1fr] gap-1 text-center w-full pl-9 sm:pl-0 sm:w-80 sm:shrink-0">
                     {[["Sales", r.sales], ["Clicks", r.clicks], ["Views", r.views], ["Rate", r.views >= MIN_VIEWS_FOR_RATE ? `${r.ctr}%` : "–"]].map(([l, v]) => (

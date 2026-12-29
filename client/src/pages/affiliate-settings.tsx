@@ -10,11 +10,18 @@ import {
   AlertCircle, 
   ExternalLink,
   Wallet,
-  Building2
+  Building2,
+  ListVideo,
+  Heart,
+  BarChart3,
+  Palette,
+  HelpCircle,
 } from "lucide-react";
+import { MenuRow } from "@/components/MenuRow";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { MIN_PAYOUT_DISPLAY } from "@shared/pricing";
+import { payoutSentence } from "@/lib/payoutCopy";
 
 type StripeConnectStatus = {
   connected: boolean;
@@ -234,16 +241,15 @@ export default function AffiliateSettings() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <p className="text-sm text-muted-foreground">Payout Frequency</p>
-                  <p className="font-medium">Monthly</p>
+                  <p className="font-medium">Every Monday</p>
                   {/*
-                    Was "processed on the 1st of each month". There is no
-                    scheduler in this codebase — payouts run when an admin
-                    triggers them (POST /api/admin/payouts/run), and commissions
-                    must be approved first. Promising a date we do not keep is
-                    worse than naming the real process.
+                    Was "Monthly". Payouts run every Monday (server/scheduler.ts)
+                    and pay commissions that are past their hold
+                    (server/commissionHold.ts); the sentence is shared so it
+                    cannot drift from what the creator's pages say.
                   */}
                   <p className="text-xs text-muted-foreground mt-1">
-                    Processed monthly, after your commissions are approved
+                    {payoutSentence()}
                   </p>
                 </div>
                 <div>
@@ -269,6 +275,24 @@ export default function AffiliateSettings() {
           </Card>
         </>
       )}
+
+      {/* Phones have no sidebar and the dock holds four pages; Settings is the
+          fifth, so the rest of the sidebar is listed here (UI review, 28 Dec
+          2026). Hidden from md up, where the sidebar shows them. */}
+      <Card className="md:hidden" data-testid="card-more-pages">
+        <CardHeader className="px-4 pt-4 pb-1">
+          <CardTitle className="text-xs uppercase tracking-widest text-muted-foreground font-semibold">
+            More pages
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-0 pb-1">
+          <MenuRow label="My Playlists" icon={ListVideo} path="/affiliate/playlists" testId="link-more-my-playlists" />
+          <MenuRow label="Wishlist" icon={Heart} path="/affiliate/wishlist" testId="link-more-wishlist" />
+          <MenuRow label="Analytics" icon={BarChart3} path="/affiliate/analytics" testId="link-more-analytics" />
+          <MenuRow label="Brand Kit" icon={Palette} path="/affiliate/brand-kit" testId="link-more-brand-kit" />
+          <MenuRow label="Help" icon={HelpCircle} path="/affiliate/help" testId="link-more-help" last />
+        </CardContent>
+      </Card>
     </div>
   );
 }

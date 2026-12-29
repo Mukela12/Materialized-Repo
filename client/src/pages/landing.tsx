@@ -1,5 +1,5 @@
 import { CURRENCY_SYMBOL, PLATFORM_CURRENCY_CODE } from "@/lib/currency";
-import { videoDeliveryUrl } from "@shared/videoDelivery";
+import { videoDeliveryUrl, videoPosterUrl } from "@shared/videoDelivery";
 import { planPriceMajor, setupFeeMajor, PLAN_ALLOWANCES, type PlanKey } from "@shared/plans";
 import { useState, useEffect, useRef } from "react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
@@ -360,7 +360,8 @@ function TestimonialCarousel() {
               <p className="text-lg md:text-xl text-white/90 mb-3 italic leading-relaxed">
                 {TESTIMONIALS[activeIndex].quote}
               </p>
-              <div className="text-[#1351aa] font-semibold text-sm mt-2">
+              {/* White: the brand blue on this slate measured 1.4:1. */}
+              <div className="text-white font-semibold text-sm mt-2">
                 <span className="text-white/30 mr-2">|</span>{TESTIMONIALS[activeIndex].company}
               </div>
             </motion.div>
@@ -436,17 +437,20 @@ function VideoOrientationSection() {
                   </video>
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                   {/* Bag product carousel — bottom of screen */}
-                  <div className="absolute left-2 right-2 z-10" style={{ bottom: 5 }}>
+                  {/* Sized so the price is never under the button: at the phone's
+                      220px the bar left the text 22px, and BUY NOW sat on the
+                      last figure of the price (UI review, 28 Dec 2026). */}
+                  <div className="absolute left-1.5 right-1.5 z-10" style={{ bottom: 5 }}>
                     <div className="bg-black/40 backdrop-blur-md rounded-lg px-2 py-1.5 border border-white/10">
                       <div className="flex items-center gap-1.5">
-                        <div className="w-7 h-7 rounded-md bg-white/10 flex-shrink-0 overflow-hidden">
+                        <div className="w-6 h-6 rounded-md bg-white/10 flex-shrink-0 overflow-hidden">
                           <img src={bagCartImage} alt="Metallic Chain Handbag" className="w-full h-full object-contain" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="text-white/70 text-[7px] leading-tight truncate">Metallic Chain Bag</div>
-                          <div className="text-white font-bold text-[10px] leading-tight">{CURRENCY_SYMBOL}720</div>
+                          <div className="text-white font-bold text-[10px] leading-tight whitespace-nowrap">{CURRENCY_SYMBOL}720</div>
                         </div>
-                        <button className="bg-white/90 text-[#43484D] text-[6.5px] font-black tracking-wide px-1.5 py-1 rounded flex-shrink-0">
+                        <button className="bg-white/90 text-[#43484D] text-[6.5px] font-black tracking-wide px-1 py-1 rounded flex-shrink-0">
                           BUY NOW
                         </button>
                       </div>
@@ -565,6 +569,7 @@ function ParallaxImageSection() {
           muted
           playsInline
           preload="auto"
+          poster={videoPosterUrl("https://vz-97d498f7-34a.b-cdn.net/4e454e42-7487-49e4-8b59-a78ff27bb074/play_720p.mp4")}
           className="w-full h-full object-cover"
           aria-label="Materialized video banner"
         >
@@ -972,11 +977,15 @@ export default function Landing() {
         <span className="[writing-mode:vertical-rl] text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-white whitespace-nowrap">Cannes Film Festival</span>
       </Link>
       <section className="relative min-h-screen overflow-hidden">
+        {/* poster: without one the page opened on black, with the product
+            card floating on nothing, until the film had loaded (UI review,
+            28 Dec 2026). The still is the film's own thumbnail. */}
         <video
           autoPlay
           loop
           muted
           playsInline
+          poster={videoPosterUrl("https://vz-97d498f7-34a.b-cdn.net/9dd814d6-ed03-416f-90e1-c09d5ddff06f/play_720p.mp4")}
           className="absolute inset-0 w-full h-full object-cover"
           aria-label="Miro Misljen black dress fashion video"
         >

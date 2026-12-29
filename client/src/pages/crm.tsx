@@ -255,8 +255,8 @@ export default function CRMAnalytics() {
             data-testid="brands-toolbar"
           />
         </CardHeader>
-        <CardContent className="p-0 overflow-x-auto">
-          <Table>
+        <CardContent className="p-0 overflow-x-auto max-lg:px-4">
+          <Table className="mz-stack-lg">
             <TableHeader>
               <TableRow>
                 <SortableHeader label="Brand" sortKey="name" activeKey={sortKey} dir={sortDir} onSort={toggleSort} className="w-[250px]" />
@@ -270,7 +270,7 @@ export default function CRMAnalytics() {
             <TableBody>
               {brandRows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-32 text-center">
+                  <TableCell colSpan={6} className="h-32 text-center mz-stack-full">
                     <div className="flex flex-col items-center gap-2 text-muted-foreground">
                       <Building className="h-8 w-8 opacity-50" />
                       <p>{brands.length === 0 ? "No brand partners yet" : "No brands match your search"}</p>
@@ -281,7 +281,7 @@ export default function CRMAnalytics() {
               ) : (
                 brandRows.map((brand) => (
                   <TableRow key={brand.id}>
-                    <TableCell className="font-medium">
+                    <TableCell className="font-medium mz-stack-title">
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center overflow-hidden">
                           {brand.logoUrl ? (
@@ -298,19 +298,19 @@ export default function CRMAnalytics() {
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label="Category">
                       {brand.category ? (
                         <Badge variant="secondary">{brand.category}</Badge>
                       ) : (
                         <span className="text-muted-foreground">-</span>
                       )}
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label="Contact">
                       {brand.prContactEmail || "-"}
                     </TableCell>
-                    <TableCell>0</TableCell>
-                    <TableCell>$0</TableCell>
-                    <TableCell>
+                    <TableCell data-label="Videos">0</TableCell>
+                    <TableCell data-label="Revenue">$0</TableCell>
+                    <TableCell className="mz-stack-status">
                       <Badge
                         variant="secondary"
                         className={brand.isActive ? "bg-green-500/20 text-green-600" : ""}

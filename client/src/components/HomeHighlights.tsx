@@ -48,7 +48,7 @@ function VideoStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <dt className="truncate text-[11px] text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 text-sm font-semibold tabular-nums">{value}</dd>
+      <dd className="mt-0.5 whitespace-nowrap text-sm font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -57,11 +57,11 @@ function TopVideo({ v, rank, audience, money }: { v: DashboardVideoRow; rank: nu
   const tone = TONES[rank % TONES.length];
   return (
     <li
-      className="group/vid flex flex-col gap-3 px-4 py-3.5 md:flex-row md:items-center md:gap-5 md:px-5"
+      className="group/vid flex flex-col gap-3 px-4 py-3.5 md:px-5 lg:flex-row lg:items-center lg:gap-5"
       style={{ ["--tl" as string]: tone.l, ["--td" as string]: tone.d }}
       data-testid={`home-top-video-${rank}`}
     >
-      <div className="flex min-w-0 items-center gap-3 md:w-[38%] md:shrink-0">
+      <div className="flex min-w-0 items-center gap-3 lg:w-[38%] lg:shrink-0">
         <span className="w-4 shrink-0 text-center text-sm font-semibold tabular-nums text-[color:var(--tl)] dark:text-[color:var(--td)]">{rank + 1}</span>
         {/* Rest the pointer here and the cover grows into a large preview
             that plays for ten seconds (client, 4 Dec 2026). */}
@@ -72,7 +72,7 @@ function TopVideo({ v, rank, audience, money }: { v: DashboardVideoRow; rank: nu
           </div>
         </PreviewVideoCell>
       </div>
-      <dl className={`grid flex-1 gap-x-3 gap-y-2 pl-7 md:pl-0 ${audience === "publisher" ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3 sm:grid-cols-5"}`}>
+      <dl className={`grid flex-1 gap-x-3 gap-y-2 pl-7 lg:pl-0 ${audience === "publisher" ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3 sm:grid-cols-5"}`}>
         <VideoStat label="Views" value={num(v.views)} />
         <VideoStat label="CTR" value={`${v.ctr}%`} />
         <VideoStat label="Sales value" value={money(v.grossCents)} />

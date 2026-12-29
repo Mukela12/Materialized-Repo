@@ -54,6 +54,27 @@ export function inviteOfferEndFor(ownVoucherExpiry: Date | null | undefined): Da
   return inviteOfferEnd();
 }
 
+/** Days a brand's invitation stays open once every dated offer has passed. */
+export const INVITE_OPEN_DAYS = 30;
+
+/**
+ * The date an invitation sent NOW should carry.
+ *
+ * inviteOfferEndFor answers "which offer is this brand on"; it does not ask
+ * whether that offer is still running. From 1 November 2026 the default had
+ * passed, so a brand without a pass of its own (or with one that had run out)
+ * sent creators a code that was already expired, with a message promising free
+ * use "until 31 October" (UI review, 28 Dec 2026). A date in the past is never
+ * sent: the invitation then stays open for INVITE_OPEN_DAYS, ending at 05:00
+ * UTC the morning after, the same end-of-day convention as above.
+ */
+export function liveInviteOfferEnd(ownVoucherExpiry: Date | null | undefined, now: Date = new Date()): Date {
+  const end = inviteOfferEndFor(ownVoucherExpiry);
+  if (end.getTime() > now.getTime()) return end;
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + INVITE_OPEN_DAYS + 1, 5));
+  return d;
+}
+
 /**
  * That date, worded the way the invitation says it.
  *
@@ -110,6 +131,8 @@ export function inviteVoucherFields(args: {
   invitedByUserId: string | null;
   /** The inviting brand's own offer end, when they came in on a voucher. */
   offerEnd?: Date | null;
+  /** When the invitation is sent. Given, a date that has passed is never used. */
+  now?: Date;
 }) {
   return {
     code: args.code,
@@ -119,7 +142,7 @@ export function inviteVoucherFields(args: {
     roleRestriction: "creator",
     maxRedemptions: 1,
     activeFrom: null,
-    expiresAt: inviteOfferEndFor(args.offerEnd),
+    expiresAt: args.now ? liveInviteOfferEnd(args.offerEnd, args.now) : inviteOfferEndFor(args.offerEnd),
     createdBy: args.invitedByUserId,
     batchId: inviteBatchId(args.brandId),
     assignedTo: args.creatorEmail.slice(0, 200),

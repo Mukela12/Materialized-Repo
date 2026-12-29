@@ -40,7 +40,7 @@ import { isEntitled, hasFreeAccess, owesCardOnFile } from "./entitlement";
 import { isPayoutNudgeAudience } from "@shared/payoutNudge";
 import { owesSetupFee, oweableRole, setupFeeAudience } from "./setupFee";
 import { planForRole, planAmountMajor, roleLabel, portalHome } from "./subscriptionPlan";
-import { inviteVoucherFields, inviteBatchId, inviteCapPerBrand, isPayingBrand, inviteOfferEndFor, inviteOfferEndLabel } from "./inviteVoucher";
+import { inviteVoucherFields, inviteBatchId, inviteCapPerBrand, isPayingBrand, liveInviteOfferEnd, inviteOfferEndLabel } from "./inviteVoucher";
 import { videoDeliveryUrl, videoPosterUrl } from "@shared/videoDelivery";
 import { feeInvoiceStripeAdapter } from "./feeInvoiceStripe";
 
@@ -2729,6 +2729,7 @@ export async function registerRoutes(
       creatorEmail: a.creatorEmail,
       invitedByUserId: a.invitedBy,
       offerEnd: ownVoucher?.expiresAt ?? null,
+      now: new Date(),
     }) as any);
     return code;
   }
@@ -7538,7 +7539,7 @@ export async function registerRoutes(
       const userId = (req.session as any)?.userId;
       if (!userId) return res.status(401).json({ error: "Authentication required" });
       const own = await storage.getRedeemedVoucherForUser(userId);
-      const end = inviteOfferEndFor(own?.expiresAt ?? null);
+      const end = liveInviteOfferEnd(own?.expiresAt ?? null);
       res.json({ endsAt: end.toISOString(), label: inviteOfferEndLabel(end) });
     } catch (error) {
       console.error("Invite offer error:", error);

@@ -338,7 +338,7 @@ function AdminUsers() {
         </div>
       )}
       <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="w-full text-sm mz-stack-lg">
         <thead>
           <tr className="border-b text-left">
             <th className="p-3 w-8">
@@ -360,20 +360,20 @@ function AdminUsers() {
         <tbody>
           {rows.map(u => (
             <tr key={u.id} className="border-b hover:bg-muted/50">
-              <td className="p-3">
+              <td className="p-3 mz-stack-lead">
                 <Checkbox aria-label={`Select ${u.displayName}`} checked={selected.has(u.id)} onCheckedChange={() => toggle(u.id)} data-testid={`checkbox-user-${u.id}`} />
               </td>
-              <td className="p-3">
+              <td className="p-3 mz-stack-title">
                 <div className="font-medium">{u.displayName}</div>
                 <div className="text-xs text-muted-foreground">@{u.username}</div>
               </td>
-              <td className="p-3 text-muted-foreground">{u.email}</td>
-              <td className="p-3">
+              <td className="p-3 text-muted-foreground mz-stack-full">{u.email}</td>
+              <td className="p-3" data-label="Role">
                 <Badge variant="outline" className="capitalize">{u.role}</Badge>
                 {u.isAdmin && <Badge className="ml-1 bg-red-500/20 text-red-600 border-0">Admin</Badge>}
                 {u.sampleStats && <Badge className="ml-1 border-0 bg-violet-500/15 text-violet-700 dark:text-violet-300" data-testid={`badge-sample-stats-${u.id}`}>Sample stats</Badge>}
               </td>
-              <td className="p-3 whitespace-nowrap" data-testid={`text-commission-${u.id}`}>
+              <td className="p-3 whitespace-nowrap" data-label="Commission" data-testid={`text-commission-${u.id}`}>
                 {commissionOf(u) != null ? (
                   <>
                     <span className="font-medium tabular-nums">{commissionOf(u)}%</span>
@@ -385,24 +385,32 @@ function AdminUsers() {
                   <span className="text-muted-foreground">{u.commissionRateOverride != null ? "Ended" : "Default"}</span>
                 )}
               </td>
-              <td className="p-3">
-                {u.emailVerified ? (
-                  <Badge className="bg-green-500/20 text-green-600 border-0">Verified</Badge>
-                ) : (
-                  <Badge className="bg-yellow-500/20 text-yellow-600 border-0">Unverified</Badge>
-                )}
-                {u.freeAccess && (
-                  <Badge className="ml-1 bg-blue-500/20 text-blue-600 border-0">
-                    {/* The date is the point: a comp has none, a festival
-                        account converts on it. */}
-                    {u.freeAccessUntil
-                      ? `Free until ${format(new Date(u.freeAccessUntil), "d MMM yyyy")}`
-                      : "Free"}
-                  </Badge>
-                )}
+              <td className="p-3 mz-stack-status">
+                {/* Only the exception is labelled (UI review, 28 Dec 2026):
+                    Verified and Unverified were two pills of the same weight,
+                    so the few unverified accounts did not stand out, and a pass
+                    that had run out still read "Free until" in live blue. */}
+                <div className="flex flex-wrap items-center gap-1 max-lg:justify-end">
+                  {!u.emailVerified && (
+                    <Badge variant="outline" className="border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300" data-testid={`badge-unverified-${u.id}`}>Unverified</Badge>
+                  )}
+                  {u.freeAccess && (() => {
+                    // The date is the point: a comp has none, a festival
+                    // account converts on it.
+                    const until = u.freeAccessUntil ? new Date(u.freeAccessUntil) : null;
+                    if (until && until.getTime() < Date.now()) {
+                      return <Badge variant="secondary" className="text-muted-foreground" data-testid={`badge-free-ended-${u.id}`}>Free ended {format(until, "d MMM yyyy")}</Badge>;
+                    }
+                    return (
+                      <Badge className="bg-blue-500/20 text-blue-600 border-0">
+                        {until ? `Free until ${format(until, "d MMM yyyy")}` : "Free"}
+                      </Badge>
+                    );
+                  })()}
+                </div>
               </td>
-              <td className="p-3">
-                <div className="flex gap-1">
+              <td className="p-3 mz-stack-full">
+                <div className="flex gap-1 max-lg:-ml-3 max-lg:flex-wrap">
                   {!u.isAdmin && (
                     <Button
                       size="sm"
@@ -505,7 +513,7 @@ function AdminVideos() {
         />
       </div>
       <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="w-full text-sm mz-stack-lg">
         <thead>
           <tr className="border-b text-left">
             <SortTh label="Title" sortKey="title" activeKey={sortKey} dir={sortDir} onSort={toggleSort} />
@@ -520,15 +528,15 @@ function AdminVideos() {
         <tbody>
           {rows.map(v => (
             <tr key={v.id} className="border-b hover:bg-muted/50">
-              <td className="p-3 font-medium max-w-[200px] truncate">{v.title}</td>
-              <td className="p-3 text-muted-foreground">{v.creatorName}</td>
-              <td className="p-3">
+              <td className="p-3 font-medium lg:max-w-[200px] lg:truncate mz-stack-title">{v.title}</td>
+              <td className="p-3 text-muted-foreground mz-stack-full">{v.creatorName}</td>
+              <td className="p-3 mz-stack-status">
                 <Badge variant="outline" className="capitalize">{v.status}</Badge>
               </td>
-              <td className="p-3">{v.totalViews?.toLocaleString() ?? 0}</td>
-              <td className="p-3">{v.totalClicks?.toLocaleString() ?? 0}</td>
-              <td className="p-3">{v.totalRevenue ? `$${Number(v.totalRevenue).toFixed(2)}` : "$0.00"}</td>
-              <td className="p-3 text-muted-foreground text-xs">
+              <td className="p-3 tabular-nums" data-label="Views">{v.totalViews?.toLocaleString() ?? 0}</td>
+              <td className="p-3 tabular-nums" data-label="Clicks">{v.totalClicks?.toLocaleString() ?? 0}</td>
+              <td className="p-3 tabular-nums" data-label="Revenue">{v.totalRevenue ? `$${Number(v.totalRevenue).toFixed(2)}` : "$0.00"}</td>
+              <td className="p-3 text-muted-foreground text-xs" data-label="Created">
                 {v.createdAt ? format(new Date(v.createdAt), "MMM d, yyyy") : "-"}
               </td>
             </tr>
@@ -619,7 +627,7 @@ function AdminBrands() {
         />
       </div>
       <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="w-full text-sm mz-stack">
         <thead>
           <tr className="border-b text-left">
             <SortTh label="Brand" sortKey="name" activeKey={sortKey} dir={sortDir} onSort={toggleSort} />
@@ -632,21 +640,21 @@ function AdminBrands() {
         <tbody>
           {rows.map(b => (
             <tr key={b.id} className="border-b hover:bg-muted/50">
-              <td className="p-3 font-medium">{b.name}</td>
-              <td className="p-3 text-muted-foreground">{b.category || "-"}</td>
-              <td className="p-3">
+              <td className="p-3 font-medium mz-stack-title">{b.name}</td>
+              <td className="p-3 text-muted-foreground" data-label="Category">{b.category || "-"}</td>
+              <td className="p-3" data-label="Website">
                 {b.website ? (
                   <a href={b.website.startsWith("http") ? b.website : `https://${b.website}`} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline text-xs">
                     {b.website}
                   </a>
                 ) : "-"}
               </td>
-              <td className="p-3">
+              <td className="p-3 mz-stack-status">
                 <Badge className={b.isActive ? "bg-green-500/20 text-green-600 border-0" : "bg-red-500/20 text-red-600 border-0"}>
                   {b.isActive ? "Active" : "Inactive"}
                 </Badge>
               </td>
-              <td className="p-3">
+              <td className="p-3 mz-stack-full" data-label="Inventory">
                 {inventoryLive(b) ? (
                   <div className="flex items-center gap-2">
                     <Badge className="bg-green-500/20 text-green-600 border-0 whitespace-nowrap">

@@ -14,7 +14,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  inviteOfferEnd, inviteOfferEndFor, inviteOfferEndLabel,
+  inviteOfferEnd, inviteOfferEndFor, inviteOfferEndLabel, liveInviteOfferEnd, INVITE_OPEN_DAYS,
   inviteCapPerBrand, inviteBatchId, inviteVoucherFields,
 } from "../../server/inviteVoucher";
 
@@ -118,8 +118,38 @@ describe("the promise and the grant agree", () => {
   /** The copy states a date; the voucher must expire on one. */
   it("the copy names a date rather than a duration", () => {
     const copy = read("client/src/pages/brand-creators.tsx");
-    expect(copy).toContain("OFFER_ENDS");
+    expect(copy).toContain("until ${offerEnds}");
     expect(copy).not.toMatch(/a month of subscription-free/);
+  });
+
+  it("the copy never falls back to a fixed day", () => {
+    const copy = read("client/src/pages/brand-creators.tsx");
+    expect(copy).not.toContain('"31 October"');
+  });
+});
+
+describe("an invitation sent after the offer has ended", () => {
+  const DEC = new Date("2026-12-28T10:00:00Z");
+
+  it("keeps a date that is still ahead", () => {
+    const feb = new Date("2027-03-01T05:00:00Z");
+    expect(liveInviteOfferEnd(feb, DEC).toISOString()).toBe(feb.toISOString());
+  });
+
+  it("never carries a day that has passed: it stays open 30 days instead", () => {
+    // No pass of its own, and the 31 October default is two months gone.
+    expect(liveInviteOfferEnd(null, DEC).toISOString()).toBe("2027-01-28T05:00:00.000Z");
+    expect(inviteOfferEndLabel(liveInviteOfferEnd(null, DEC))).toBe("27 January");
+    // A pass of its own that has run out is no better.
+    expect(liveInviteOfferEnd(new Date("2026-12-01T05:00:00Z"), DEC).toISOString()).toBe("2027-01-28T05:00:00.000Z");
+    expect(INVITE_OPEN_DAYS).toBe(30);
+  });
+
+  it("mints the pass against that date, so the code works on arrival", () => {
+    const v = inviteVoucherFields({
+      code: "X", brandId: "b", brandName: "B", creatorEmail: "c@example.com", invitedByUserId: null, offerEnd: null, now: DEC,
+    });
+    expect(v.expiresAt.getTime()).toBeGreaterThan(DEC.getTime());
   });
 });
 

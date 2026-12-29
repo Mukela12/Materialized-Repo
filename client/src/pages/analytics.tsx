@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { StatCard } from "@/components/StatCard";
 import { AffiliateTable } from "@/components/AffiliateTable";
 import { AffiliatePublishersTable } from "@/components/AffiliatePublishersTable";
-import { PerformanceDashboard } from "@/components/CreatorDashboard";
+import { PerformanceDashboard, axisNum } from "@/components/CreatorDashboard";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell,
@@ -36,6 +36,7 @@ import type { Video } from "@shared/schema";
 import { exportToCsv } from "@/lib/exportCsv";
 import { useToast } from "@/hooks/use-toast";
 import { SampleTag } from "@/components/SampleTag";
+import { payoutSentence } from "@/lib/payoutCopy";
 
 const CURRENCIES: { code: string; symbol: string; rate: number }[] = [
   { code: "USD", symbol: "$", rate: 1 },
@@ -81,7 +82,8 @@ interface DetailedStats {
 
 function formatCurrency(value: number, symbol: string, code: string) {
   if (code === "JPY") return `${symbol}${Math.round(value).toLocaleString()}`;
-  return `${symbol}${value.toFixed(2)}`;
+  // Grouped: this printed $144190.90 beside "215,208" views.
+  return `${symbol}${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 type DashboardContext = "creator" | "brand" | "publisher";
@@ -298,8 +300,7 @@ export default function Analytics() {
           data-testid="text-attributed-sales-note"
         >
           <span className="font-medium text-foreground/80">Attributed Sales</span> is the value your
-          videos generated for brands. Your commission is paid to you directly by the brand you work
-          with, not through Materialized. Use this as your performance record when agreeing rates.
+          videos generated for brands. {payoutSentence()}
         </p>
       )}
 
@@ -359,7 +360,7 @@ export default function Analytics() {
                         className="fill-muted-foreground"
                         interval={timeRange === "7" ? 0 : timeRange === "30" ? 4 : 13}
                       />
-                      <YAxis fontSize={12} className="fill-muted-foreground" />
+                      <YAxis fontSize={12} width={44} tickFormatter={(v: number) => axisNum(v)} className="fill-muted-foreground" />
                       <Tooltip
                         contentStyle={{ borderRadius: "8px", border: "1px solid hsl(var(--border))", backgroundColor: "hsl(var(--card))" }}
                         labelFormatter={(d: string) => new Date(d).toLocaleDateString()}
@@ -411,7 +412,7 @@ export default function Analytics() {
                         fontSize={11}
                         className="fill-muted-foreground"
                       />
-                      <YAxis fontSize={12} className="fill-muted-foreground" />
+                      <YAxis fontSize={12} width={44} tickFormatter={(v: number) => axisNum(v)} className="fill-muted-foreground" />
                       <Tooltip
                         contentStyle={{ borderRadius: "8px", border: "1px solid hsl(var(--border))", backgroundColor: "hsl(var(--card))" }}
                         labelFormatter={(h: number) => `${h}:00 - ${h + 1}:00`}

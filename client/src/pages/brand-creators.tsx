@@ -41,17 +41,16 @@ import { ImportProgramButton } from "@/components/ImportProgramButton";
  * to hand.
  */
 /**
- * Fallback only. The real date comes from /api/brands/invite-offer, which
- * follows the inviting brand's own offer — Brooklyn ends 31 October, Liverpool
- * 30 November — because naming one global date tells half of them the wrong
- * thing in writing, to a creator they are recruiting.
+ * The date comes from /api/brands/invite-offer, which follows the inviting
+ * brand's own offer (Brooklyn ended 31 October, Liverpool 30 November) and
+ * never returns a day that has passed. Until it loads the message names no
+ * date: the fallback here used to be a fixed "31 October", which the form
+ * still showed in December (UI review, 28 Dec 2026).
  */
-export const OFFER_ENDS = "31 October";
-
-export const INVITE_MESSAGE = (brand?: string, offerEnds: string = OFFER_ENDS) =>
+export const INVITE_MESSAGE = (brand?: string, offerEnds?: string) =>
   `As part of the digitalization of ${brand?.trim() || "our brand"}, we are working on a new ` +
   `medium of digital entertainment. We're inviting you to join MTRLZD with subscription-free ` +
-  `use until ${offerEnds}, where you can upload your videos, tag our brand, and engage better ` +
+  `use${offerEnds ? ` until ${offerEnds}` : ""}, where you can upload your videos, tag our brand, and engage better ` +
   `with video commerce!`;
 
 

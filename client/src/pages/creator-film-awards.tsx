@@ -35,35 +35,39 @@ const signupUrl = `/register?role=creator&utm_source=creator-film-awards&utm_cam
 const pageUrl = () => new URL(PAGE_PATH, window.location.origin).href;
 const usd = (n: number) => `US$${n.toLocaleString("en-US")}`;
 
-/** The prize counts up when it comes into view, then rests. */
+/**
+ * The prize counts up once, the first time it comes into view, then rests.
+ * It used to start again every 4.2 seconds, so for about a quarter of the time the
+ * page showed a wrong amount (US$2,561, US$13,952) for a US$25,000 prize.
+ */
 function PrizeAmount({ value, paused }: { value: number; paused: boolean }) {
   const ref = useRef<HTMLElement>(null);
   const [amount, setAmount] = useState(value);
   useEffect(() => {
     if (paused) { setAmount(value); return; }
     let frame = 0;
-    let restart: ReturnType<typeof setTimeout> | undefined;
     let visible = false;
+    let done = false;
     const startCycle = () => {
-      if (!visible) return;
+      if (!visible || done) return;
       const start = performance.now();
       const tick = (now: number) => {
         if (!visible) return;
         const progress = Math.min((now - start) / 1300, 1);
         setAmount(Math.round(value * (1 - Math.pow(1 - progress, 3))));
         if (progress < 1) frame = requestAnimationFrame(tick);
-        else restart = setTimeout(startCycle, 4200);
+        else done = true;
       };
       frame = requestAnimationFrame(tick);
     };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       cancelAnimationFrame(frame);
-      clearTimeout(restart);
       if (visible) startCycle();
+      else if (!done) setAmount(value);
     }, { threshold: .5 });
     if (ref.current) observer.observe(ref.current);
-    return () => { visible = false; observer.disconnect(); cancelAnimationFrame(frame); clearTimeout(restart); };
+    return () => { visible = false; observer.disconnect(); cancelAnimationFrame(frame); };
   }, [paused, value]);
   return <strong ref={ref} aria-label={usd(value)}>{usd(amount)}</strong>;
 }

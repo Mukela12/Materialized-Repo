@@ -62,7 +62,7 @@ export default function BrandSettingsBillingAddress() {
   const field = (id: keyof typeof form, label: string, placeholder: string, type = "text") => (
     <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <Input id={id} type={type} placeholder={placeholder} value={form[id]}
+      <Input id={id} type={type} placeholder={placeholder || undefined} value={form[id]}
         onChange={e => setForm(f => ({ ...f, [id]: e.target.value }))}
         data-testid={`input-${id}`} />
     </div>
@@ -90,16 +90,20 @@ export default function BrandSettingsBillingAddress() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {field("companyName",  "Company Name",   "Acme Brand GmbH")}
-            {field("vatNumber",    "VAT Number",     "DE123456789")}
-            {field("addressLine1", "Address Line 1", "Hauptstraße 1")}
-            {field("addressLine2", "Address Line 2 (optional)", "Suite 200")}
+            {/* No example text in the fields. They held a complete German
+                company ("Acme Brand GmbH", Hauptstraße 1, Berlin) at nearly the
+                brightness of typed text, so an empty form read as someone
+                else's saved details (UI review, 28 Dec 2026). */}
+            {field("companyName",  "Company Name",   "")}
+            {field("vatNumber",    "VAT Number",     "")}
+            {field("addressLine1", "Address Line 1", "")}
+            {field("addressLine2", "Address Line 2 (optional)", "")}
             <div className="grid grid-cols-2 gap-4">
-              {field("city",       "City",        "Berlin")}
-              {field("state",      "State / Region", "Brandenburg")}
+              {field("city",       "City",        "")}
+              {field("state",      "State / Region", "")}
             </div>
             <div className="grid grid-cols-2 gap-4">
-              {field("postalCode", "Postal Code", "10115")}
+              {field("postalCode", "Postal Code", "")}
               <div className="space-y-1.5">
                 <Label htmlFor="country">Country</Label>
                 <select
@@ -107,7 +111,7 @@ export default function BrandSettingsBillingAddress() {
                   value={form.country}
                   onChange={e => setForm(f => ({ ...f, country: e.target.value }))}
                   data-testid="select-country"
-                  className="w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                  className="w-full h-9 rounded-full border border-input bg-background px-4 text-base md:text-sm ring-offset-background focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   <option value="">Select country</option>
                   {COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}

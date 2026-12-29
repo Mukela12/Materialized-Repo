@@ -534,7 +534,12 @@ function AppContent() {
           </header>
           {/* overflow-x-hidden: one wide child (a long URL, an unwrapped table)
               must scroll inside itself, never drag the whole page sideways. */}
-          <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-6 pb-[calc(100px+env(safe-area-inset-bottom))] md:pb-6 bg-background">
+          {/* relative: Radix Select keeps a hidden native <select> that is
+              position:absolute. With no positioned ancestor inside this scroller
+              it was laid out against the page, so Personal Details (Country)
+              grew the document to 1,569px in an 812px window and the whole app
+              could be dragged into blank space (UI review, 28 Dec 2026). */}
+          <main className="relative flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-6 pb-[calc(100px+env(safe-area-inset-bottom))] md:pb-6 bg-background">
             {/* Renders itself only when a Brand or Publisher still owes the
                 one-time fee. Above the router so it is the first thing on the
                 page — a blocked account with no explanation reads as broken. */}

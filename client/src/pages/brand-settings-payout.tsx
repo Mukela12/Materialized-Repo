@@ -74,7 +74,7 @@ export default function BrandSettingsPayout() {
         </Link>
         <div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Payout Method</h1>
-          <p className="text-muted-foreground text-sm">Where we send your affiliate earnings</p>
+          <p className="text-muted-foreground text-sm">Bank details we keep on file for your brand</p>
         </div>
       </div>
 
@@ -126,24 +126,24 @@ export default function BrandSettingsPayout() {
                 <div className="space-y-4">
                   <div className="space-y-1.5">
                     <Label htmlFor="bankName">Bank Name</Label>
-                    <Input id="bankName" placeholder="e.g. Deutsche Bank" value={form.bankName}
+                    <Input id="bankName" value={form.bankName}
                       onChange={e => setForm(f => ({ ...f, bankName: e.target.value }))} data-testid="input-bank-name" />
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="iban">IBAN</Label>
-                    <Input id="iban" placeholder="DE89 3704 0044 0532 0130 00" value={form.iban}
+                    <Input id="iban" autoComplete="off" value={form.iban}
                       onChange={e => setForm(f => ({ ...f, iban: e.target.value }))} data-testid="input-iban" />
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="bic">BIC / SWIFT</Label>
-                    <Input id="bic" placeholder="COBADEFFXXX" value={form.bic}
+                    <Input id="bic" autoComplete="off" value={form.bic}
                       onChange={e => setForm(f => ({ ...f, bic: e.target.value }))} data-testid="input-bic" />
                   </div>
                 </div>
               ) : (
                 <div className="space-y-1.5">
                   <Label htmlFor="paypalEmail">PayPal Email</Label>
-                  <Input id="paypalEmail" type="email" placeholder="payouts@yourbrand.com" value={form.paypalEmail}
+                  <Input id="paypalEmail" type="email" value={form.paypalEmail}
                     onChange={e => setForm(f => ({ ...f, paypalEmail: e.target.value }))} data-testid="input-paypal-email" />
                 </div>
               )}

@@ -8,7 +8,7 @@ import { Slider } from "@/components/ui/slider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { CURRENCY_SYMBOL, PLATFORM_CURRENCY_CODE } from "@/lib/currency";
-import { planPriceMajor, type PlanKey } from "@shared/plans";
+import { planPriceMajor, planAllowanceFeatures, type PlanKey } from "@shared/plans";
 import {
   Dialog,
   DialogContent,
@@ -17,7 +17,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import {
-  ArrowLeft, CalendarDays, CheckCircle, Clock, Zap, TrendingUp,
+  ArrowLeft, CheckCircle, Zap, TrendingUp,
   ExternalLink, CreditCard, AlertTriangle,
 } from "lucide-react";
 import { format } from "date-fns";
@@ -49,8 +49,7 @@ const PLANS: {
     period: "/ month",
     description: "For brands getting started with video commerce",
     features: [
-      "Up to 10 videos",
-      "30 minutes data storage",
+      ...planAllowanceFeatures("starter"),
       "5 active campaigns",
       "Basic analytics",
       "Email support",
@@ -64,8 +63,7 @@ const PLANS: {
     description: "For scaling brands with unlimited reach",
     popular: true,
     features: [
-      "Unlimited videos",
-      "Unlimited data storage",
+      ...planAllowanceFeatures("pro"),
       "Unlimited campaigns",
       "Advanced analytics & API access",
       "Priority support",
@@ -81,8 +79,7 @@ const PLANS: {
     legacy: true,
     description: "For creators monetizing their videos",
     features: [
-      "Unlimited shoppable videos",
-      "Unlimited data storage",
+      ...planAllowanceFeatures("creator"),
       "Unlimited campaigns",
       "Full affiliate payouts + surplus billing",
       "Advanced analytics & API access",
@@ -104,6 +101,8 @@ function StatusBadge({ status }: { status: string }) {
     trialing:  { label: "Trial",     className: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400" },
     cancelled: { label: "Cancelled", className: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400" },
     past_due:  { label: "Past Due",  className: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400" },
+    // No subscription row at all. This used to fall through to "Active".
+    none:      { label: "Not subscribed", className: "bg-muted text-muted-foreground" },
   };
   const s = map[status] ?? map["active"];
   return (
@@ -203,29 +202,29 @@ export default function BrandSettingsSubscription() {
                   <span className="text-sm font-normal text-muted-foreground ml-1">{currentPlan.period}</span>
                 </p>
               </div>
-              <StatusBadge status={sub?.status ?? "active"} />
+              <StatusBadge status={sub?.status ?? "none"} />
             </div>
           </CardHeader>
 
           <CardContent className="space-y-6">
             {/* Dates */}
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div className="p-3 rounded-lg bg-muted/50">
-                <p className="text-muted-foreground text-xs mb-1 flex items-center gap-1">
-                  <CalendarDays className="h-3 w-3" /> Subscribed
-                </p>
-                <p className="font-medium" data-testid="text-subscribed-at">
-                  {sub?.subscribedAt ? format(new Date(sub.subscribedAt), "d MMM yyyy") : "—"}
-                </p>
-              </div>
-              <div className="p-3 rounded-lg bg-muted/50">
-                <p className="text-muted-foreground text-xs mb-1 flex items-center gap-1">
-                  <Clock className="h-3 w-3" /> Next Renewal
-                </p>
-                <p className="font-medium" data-testid="text-period-end">
-                  {sub?.currentPeriodEnd ? format(new Date(sub.currentPeriodEnd), "d MMM yyyy") : "—"}
-                </p>
-              </div>
+            <div className="grid grid-cols-2 gap-4 text-sm empty:hidden">
+              {sub?.subscribedAt && (
+                <div className="p-3 rounded-inner bg-muted/50">
+                  <p className="text-muted-foreground text-xs mb-1">Subscribed</p>
+                  <p className="font-medium" data-testid="text-subscribed-at">
+                    {format(new Date(sub.subscribedAt), "d MMM yyyy")}
+                  </p>
+                </div>
+              )}
+              {sub?.currentPeriodEnd && (
+                <div className="p-3 rounded-inner bg-muted/50">
+                  <p className="text-muted-foreground text-xs mb-1">Next renewal</p>
+                  <p className="font-medium" data-testid="text-period-end">
+                    {format(new Date(sub.currentPeriodEnd), "d MMM yyyy")}
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Features */}

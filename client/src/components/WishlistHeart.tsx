@@ -57,21 +57,20 @@ export function WishlistHeart({ listingId, wishlisted }: WishlistHeartProps) {
       onClick={toggle}
       disabled={isPending}
       data-testid={`wishlist-heart-${listingId}`}
-      className="absolute -top-6 -right-6 z-10 w-12 h-12 p-0 border-none bg-transparent cursor-pointer select-none focus:outline-none"
+      // Overhangs the card's corner by 12px, not 24: the page has 16px of
+      // padding on a phone, so the old overhang put a third of the heart past
+      // the edge of the screen on every phone card and in the right-hand
+      // column on a desktop (UI review, 28 Dec 2026).
+      className="absolute -top-3 -right-3 z-10 w-12 h-12 p-0 border-none bg-transparent cursor-pointer select-none rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
       aria-pressed={wishlisted}
     >
       <img
         src={wishlisted ? heartIconSaved : heartIcon}
         alt=""
-        className={`w-full h-full object-contain transition-[transform,filter] duration-200 ease-out ${pop && wishlisted ? "wishlist-heart-pop" : ""}`}
+        className={`w-full h-full object-contain transition-[transform,filter] duration-200 ease-out ${wishlisted ? "wishlist-heart-on" : "wishlist-heart-off"} ${pop && wishlisted ? "wishlist-heart-pop" : ""}`}
         onAnimationEnd={() => setPop(false)}
-        style={{
-          filter: wishlisted
-            ? "drop-shadow(0 3px 6px rgba(190,20,45,.35))"
-            : "brightness(0.18) saturate(0)",
-          transform: isPending ? "scale(0.85)" : "scale(1)",
-        }}
+        style={{ transform: isPending ? "scale(0.85)" : "scale(1)" }}
       />
     </button>
   );

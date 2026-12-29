@@ -254,7 +254,9 @@ export function VideoUploadModal({
   });
 
   // Draft restore
+  const [draftRestored, setDraftRestored] = useState(false);
   useEffect(() => {
+    if (!open) setDraftRestored(false);
     if (open) {
       const savedDraft = localStorage.getItem("videoDraft");
       if (savedDraft) {
@@ -271,10 +273,10 @@ export function VideoUploadModal({
             form.setValue("title", draft.title || "");
             form.setValue("description", draft.description || "");
             setStep("details");
-            toast({
-              title: "Draft Restored",
-              description: "Your previous draft has been restored.",
-            });
+            // Said in the dialog, under its title. It was a toast, and on a
+            // phone the toast lands at the top of the screen, on the dialog's
+            // own title (UI review, 28 Dec 2026).
+            setDraftRestored(true);
           } else {
             localStorage.removeItem("videoDraft");
           }
@@ -718,6 +720,11 @@ export function VideoUploadModal({
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">{stepTitles[step]}</DialogTitle>
           <DialogDescription>{stepDescriptions[step]}</DialogDescription>
+          {draftRestored && step === "details" && (
+            <p className="text-xs text-muted-foreground" role="status" data-testid="text-draft-restored">
+              Your previous draft has been restored.
+            </p>
+          )}
         </DialogHeader>
 
         {/* Step indicator: stars on a strip of night sky, the current one

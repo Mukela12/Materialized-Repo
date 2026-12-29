@@ -73,7 +73,9 @@ function TrialBar({ trial, id }: { trial: TrialProgress; id: string }) {
           role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={trial.pct} aria-label="Free trial used"
         >
           <div
-            className={cn("h-full rounded-full", trial.state === "ended" ? "bg-red-500" : "bg-emerald-500")}
+            // An ended trial is the normal state of most rows, not an alert: it was
+            // red on 14 of 23 rows, which hid the one row that needed a look.
+            className={cn("h-full rounded-full", trial.state === "ended" ? "bg-muted-foreground/35" : "bg-emerald-500")}
             style={{ width: `${Math.max(4, trial.pct)}%` }}
           />
         </div>
@@ -302,7 +304,7 @@ export function AdminCrm() {
           <p className="text-xs text-muted-foreground" data-testid="crm-count">{shown.length} {shown.length === 1 ? "account" : "accounts"}</p>
 
           {/* Desktop: the sortable table. */}
-          <Card className="hidden md:block">
+          <Card className="hidden xl:block">
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm" data-testid="crm-table">
@@ -357,7 +359,7 @@ export function AdminCrm() {
           </Card>
 
           {/* Phone: one card per account, the numbers side by side. */}
-          <ul className="space-y-3 md:hidden" data-testid="crm-cards">
+          <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 xl:hidden" data-testid="crm-cards">
             {shown.map((r) => (
               <li key={r.id}>
                 <Card className={cn(r.status === "archived" && "opacity-60")}>

@@ -28,6 +28,7 @@ import {
 } from "@shared/creatorDashboard";
 import { SampleTag } from "@/components/SampleTag";
 import { PreviewVideoCell } from "@/components/HoverPreview";
+import { payoutSentence } from "@/lib/payoutCopy";
 
 const DAY = 86_400_000;
 type Preset = "1d" | "7d" | "30d" | "custom";
@@ -81,11 +82,19 @@ const CATEGORY_LABEL: Record<string, string> = Object.fromEntries(VIDEO_CATEGORY
 export function moneyFormat(currency: string) {
   const whole = new Intl.NumberFormat(undefined, { style: "currency", currency: currency.toUpperCase(), maximumFractionDigits: 0 });
   const exact = new Intl.NumberFormat(undefined, { style: "currency", currency: currency.toUpperCase() });
+  // Short, for a chart axis: $1.5K. Full amounts did not fit the axis column
+  // and were cut from the left, to ",000" and ",500" (UI review, 28 Dec 2026).
+  const compact = new Intl.NumberFormat(undefined, { style: "currency", currency: currency.toUpperCase(), notation: "compact", maximumFractionDigits: 1 });
   return {
     exact: (cents: number) => exact.format((cents || 0) / 100),
     whole: (cents: number) => whole.format((cents || 0) / 100),
+    compact: (cents: number) => compact.format((cents || 0) / 100),
   };
 }
+
+/** A count short enough for a chart axis: 950, 1.5K, 2M. */
+const AXIS_COUNT = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
+export const axisNum = (n: number) => AXIS_COUNT.format(n || 0);
 
 export const num = (n: number) => (Number.isInteger(n) ? n.toLocaleString() : n.toLocaleString(undefined, { maximumFractionDigits: 1 }));
 
@@ -164,7 +173,9 @@ export function Metric({
         >
           {value}
         </p>
-        {hint && <p className="mt-1.5 truncate text-[11px] text-muted-foreground">{hint}</p>}
+        {/* Two lines, not one cut short: on a phone the cut landed on the figure
+            itself, until two cards read the same. */}
+        {hint && <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-muted-foreground">{hint}</p>}
         <Delta current={current} previous={previous} label={compare} />
       </CardContent>
     </Card>
@@ -229,7 +240,7 @@ function CapsuleBar(props: any) {
   );
 }
 
-function TrendChart({ series, bucket, money }: { series: DashboardSeriesPoint[]; bucket: "hour" | "day"; money: (c: number) => string }) {
+function TrendChart({ series, bucket, money, moneyAxis }: { series: DashboardSeriesPoint[]; bucket: "hour" | "day"; money: (c: number) => string; moneyAxis: (c: number) => string }) {
   const [metric, setMetric] = useState<SeriesMetric>("views");
   const total = series.reduce((n, p) => n + (p[metric] || 0), 0);
   const fmt = (v: number) => (metric === "grossCents" ? money(v) : num(v));
@@ -283,9 +294,9 @@ function TrendChart({ series, bucket, money }: { series: DashboardSeriesPoint[];
                   tickLine={false}
                   axisLine={false}
                   fontSize={11}
-                  width={metric === "grossCents" ? 56 : 32}
+                  width={metric === "grossCents" ? 48 : 40}
                   allowDecimals={false}
-                  tickFormatter={(v: number) => fmt(v)}
+                  tickFormatter={(v: number) => (metric === "grossCents" ? moneyAxis(v) : axisNum(v))}
                   className="fill-muted-foreground"
                 />
                 <Tooltip
@@ -425,7 +436,7 @@ function EarningsCard({ d, money }: { d: Dashboard; money: { exact: (c: number) 
             </ul>
           )}
           <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-            Commission is paid {p.holdDays} days after the sale, on the Monday payout run, so a refund in that time never reaches you.
+            {payoutSentence(p.holdDays)} A refund in that time never reaches you.
           </p>
         </div>
       </CardContent>
@@ -766,35 +777,35 @@ export function PerformanceDashboard({ audience }: { audience: DashboardAudience
           )}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Metric icon={Eye} label="Views" value={num(c.views)}
-              hint={`${c.watchSessions} timed viewings`}
+              hint={`${num(c.watchSessions)} timed viewings`}
               current={c.views} previous={p.views} compare={compare} testId="stat-views" tone={TONES[0]} />
             <Metric icon={Clock} label="Avg. view time" value={formatWatchDuration(c.avgViewSeconds)}
               hint={c.watchSessions > 0 ? `${c.avgCompletionPct}% of each video` : "No watch time yet"}
               current={c.avgViewSeconds} previous={p.avgViewSeconds} compare={compare} testId="stat-avg-view-duration" tone={TONES[1]} />
             <Metric icon={Gauge} label="Completion rate" value={`${c.completionRate}%`}
-              hint="Viewings that reached 90%"
+              hint="Watched to 90%"
               current={c.completionRate} previous={p.completionRate} compare={compare} testId="stat-completion-rate" tone={TONES[2]} ring={c.completionRate} />
             <Metric icon={Percent} label="Click-through rate" value={`${c.ctr}%`}
               hint="Clicks per view"
               current={c.ctr} previous={p.ctr} compare={compare} testId="stat-ctr" tone={TONES[3]} ring={c.ctr} />
             <Metric icon={MousePointerClick} label="Avg. clicks" value={num(c.avg.clicksPerVideo)}
-              hint={`Per video, ${num(c.clicks)} in total`}
+              hint={`${num(c.clicks)} clicks in total`}
               current={c.avg.clicksPerVideo} previous={p.avg.clicksPerVideo} compare={compare} testId="stat-avg-clicks" tone={TONES[4]} />
             <Metric icon={Repeat2} label={audience === "publisher" ? "Videos reposted" : "Avg. reposts"} value={audience === "publisher" ? num(c.reposts) : num(c.avg.repostsPerVideo)}
-              hint={audience === "publisher" ? "New on your pages this period" : `Per video, ${c.repostsByBrand} brand, ${c.repostsByPublisher} Publisher`}
+              hint={audience === "publisher" ? "New this period" : `${num(c.repostsByBrand)} brand, ${num(c.repostsByPublisher)} Publisher`}
               current={audience === "publisher" ? c.reposts : c.avg.repostsPerVideo} previous={audience === "publisher" ? p.reposts : p.avg.repostsPerVideo} compare={compare} testId="stat-avg-reposts" tone={TONES[0]} />
             <Metric icon={Target} label="Conversion rate" value={`${c.conversionRate}%`}
               hint="Sales per click"
               current={c.conversionRate} previous={p.conversionRate} compare={compare} testId="stat-conversion-rate" tone={TONES[1]} ring={c.conversionRate} />
             <Metric icon={DollarSign} label="Avg. sales value" value={fmt.exact(c.avg.grossPerVideoCents)}
-              hint={c.sales.total > 0 ? `Per video, avg. order ${fmt.exact(c.avg.orderValueCents)}` : "No sales yet in this period"}
+              hint={c.sales.total > 0 ? `Avg. order ${fmt.exact(c.avg.orderValueCents)}` : "No sales in this period"}
               current={c.avg.grossPerVideoCents} previous={p.avg.grossPerVideoCents} compare={compare} testId="stat-avg-gross" tone={TONES[2]} />
             {audience === "publisher" ? (
               <>
                 <Metric icon={ShoppingBag} label="Sales" value={num(c.sales.total)} hint="Orders from your pages"
                   current={c.sales.total} previous={p.sales.total} compare={compare} testId="stat-sales" tone={TONES[3]} />
                 <Metric icon={Store} label="Gross sales value" value={fmt.exact(c.grossCents)}
-                  hint={c.sales.total > 0 ? `From ${c.sales.total} ${c.sales.total === 1 ? "sale" : "sales"}` : "No sales yet in this period"}
+                  hint={c.sales.total > 0 ? `From ${c.sales.total} ${c.sales.total === 1 ? "sale" : "sales"}` : "No sales in this period"}
                   current={c.grossCents} previous={p.grossCents} compare={compare} testId="stat-gross" tone={TONES[4]} />
                 <Metric icon={Package} label="Avg. order value" value={fmt.exact(c.avg.orderValueCents)} hint="Per sale"
                   current={c.avg.orderValueCents} previous={p.avg.orderValueCents} compare={compare} testId="stat-order-value" tone={TONES[0]} />
@@ -816,7 +827,7 @@ export function PerformanceDashboard({ audience }: { audience: DashboardAudience
           {audience === "publisher" ? (
             <>
               <div className="grid gap-3 lg:grid-cols-3">
-                <TrendChart series={data.series} bucket={data.period.bucket} money={fmt.whole} />
+                <TrendChart series={data.series} bucket={data.period.bucket} money={fmt.whole} moneyAxis={fmt.compact} />
                 <TopProductsCard products={data.topProducts} money={fmt} />
               </div>
               <ViewSourcesCard sources={data.viewSources} />
@@ -824,7 +835,7 @@ export function PerformanceDashboard({ audience }: { audience: DashboardAudience
           ) : (
             <>
               <div className="grid gap-3 lg:grid-cols-3">
-                <TrendChart series={data.series} bucket={data.period.bucket} money={fmt.whole} />
+                <TrendChart series={data.series} bucket={data.period.bucket} money={fmt.whole} moneyAxis={fmt.compact} />
                 <SourcesDonut sales={c.sales} prevTotal={p.sales.total} compare={compare} ownLabel={copy.own} />
               </div>
 

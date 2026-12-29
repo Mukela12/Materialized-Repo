@@ -326,13 +326,15 @@ export default function ProfilePage() {
           <CardHeader>
             <CardTitle className="text-lg">Bio</CardTitle>
             <CardDescription>
-              Write a short bio about yourself (max 100 characters)
+              {user?.role === "brand"
+                ? "A short line about your brand (max 100 characters)"
+                : "Write a short bio about yourself (max 100 characters)"}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
               <Textarea
-                placeholder="Tell us about yourself..."
+                placeholder={user?.role === "brand" ? "What your brand makes, and for whom" : "Tell us about yourself..."}
                 className="resize-none"
                 maxLength={100}
                 {...form.register("bio", {
@@ -348,6 +350,44 @@ export default function ProfilePage() {
         </Card>
       </div>
 
+      {/* ── Instagram card ──────────────────────────────────────────────────
+          Its own card: the handle sat at the top of the card titled Location
+          (UI review, 28 Dec 2026). The fields are registered with the same
+          form, so Save Changes below still saves it. */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Instagram</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {/* The handle a brand sees in the outreach email. Stored without
+              the "@" so there is one canonical form; the prefix is shown
+              here as an adornment rather than typed. */}
+          <div>
+            <Label htmlFor="instagramHandle">Instagram handle</Label>
+            <div className="flex items-center gap-1 mt-1">
+              <span className="text-muted-foreground text-sm">@</span>
+              <Input
+                id="instagramHandle"
+                placeholder="yourhandle"
+                {...form.register("instagramHandle")}
+                data-testid="input-instagram-handle"
+              />
+            </div>
+            {user?.role !== "brand" && (
+              <p className="text-xs text-muted-foreground mt-1">
+                Used when you tag a brand. Their PR contact sees the handle
+                rather than a display name, so they can look you up.
+              </p>
+            )}
+            {form.formState.errors.instagramHandle && (
+              <p className="text-xs text-destructive mt-1">
+                {form.formState.errors.instagramHandle.message}
+              </p>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
       {/* ── Location card ─────────────────────────────────────────────────── */}
       <Card>
         <CardHeader>
@@ -356,36 +396,13 @@ export default function ProfilePage() {
             Location
           </CardTitle>
           <CardDescription>
-            Share your location to help brands and affiliates find you
+            {user?.role === "brand"
+              ? "Where your brand is based, so creators and Publishers can find you"
+              : "Share your location to help brands and affiliates find you"}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            {/* The handle a brand sees in the outreach email. Stored without
-                the "@" so there is one canonical form; the prefix is shown
-                here as an adornment rather than typed. */}
-            <div>
-              <Label htmlFor="instagramHandle">Instagram handle</Label>
-              <div className="flex items-center gap-1 mt-1">
-                <span className="text-muted-foreground text-sm">@</span>
-                <Input
-                  id="instagramHandle"
-                  placeholder="yourhandle"
-                  {...form.register("instagramHandle")}
-                  data-testid="input-instagram-handle"
-                />
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                Used when you tag a brand. Their PR contact sees the handle
-                rather than a display name, so they can look you up.
-              </p>
-              {form.formState.errors.instagramHandle && (
-                <p className="text-xs text-destructive mt-1">
-                  {form.formState.errors.instagramHandle.message}
-                </p>
-              )}
-            </div>
-
             <div className="grid gap-4 md:grid-cols-2">
               <div>
                 <Label htmlFor="locationCity">City</Label>

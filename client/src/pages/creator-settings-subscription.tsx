@@ -7,13 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { ArrowLeft, CalendarDays, CheckCircle, Clock, Zap, TrendingUp, ExternalLink, CreditCard, AlertTriangle, Video, Badge as BadgeIcon, Coins, Minus, Plus, Loader2, Info } from "lucide-react";
+import { ArrowLeft, CheckCircle, Clock, Zap, TrendingUp, ExternalLink, CreditCard, AlertTriangle, Video, Badge as BadgeIcon, Coins, Minus, Plus, Loader2, Info } from "lucide-react";
 import { format } from "date-fns";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { BrandSubscription } from "@shared/schema";
 import { CURRENCY_SYMBOL, PLATFORM_CURRENCY_CODE } from "@/lib/currency";
-import { planPriceMajor, type PlanKey } from "@shared/plans";
+import { planPriceMajor, planAllowanceFeatures, type PlanKey } from "@shared/plans";
 import { TokenBalancePill, NotCashableNote } from "@/components/TokenPayOption";
 import {
   useTokenBalance, walletPost, useInvalidateWallet, tokenLabel, usdWhole, TOKEN_USD,
@@ -47,8 +47,7 @@ const PLANS: {
     description: "For creators monetizing their videos",
     popular: true,
     features: [
-      "Unlimited shoppable videos",
-      "Unlimited data storage",
+      ...planAllowanceFeatures("creator"),
       "Unlimited campaigns",
       "Full affiliate payouts + surplus billing",
       "Advanced analytics & API access",
@@ -62,8 +61,7 @@ const PLANS: {
     legacy: true,
     description: "For brands running video commerce campaigns",
     features: [
-      "Up to 10 shoppable videos",
-      "30 minutes data storage",
+      ...planAllowanceFeatures("starter"),
       "5 active campaigns",
       "Affiliate payouts ledger",
       "Basic analytics",
@@ -77,8 +75,7 @@ const PLANS: {
     legacy: true,
     description: "For publishers distributing at scale",
     features: [
-      "Unlimited shoppable videos",
-      "Unlimited data storage",
+      ...planAllowanceFeatures("pro"),
       "Unlimited campaigns",
       "Full affiliate payouts + surplus billing",
       "Advanced analytics & API access",
@@ -113,6 +110,8 @@ function StatusBadge({ status }: { status: string }) {
     trialing:  { label: "Trial",     className: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400" },
     cancelled: { label: "Cancelled", className: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400" },
     past_due:  { label: "Past Due",  className: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400" },
+    // No subscription row at all. This used to fall through to "Active".
+    none:      { label: "Not subscribed", className: "bg-muted text-muted-foreground" },
   };
   const s = map[status] ?? map["active"];
   return <span data-testid="badge-subscription-status" className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${s.className}`}>{s.label}</span>;
@@ -197,7 +196,7 @@ export default function CreatorSettingsSubscription() {
   const creditValue = applying * TOKEN_USD;
   const hasBillingAccount = !!currentUser?.stripeCustomerId;
   const subsidyBlockedReason = !hasBillingAccount
-    ? "Tokens apply to a Stripe invoice, so you need an active subscription first. Start one below and your tokens will be waiting."
+    ? "Tokens apply to a Stripe invoice, so you need an active subscription first. Start one with the button above and your tokens will be waiting."
     : !walletLoading && tokenBalance < 1
       ? `You have no tokens yet. You earn 1 token (${usdWhole(TOKEN_USD)} of credit) when a brand you introduced pays for its first ${usdWhole(planPriceMajor("starter"))}/month subscription.`
       : null;
@@ -388,30 +387,30 @@ export default function CreatorSettingsSubscription() {
                   )}
                 </p>
               </div>
-              <StatusBadge status={isOnTrial ? "trialing" : (sub?.status ?? "active")} />
+              <StatusBadge status={isOnTrial ? "trialing" : (sub?.status ?? "none")} />
             </div>
           </CardHeader>
 
           <CardContent className="space-y-6">
             {!isOnTrial && (
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div className="p-3 rounded-lg bg-muted/50">
-                  <p className="text-muted-foreground text-xs mb-1 flex items-center gap-1">
-                    <CalendarDays className="h-3 w-3" /> Subscribed
-                  </p>
+              <div className="grid grid-cols-2 gap-4 text-sm empty:hidden">
+              {sub?.subscribedAt && (
+                <div className="p-3 rounded-inner bg-muted/50">
+                  <p className="text-muted-foreground text-xs mb-1">Subscribed</p>
                   <p className="font-medium" data-testid="text-subscribed-at">
-                    {sub?.subscribedAt ? format(new Date(sub.subscribedAt), "d MMM yyyy") : "—"}
+                    {format(new Date(sub.subscribedAt), "d MMM yyyy")}
                   </p>
                 </div>
-                <div className="p-3 rounded-lg bg-muted/50">
-                  <p className="text-muted-foreground text-xs mb-1 flex items-center gap-1">
-                    <Clock className="h-3 w-3" /> Next Renewal
-                  </p>
+              )}
+              {sub?.currentPeriodEnd && (
+                <div className="p-3 rounded-inner bg-muted/50">
+                  <p className="text-muted-foreground text-xs mb-1">Next renewal</p>
                   <p className="font-medium" data-testid="text-period-end">
-                    {sub?.currentPeriodEnd ? format(new Date(sub.currentPeriodEnd), "d MMM yyyy") : "—"}
+                    {format(new Date(sub.currentPeriodEnd), "d MMM yyyy")}
                   </p>
                 </div>
-              </div>
+              )}
+            </div>
             )}
 
             <div className="space-y-2">
@@ -436,7 +435,7 @@ export default function CreatorSettingsSubscription() {
               Also no longer gated on !isOnTrial. Someone on a trial is exactly
               who needs to know what the plan will cost them.
             */}
-            <PricingEstimator plan="creator" className="border-0 shadow-none bg-muted/30" />
+            <PricingEstimator plan={currentPlan.id as PlanKey} className="border-0 shadow-none bg-muted/30" />
 
             <div className="flex flex-wrap gap-2">
               <Button

@@ -633,7 +633,7 @@ export function VoucherManager() {
               />
             )}
             <div className="overflow-x-auto">
-              <table className="w-full text-sm" data-testid="table-vouchers">
+              <table className="w-full text-sm mz-stack-lg" data-testid="table-vouchers">
                 <thead>
                   <tr className="text-left text-xs uppercase tracking-wide text-muted-foreground border-b">
                     <th className="py-2 pr-3 w-8">
@@ -656,7 +656,7 @@ export function VoucherManager() {
                 <tbody>
                   {visible.map((v) => (
                     <tr key={v.id} className={`border-b last:border-0 ${selected.has(v.id) ? "bg-primary/[0.05]" : ""}`} data-testid={`voucher-${v.id}`}>
-                      <td className="py-2 pr-3">
+                      <td className="py-2 pr-3 mz-stack-lead">
                         <Checkbox
                           checked={selected.has(v.id)}
                           onCheckedChange={(on) => toggle(v.id, on === true)}
@@ -664,7 +664,7 @@ export function VoucherManager() {
                           data-testid={`checkbox-voucher-${v.id}`}
                         />
                       </td>
-                      <td className="py-2 pr-4 font-mono text-xs whitespace-nowrap">
+                      <td className="py-2 pr-4 font-mono text-xs whitespace-nowrap mz-stack-title">
                         <button
                           onClick={() => copy(v.code)}
                           className="inline-flex items-center gap-1.5 hover:underline"
@@ -682,7 +682,7 @@ export function VoucherManager() {
                           code from a publisher one is to export the CSV. Handing
                           a publisher a brand code fails at signup, in front of
                           them, days after the code was given out. */}
-                      <td className="py-2 pr-4 whitespace-nowrap">
+                      <td className="py-2 pr-4 whitespace-nowrap mz-stack-full">
                         <Badge variant={v.roleRestriction ? "outline" : "secondary"}>
                           {roleLabel(v.roleRestriction)}
                         </Badge>
@@ -700,7 +700,7 @@ export function VoucherManager() {
                           </div>
                         )}
                       </td>
-                      <td className="py-2 pr-4">
+                      <td className="py-2 pr-4 mz-stack-full" data-label="Given to">
                         {/* Free text: most recipients have no account yet, which
                             is the point of a voucher. */}
                         <Input
@@ -724,7 +724,7 @@ export function VoucherManager() {
                           from an organizer, but the festivals are "an ever
                           changing arrangement of brands", so the common case is
                           correcting one row rather than exchanging spreadsheets. */}
-                      <td className="py-2 pr-4">
+                      <td className="py-2 pr-4 mz-stack-full" data-label="Partner">
                         <Input
                           className="h-7 text-xs"
                           placeholder="partner"
@@ -753,13 +753,13 @@ export function VoucherManager() {
                           data-testid={`input-referrer-${v.id}`}
                         />
                       </td>
-                      <td className="py-2 pr-4 tabular-nums">
+                      <td className="py-2 pr-4 tabular-nums" data-label="Seats left">
                         {v.seatsRemaining == null
                           ? <span className="text-muted-foreground">unlimited</span>
                           : <span>{v.seatsRemaining} of {v.maxRedemptions}</span>}
                       </td>
-                      <td className="py-2 pr-4">{status(v)}</td>
-                      <td className="py-2 text-right">
+                      <td className="py-2 pr-4 mz-stack-status">{status(v)}</td>
+                      <td className="py-2 text-right mz-stack-full">
                         {!v.revokedAt && (
                           <Button
                             variant="ghost" size="sm" className="gap-1.5"

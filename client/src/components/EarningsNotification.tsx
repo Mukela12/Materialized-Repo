@@ -13,9 +13,12 @@ const DISMISS_KEY = "creator-reward-promo-dismissed";
 /**
  * The referral promo. Three fixes from the 2026 UI audit: it reappeared on
  * every visit (dismissal now sticks, per browser); on phones it sat on top of
- * the bottom nav and over page content (it now floats just above the nav,
- * full width); and it was a dead end (tapping it now opens Referrals, which is
- * exactly what it invites you to do).
+ * the bottom nav and over page content; and it was a dead end (tapping it now
+ * opens Referrals, which is exactly what it invites you to do).
+ *
+ * 28 Dec 2026: it no longer floats. Floating above the nav it still covered
+ * figures and cards at every width, so it is a card in the page, placed by
+ * whoever renders it (the foot of the creator's Home).
  */
 export function CreatorRewardNotification({ visible = true, onDismiss }: CreatorRewardNotificationProps) {
   const [isVisible, setIsVisible] = useState(() => {
@@ -35,7 +38,7 @@ export function CreatorRewardNotification({ visible = true, onDismiss }: Creator
 
   return (
     <div
-      className="fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-40 animate-in slide-in-from-bottom-4 fade-in duration-300 md:inset-x-auto md:bottom-6 md:right-6 md:max-w-md md:slide-in-from-right-full"
+      className="md:max-w-md"
       data-testid="notification-creator-reward"
     >
       <Link

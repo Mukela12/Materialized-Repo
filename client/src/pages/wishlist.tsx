@@ -1,4 +1,5 @@
 import { CURRENCY_SYMBOL } from "@/lib/currency";
+import { categoryBadgeOnThumbnail } from "@/lib/categoryColors";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,17 +21,6 @@ const CATEGORIES = [
   { value: "interiors",   label: "Interiors" },
   { value: "auto",        label: "Auto" },
 ];
-
-const CATEGORY_COLORS: Record<string, string> = {
-  fashion:     "bg-pink-500/15 text-pink-600",
-  travel:      "bg-blue-500/15 text-blue-600",
-  skincare:    "bg-violet-500/15 text-violet-600",
-  cuisine_bev: "bg-orange-500/15 text-orange-600",
-  health:      "bg-green-500/15 text-green-600",
-  eco:         "bg-emerald-500/15 text-emerald-600",
-  interiors:   "bg-stone-500/15 text-stone-600",
-  auto:        "bg-slate-500/15 text-slate-600",
-};
 
 type WishlistEntry = {
   wishlistId: string;
@@ -151,7 +141,8 @@ export default function WishlistPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-8">
           {filtered.map((item) => {
             const cat = (item.listing.category ?? "").toLowerCase();
-            const badgeClass = CATEGORY_COLORS[cat] ?? "bg-muted/50 text-muted-foreground";
+            // The same solid chip the Library uses: the tinted one was unreadable on a photo.
+            const badgeClass = categoryBadgeOnThumbnail(cat);
             const title = item.listing.listingTitle || item.listing.video?.title || "Untitled Video";
             return (
               <div key={item.wishlistId} className="relative">
@@ -172,7 +163,7 @@ export default function WishlistPage() {
                       </div>
                     )}
                     {item.listing.category && (
-                      <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-medium ${badgeClass}`}>
+                      <span className={`absolute top-2 right-11 px-2 py-0.5 rounded-full text-[10px] font-medium ${badgeClass}`}>
                         {CATEGORIES.find((c) => c.value === cat)?.label ?? item.listing.category}
                       </span>
                     )}

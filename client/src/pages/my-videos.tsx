@@ -208,7 +208,9 @@ export default function MyVideos({ audience = "creator" }: { audience?: "creator
 
       {/* Search + status tabs + sort + view toggle */}
       <div className="flex flex-col gap-3">
-        <div className="flex flex-col sm:flex-row gap-3">
+        {/* One row from 1024 up: at 768 the tabs, sort and view toggle left the
+            search box about 60px. */}
+        <div className="flex flex-col lg:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input

@@ -198,6 +198,11 @@ export function AdminToolkit() {
   const ch = draft.challenge;
   const aw = draft.awards;
   const an = draft.announcement;
+  const doSave = () => save.mutate({ ...draft, awards: { ...draft.awards, highlights: draft.awards.highlights.map((h) => h.trim()).filter(Boolean) } });
+  // Anything changed since it was loaded or last saved. The form is several
+  // screens long and Save sat only at its top (UI review, 28 Dec 2026), so
+  // once something changes a bar with Save stays in view at the bottom.
+  const dirty = !!data && JSON.stringify(draft) !== JSON.stringify(data.content);
 
   return (
     <UploadsBusy.Provider value={onBusy}>
@@ -207,7 +212,7 @@ export function AdminToolkit() {
           <h2 className="text-lg font-semibold tracking-tight">Creator homepage</h2>
           <p className="text-sm text-muted-foreground">The Creator Toolkit every creator sees under their numbers: an announcement bar, two partner tools, the Creator Challenge and the Film Awards.</p>
         </div>
-        <Button className="gap-2 rounded-full" onClick={() => save.mutate({ ...draft, awards: { ...draft.awards, highlights: draft.awards.highlights.map((h) => h.trim()).filter(Boolean) } })} disabled={save.isPending || uploading > 0} data-testid="button-save-toolkit">
+        <Button className="gap-2 rounded-full" onClick={doSave} disabled={save.isPending || uploading > 0} data-testid="button-save-toolkit">
           <Save className="h-4 w-4" />{save.isPending ? "Saving…" : uploading > 0 ? "Uploading…" : "Save homepage"}
         </Button>
       </div>
@@ -217,7 +222,10 @@ export function AdminToolkit() {
           <CardTitle className="text-base">Announcement bar</CardTitle>
           <label className="flex items-center gap-2 text-sm">Show<Switch checked={an.enabled} onCheckedChange={(v) => setDraft({ ...draft, announcement: { ...an, enabled: v } })} data-testid="switch-announcement" /></label>
         </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2">
+        {/* grid-cols-1: without it the single phone column is as wide as its
+            widest child, and the running-text preview pushed Text, Link and
+            itself off the screen at 375px. */}
+        <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <Field label="Text" hint={`One line above the cards. ${an.text.length}/${ANNOUNCEMENT_MAX}`}>
               <Input value={an.text} maxLength={ANNOUNCEMENT_MAX} onChange={(e) => setDraft({ ...draft, announcement: { ...an, text: e.target.value } })} placeholder="New in the Toolkit: book hotels for your travel shoots with WINK" data-testid="input-announcement-text" />
@@ -231,7 +239,7 @@ export function AdminToolkit() {
             Running text
           </label>
           {an.text.trim() && (
-            <div className="sm:col-span-2 space-y-1.5">
+            <div className="min-w-0 space-y-1.5 sm:col-span-2">
               <Label className="text-xs">Preview</Label>
               <AnnouncementBar a={an} />
             </div>
@@ -380,6 +388,15 @@ export function AdminToolkit() {
           )}
         </CardContent>
       </Card>
+
+      {dirty && (
+        <div className="sticky bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 rounded-full border bg-card/95 py-2 pl-5 pr-2 shadow-lg backdrop-blur" data-testid="bar-save-toolkit">
+          <p className="min-w-0 truncate text-sm text-muted-foreground">Changes not saved yet</p>
+          <Button className="shrink-0 rounded-full" onClick={doSave} disabled={save.isPending || uploading > 0} data-testid="button-save-toolkit-bar">
+            {save.isPending ? "Saving…" : uploading > 0 ? "Uploading…" : "Save homepage"}
+          </Button>
+        </div>
+      )}
     </div>
     </UploadsBusy.Provider>
   );

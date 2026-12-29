@@ -901,7 +901,7 @@ export default function BrandInventory() {
 
       <Card>
         <CardHeader className="flex flex-col gap-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
               <CardTitle className="text-lg font-semibold flex items-center gap-2">
                 <Package className="h-5 w-5" />
@@ -910,7 +910,7 @@ export default function BrandInventory() {
               <p className="text-sm text-muted-foreground">{products.length} products in inventory</p>
             </div>
             {products.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:flex-nowrap">
+              <div className="flex flex-wrap items-center gap-2 w-full sm:flex-nowrap lg:w-auto">
                 <Select
                   value={sortKey ?? "name"}
                   onValueChange={(v) => { if (v !== sortKey) toggleSort(v); }}

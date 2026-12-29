@@ -715,6 +715,12 @@ main :where(p, h1, h2, h3, h4, li, dd, td) {
 }
 
 /* Wishlist heart turning red (WishlistHeart.tsx). */
+/* An unsaved heart is a dark heart on a light page and a pale chrome heart on
+   a dark one. It was darkened to 18% in both themes, so in the dark theme it
+   was black on near-black (UI review, 28 Dec 2026). */
+.wishlist-heart-off { filter: brightness(.18) saturate(0); }
+.dark .wishlist-heart-off { filter: saturate(0) brightness(.82); }
+.wishlist-heart-on { filter: drop-shadow(0 3px 6px rgba(190,20,45,.35)); }
 @keyframes wishlist-heart-pop { 0% { transform: scale(.82); } 55% { transform: scale(1.14); } 100% { transform: scale(1); } }
 .wishlist-heart-pop { animation: wishlist-heart-pop .34s cubic-bezier(.2, .8, .3, 1); }
 @media (prefers-reduced-motion: reduce) { .wishlist-heart-pop { animation: none; } }
@@ -888,3 +894,77 @@ input[type="checkbox"]:checked { background: hsl(var(--primary)); }
 input[type="checkbox"]:checked::before { content: ""; width: 0.55rem; height: 0.55rem; background: hsl(var(--primary-foreground)); clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%); }
 input[type="checkbox"]:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
 input[type="checkbox"]:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Stacked table rows on phones ────────────────────────────────────────────
+   UI review, 28 Dec 2026: the admin tables (Users, Videos, Brands, Vouchers)
+   and the creator's CRM showed two columns at 375px, with the status and every
+   row action off the right edge and nothing to say the table scrolled.
+   Under 768px a table with .mz-stack shows each row as a block: the cell
+   marked .mz-stack-title leads, .mz-stack-status sits beside it, the rest
+   follow two to a line (four on a tablet) under a small grey label taken from
+   data-label, and
+   .mz-stack-full takes a line of its own (emails, actions). The header row is
+   kept for screen readers only. From 768px up it is an ordinary table.
+   .mz-stack-lg does the same up to 1024px, for the tables that still cut off
+   their status and actions on a tablet (Users, Videos, the creator CRM). */
+@media (max-width: 767.98px) {
+  table.mz-stack,
+  table.mz-stack tbody { display: block; width: 100%; }
+  table.mz-stack thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  table.mz-stack tbody tr {
+    position: relative;
+    display: flex; flex-wrap: wrap; align-items: flex-start;
+    gap: 10px 16px; padding: 14px 2px;
+  }
+  table.mz-stack tbody tr:has(> td.mz-stack-lead) { padding-left: 34px; }
+  table.mz-stack tbody td {
+    display: block; flex: 1 1 calc(50% - 8px); min-width: 0; max-width: 100%;
+    padding: 0; text-align: left; white-space: normal; overflow-wrap: anywhere;
+  }
+  table.mz-stack tbody td:empty { display: none; }
+  table.mz-stack tbody td[data-label]::before {
+    content: attr(data-label); display: block; margin-bottom: 2px;
+    font-size: 11px; line-height: 1.3; font-weight: 400;
+    color: hsl(var(--muted-foreground));
+  }
+  table.mz-stack tbody td.mz-stack-lead { position: absolute; left: 2px; top: 14px; flex: none; }
+  table.mz-stack tbody td.mz-stack-title { order: -2; flex: 1 1 55%; font-size: 15px; }
+  table.mz-stack tbody td.mz-stack-status { order: -1; flex: 0 1 auto; margin-left: auto; text-align: right; }
+  table.mz-stack tbody td.mz-stack-full { flex: 1 1 100%; }
+}
+@media (max-width: 1023.98px) {
+  table.mz-stack-lg,
+  table.mz-stack-lg tbody { display: block; width: 100%; }
+  table.mz-stack-lg thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  table.mz-stack-lg tbody tr {
+    position: relative;
+    display: flex; flex-wrap: wrap; align-items: flex-start;
+    gap: 10px 16px; padding: 14px 2px;
+  }
+  table.mz-stack-lg tbody tr:has(> td.mz-stack-lead) { padding-left: 34px; }
+  table.mz-stack-lg tbody td {
+    display: block; flex: 1 1 calc(50% - 8px); min-width: 0; max-width: 100%;
+    padding: 0; text-align: left; white-space: normal; overflow-wrap: anywhere;
+  }
+  table.mz-stack-lg tbody td:empty { display: none; }
+  table.mz-stack-lg tbody td[data-label]::before {
+    content: attr(data-label); display: block; margin-bottom: 2px;
+    font-size: 11px; line-height: 1.3; font-weight: 400;
+    color: hsl(var(--muted-foreground));
+  }
+  table.mz-stack-lg tbody td.mz-stack-lead { position: absolute; left: 2px; top: 14px; flex: none; }
+  table.mz-stack-lg tbody td.mz-stack-title { order: -2; flex: 1 1 55%; font-size: 15px; }
+  table.mz-stack-lg tbody td.mz-stack-status { order: -1; flex: 0 1 auto; margin-left: auto; text-align: right; }
+  table.mz-stack-lg tbody td.mz-stack-full { flex: 1 1 100%; }
+}
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  table.mz-stack-lg tbody td[data-label]:not(.mz-stack-title):not(.mz-stack-status):not(.mz-stack-full) { flex: 1 1 calc(25% - 12px); }
+  /* The title keeps its line, so the first labelled fact starts the next one. */
+  table.mz-stack-lg tbody td.mz-stack-title { flex: 1 1 70%; }
+}

@@ -19,6 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 import type { Video, Brand, User } from "@shared/schema";
+import { payoutSentence } from "@/lib/payoutCopy";
 
 export default function Dashboard() {
   const [activeTab, setActiveTab] = useState("stats");
@@ -128,8 +129,6 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6 pb-24 md:pb-6">
-      <CreatorRewardNotification />
-
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">{todayLabel()}</p>
@@ -159,12 +158,14 @@ export default function Dashboard() {
           <PartnerPromotions />
           <p className="text-xs text-muted-foreground leading-relaxed" data-testid="text-attributed-sales-note">
             <span className="font-medium text-foreground/80">Attributed Sales</span> is the value your
-            videos generated for brands. Your commission is paid to you directly by the brand you work
-            with, not through Materialized. Use it as your performance record when agreeing rates.
+            videos generated for brands. {payoutSentence()}
           </p>
           <div className="pt-4">
             <CreatorToolkit email={currentUser?.email ?? ""} onEnterChallenge={() => openUpload(true)} />
           </div>
+          {/* In the page, at its foot, shown until dismissed. It floated over
+              the figures (UI review, 28 Dec 2026). */}
+          <CreatorRewardNotification />
         </section>
       )}
 

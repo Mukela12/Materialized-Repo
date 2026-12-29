@@ -200,7 +200,7 @@ export default function BrandLibrary() {
                     )}
                     <SelectionTick selected={isSelected} />
                     {listing.category && (
-                      <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-medium ${badgeClass}`}>
+                      <span className={`absolute top-2 right-11 px-2 py-0.5 rounded-full text-[10px] font-medium ${badgeClass}`}>
                         {CATEGORIES.find((c) => c.value === cat)?.label ?? listing.category}
                       </span>
                     )}

@@ -18,6 +18,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { isPayoutNudgeAudience } from "@shared/payoutNudge";
 import { Button } from "@/components/ui/button";
 import { Landmark, Loader2, X } from "lucide-react";
+import { payoutSentence } from "@/lib/payoutCopy";
 
 const DISMISS_KEY = "payout-nudge-dismissed";
 
@@ -70,8 +71,7 @@ export function PayoutNudgeBanner() {
         <div>
           <p className="text-sm font-medium">Get your payouts ready</p>
           <p className="text-xs text-muted-foreground mt-1">
-            Commissions are paid to your bank through Stripe. Two minutes now means your
-            first sale pays out on the next run. It never costs you anything.
+            {payoutSentence()} Set up takes two minutes and costs nothing.
           </p>
         </div>
       </div>

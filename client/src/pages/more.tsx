@@ -17,14 +17,19 @@ import {
   Building2,
   KeyRound,
   LogOut,
-  ChevronRight,
   Send,
   Video,
   Library,
   ListVideo,
   Heart,
+  Users,
+  BarChart3,
+  UserPlus,
+  Palette,
+  HelpCircle,
 } from "lucide-react";
 import { useProgram, programInvitesPath, partnerSalesPath } from "@/hooks/useProgram";
+import { MenuRow } from "@/components/MenuRow";
 
 // ─── Role-based menu sections ─────────────────────────────────────────────────
 function buildSections(role: string) {
@@ -67,7 +72,38 @@ function buildSections(role: string) {
       ]
     : [];
 
-  return { profile, billing, developer, content };
+  /**
+   * Phones have no sidebar, and the dock holds four pages. Everything else the
+   * sidebar lists has to be reachable from here, or the only way in is the
+   * search icon (UI review, 28 Dec 2026: a creator on a phone could not open
+   * CRM Analytics, Manage Affiliates, My Brand Partners, Product Carousel
+   * Styling or Help; a brand could not open Analytics, Connect Your Creators,
+   * Brand Kit or Help). Same names and order as the sidebar. Hidden from md up,
+   * where the sidebar already shows them.
+   */
+  const phoneOnly: { title: string; items: { label: string; icon: React.ElementType; path: string }[] }[] = isBrand
+    ? [
+        { title: "Creators", items: [{ label: "Connect Your Creators", icon: Users, path: "/brand/creators" }] },
+        { title: "Analytics", items: [{ label: "Analytics", icon: BarChart3, path: "/brand/analytics" }] },
+        { title: "Branding", items: [{ label: "Brand Kit", icon: Palette, path: "/brand/brand-kit" }] },
+        { title: "Help", items: [{ label: "Help Center", icon: HelpCircle, path: "/brand/help" }] },
+      ]
+    : isCreator
+    ? [
+        { title: "Analytics", items: [{ label: "CRM Analytics", icon: Users, path: "/creator/crm" }] },
+        {
+          title: "Affiliates",
+          items: [
+            { label: "Manage Affiliates", icon: UserPlus, path: "/creator/affiliates" },
+            { label: "My Brand Partners", icon: Send, path: "/creator/referrals" },
+          ],
+        },
+        { title: "Branding", items: [{ label: "Product Carousel Styling", icon: Palette, path: "/creator/brand-kit" }] },
+        { title: "Help", items: [{ label: "Help Center", icon: HelpCircle, path: "/creator/help" }] },
+      ]
+    : [];
+
+  return { profile, billing, developer, content, phoneOnly };
 }
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -81,37 +117,6 @@ function getInitials(name?: string): string {
     .slice(0, 2);
 }
 
-function MenuRow({
-  label,
-  icon: Icon,
-  path,
-  testId,
-  last = false,
-}: {
-  label: string;
-  icon: React.ElementType;
-  path: string;
-  testId: string;
-  last?: boolean;
-}) {
-  return (
-    <Link href={path}>
-      <div
-        className={`flex items-center gap-4 px-4 py-3.5 hover-elevate cursor-pointer ${
-          !last ? "border-b border-border" : ""
-        }`}
-        data-testid={testId}
-      >
-        <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center shrink-0">
-          <Icon className="h-4 w-4 text-muted-foreground" />
-        </div>
-        <span className="flex-1 text-sm font-medium">{label}</span>
-        <ChevronRight className="h-4 w-4 text-muted-foreground" />
-      </div>
-    </Link>
-  );
-}
-
 export default function More() {
   const [, navigate] = useLocation();
   const logoutMutation = useLogout();
@@ -121,7 +126,7 @@ export default function More() {
   });
 
   const role        = user?.role ?? "brand";
-  const { profile: profileSection, billing: billingSection, developer: developerSection, content: contentSection } = buildSections(role);
+  const { profile: profileSection, billing: billingSection, developer: developerSection, content: contentSection, phoneOnly } = buildSections(role);
   const displayName = user?.displayName || (role === "creator" ? "Demo Creator" : "Demo Brand");
   const initials    = getInitials(displayName);
   // Partners: phones have no sidebar, so their invite and sales pages live here.
@@ -241,6 +246,28 @@ export default function More() {
           </CardContent>
         </Card>
       )}
+
+      {phoneOnly.map((section) => (
+        <Card key={section.title} className="md:hidden" data-testid={`card-more-${section.title.toLowerCase()}`}>
+          <CardHeader className="px-4 pt-4 pb-1">
+            <CardTitle className="text-xs uppercase tracking-widest text-muted-foreground font-semibold">
+              {section.title}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0 pb-1">
+            {section.items.map((item, i) => (
+              <MenuRow
+                key={item.path}
+                label={item.label}
+                icon={item.icon}
+                path={item.path}
+                testId={`link-more-${item.label.toLowerCase().replace(/\s+/g, "-")}`}
+                last={i === section.items.length - 1}
+              />
+            ))}
+          </CardContent>
+        </Card>
+      ))}
 
       {/* ── Billing & Subscription section ── */}
       <Card>

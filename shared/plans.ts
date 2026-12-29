@@ -182,6 +182,32 @@ export const PLAN_ALLOWANCES: Record<PlanKey, PlanAllowance> = {
   pro:     { views: 10_000, videos: 20, minutes: 40 },
 };
 
+/**
+ * What customers call each plan. The keys never change (see the top of this
+ * file); these are the names on screen. They lived only in the two settings
+ * pages, so the estimator on the same card printed the Stripe product name
+ * ("Materialized Starter Plan") under a card titled "Brand Plan".
+ */
+export const PLAN_LABELS: Record<PlanKey, string> = {
+  creator: 'Creator',
+  starter: 'Brand',
+  pro: 'Publisher',
+};
+
+/**
+ * The plan's included usage as feature lines, read from PLAN_ALLOWANCES so the
+ * list above the estimator can never quote different numbers from the estimator
+ * (it said "30 minutes data storage" where the estimator said 60).
+ */
+export function planAllowanceFeatures(plan: PlanKey): string[] {
+  const a = PLAN_ALLOWANCES[plan];
+  return [
+    `${a.videos} videos a month`,
+    `${a.minutes} minutes of uploaded video a month`,
+    `${a.views.toLocaleString('en-US')} views a month`,
+  ];
+}
+
 export interface BillEstimate {
   /** The monthly subscription, in MAJOR units. */
   planPrice: number;
