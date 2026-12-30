@@ -4,6 +4,7 @@
  * off until someone has read them. Each email can be edited, previewed exactly
  * as it will arrive, and sent to yourself before its journey goes live.
  */
+import { HowItWorks } from "@/components/HowItWorks";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isCsvFile, parseContactCsv } from "@/lib/csvImport";
 import { CsvFormatHint } from "@/components/CsvFormatHint";
@@ -89,12 +90,16 @@ export function AdminJourneys() {
 
   return (
     <div className="space-y-6" data-testid="admin-journeys">
-      <p className="text-sm text-muted-foreground max-w-3xl">
-        Onboarding emails for each kind of member, sent on a schedule and matched to what each person has actually done.
-        Every journey starts off. Read its emails, fix anything flagged, send yourself a test, then switch it on. Only
-        accounts made after that are enrolled, so nobody gets a backlog. Each person gets at most one of these a day, and
-        every email has an unsubscribe link.
-      </p>
+      <div className="max-w-3xl space-y-2">
+        <p className="text-sm text-muted-foreground">
+          Onboarding emails for each kind of member. Every journey starts off: read its emails, send yourself a test, then switch it on.
+        </p>
+        <HowItWorks label="How journeys send" testId="journeys-how">
+          <p>Each email is matched to what the person has done so far.</p>
+          <p>Only accounts made after a journey is switched on are enrolled, so nobody gets a backlog.</p>
+          <p>A person gets at most one journey email a day, and every email has an unsubscribe link.</p>
+        </HowItWorks>
+      </div>
 
       <AdminInviteCampaigns />
 
@@ -123,7 +128,7 @@ export function AdminJourneys() {
                 {[["Enrolled", j.enrolled], ["Sent", j.sent], ["Unsubscribed", j.unsubscribed]].map(([l, v]) => (
                   <div key={l as string} className="rounded-md bg-muted/50 py-1.5">
                     <p className="text-sm font-semibold tabular-nums">{v}</p>
-                    <p className="text-[10px] text-muted-foreground">{l}</p>
+                    <p className="text-[11px] text-muted-foreground">{l}</p>
                   </div>
                 ))}
               </div>
@@ -176,7 +181,7 @@ function JourneyDetail({ journey, data, onBack }: { journey: Journey; data: Over
           <h2 className="text-xl font-semibold">{journey.name}</h2>
           <p className="text-sm text-muted-foreground">{journey.audience}</p>
         </div>
-        <label className="flex items-center gap-3 rounded-xl border px-4 py-2.5 cursor-pointer">
+        <label className="flex items-center gap-3 rounded-inner border px-4 py-2.5 cursor-pointer">
           <div className="text-right">
             <p className="text-sm font-medium">{journey.enabled_at ? "On" : "Off"}</p>
             <p className="text-[11px] text-muted-foreground">
@@ -197,7 +202,7 @@ function JourneyDetail({ journey, data, onBack }: { journey: Journey; data: Over
       <ImportList journey={journey} />
 
       {notes > 0 && (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm flex gap-2.5">
+        <div className="rounded-inner border border-amber-500/40 bg-amber-500/10 p-3 text-sm flex gap-2.5">
           <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <p>
             {notes} email{notes === 1 ? "" : "s"} in this journey {notes === 1 ? "has" : "have"} a note to check before it goes out,
@@ -321,7 +326,7 @@ function ImportList({ journey }: { journey: Journey }) {
         </div>
       </div>
       {result && (
-        <div className="rounded-lg bg-muted/50 p-3 text-sm space-y-1" data-testid="journey-import-result">
+        <div className="rounded-inner bg-muted/50 p-3 text-sm space-y-1" data-testid="journey-import-result">
           <p className="font-medium">{result.file}: {result.total} {result.total === 1 ? "email" : "emails"}</p>
           <p><span className="font-medium tabular-nums">{result.joined}</span> joined {journey.name}{result.alreadyIn ? `, ${result.alreadyIn} already in it` : ""}{result.team ? `, ${result.team} team ${result.team === 1 ? "account" : "accounts"} left out` : ""}.</p>
           {result.noAccount > 0 && (
@@ -431,7 +436,7 @@ function StepEditor({ step, data, onClose }: { step: Step; data: Overview; onClo
   const editor = (
     <div className="space-y-4">
       {step.reviewNote && (
-        <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+        <div className="rounded-inner border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
           <p className="flex gap-2"><AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />{step.reviewNote}</p>
           <label className="flex items-center gap-2 mt-2.5 text-xs font-medium cursor-pointer">
             <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} data-testid="step-checked" />
@@ -489,14 +494,14 @@ function StepEditor({ step, data, onClose }: { step: Step; data: Overview; onClo
       <p className="text-[11px] text-muted-foreground -mt-2">
         {"{portal} is their dashboard, {upload} where they upload, {plans} their plan page. Or any page, like /brand/inventory."}
       </p>
-      <label className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 cursor-pointer">
+      <label className="flex items-center justify-between gap-3 rounded-inner border px-3 py-2.5 cursor-pointer">
         <span>
           <span className="block text-sm">Plain email</span>
           <span className="block text-[11px] text-muted-foreground">No logo or design, like a personal email. Lands in the inbox more often.</span>
         </span>
         <Switch checked={draft.plain} onCheckedChange={(v) => set("plain", v)} data-testid="step-plain" />
       </label>
-      <label className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 cursor-pointer">
+      <label className="flex items-center justify-between gap-3 rounded-inner border px-3 py-2.5 cursor-pointer">
         <span className="text-sm">Send this email</span>
         <Switch checked={draft.enabled} onCheckedChange={(v) => set("enabled", v)} data-testid="step-enabled" />
       </label>
@@ -584,8 +589,7 @@ function PartnerMapping({ data }: { data: Overview }) {
       <CardHeader className="pb-3">
         <CardTitle className="text-lg">Who gets which journey</CardTitle>
         <CardDescription>
-          By default creators get Creators, brands get Brands and publishers get Media &amp; publishers. People who join with
-          a partner's code can get that partner's journey instead, for example a talent agency's codes.
+          Each role gets its own journey. People who join on a partner's code can get that partner's journey instead.
         </CardDescription>
       </CardHeader>
       <CardContent>

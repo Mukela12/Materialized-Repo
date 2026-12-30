@@ -63,7 +63,7 @@ export function TokenBalancePill({ className }: { className?: string }) {
       data-testid="pill-token-balance"
     >
       <Coins className="h-3 w-3" />
-      {isLoading ? "—" : tokenLabel(balance)}
+      {isLoading ? "…" : tokenLabel(balance)}
     </span>
   );
 }

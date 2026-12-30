@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import materializedLogo from "@assets/MTRLZD_Logo_white_transparent.png";
+import materializedLogo from "@/assets/mtrlzd-logo-white.webp";
 import {
   Sidebar,
   SidebarContent,
@@ -145,7 +145,7 @@ export function AffiliateAppSidebar({ user }: AffiliateAppSidebarProps) {
                         <item.icon className="w-4 h-4" />
                         <span>{item.title}</span>
                         {isMailbox && unreadCount > 0 && (
-                          <Badge className="ml-auto h-5 min-w-5 justify-center rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground border-0">
+                          <Badge className="ml-auto h-5 min-w-5 justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground border-0">
                             {unreadCount > 99 ? "99+" : unreadCount}
                           </Badge>
                         )}

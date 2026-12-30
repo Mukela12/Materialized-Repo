@@ -95,6 +95,7 @@ export default function BrandLibrary() {
         </div>
         <EmptyState
           icon={Lock}
+          object="lock"
           title="List your first video to open the library"
           description={`List one of your own shoppable videos for ${CURRENCY_SYMBOL}${LICENSE_FEE} and the library opens, so you can add creator videos to your playlists. Publishers can share your listed video too.`}
           action={{ label: "Go to My Videos", href: "/brand/my-videos", icon: Video }}
@@ -132,7 +133,7 @@ export default function BrandLibrary() {
             key={cat.value}
             data-testid={`lib-filter-${cat.value}`}
             onClick={() => setCategoryFilter(cat.value)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition ${
               categoryFilter === cat.value
                 ? "bg-primary text-primary-foreground border-primary"
                 : "bg-muted/50 text-muted-foreground border-border hover:border-primary/50"
@@ -168,6 +169,7 @@ export default function BrandLibrary() {
         ) : (
           <EmptyState
             icon={ShoppingBag}
+            object="video-camera"
             title="The library is empty"
             description="Creator videos appear here once creators list them. Invite creators who feature your products."
             action={{ label: "Invite creators", href: "/brand/creators" }}
@@ -186,7 +188,7 @@ export default function BrandLibrary() {
                 <Card
                   data-testid={`card-listing-${listing.id}`}
                   onClick={() => toggleSelect(listing.id)}
-                  className={`overflow-hidden cursor-pointer transition-all ${
+                  className={`overflow-hidden cursor-pointer transition ${
                     isSelected ? "ring-2 ring-primary shadow-md" : "hover:shadow-md"
                   }`}
                 >
@@ -200,7 +202,7 @@ export default function BrandLibrary() {
                     )}
                     <SelectionTick selected={isSelected} />
                     {listing.category && (
-                      <span className={`absolute top-2 right-11 px-2 py-0.5 rounded-full text-[10px] font-medium ${badgeClass}`}>
+                      <span className={`absolute top-2 right-11 px-2 py-0.5 rounded-full text-[11px] font-medium ${badgeClass}`}>
                         {CATEGORIES.find((c) => c.value === cat)?.label ?? listing.category}
                       </span>
                     )}

@@ -35,7 +35,7 @@ export function ProgramInviteBanner() {
       {program.partner && (
         <Link
           href={partnerSalesPath(user?.role)}
-          className="group flex items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm transition-colors hover:bg-muted/50"
+          className="group flex items-center gap-3 rounded-inner border bg-card px-4 py-3 text-sm transition-colors hover:bg-muted/50"
           data-testid="partner-sales-link"
         >
           <Receipt className="h-4 w-4 shrink-0 text-muted-foreground" />

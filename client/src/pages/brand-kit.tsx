@@ -539,7 +539,7 @@ export default function BrandKitPage() {
             Brand Kit
           </h1>
           <p className="text-muted-foreground mt-1">
-            Manage your brand colors, fonts, and default carousel styling
+            Colours, fonts and the default carousel style
           </p>
         </div>
         <Button 
@@ -569,7 +569,7 @@ export default function BrandKitPage() {
         </CardHeader>
         <CardContent>
           <div
-            className={`rounded-lg border-2 border-dashed p-6 text-center transition-colors sm:p-8 ${
+            className={`rounded-inner border-2 border-dashed p-6 text-center transition-colors sm:p-8 ${
               isDragging ? "border-primary bg-primary/5" : "border-border"
             }`}
             onDragOver={(e) => { e.preventDefault(); if (!isAnalyzing) setIsDragging(true); }}
@@ -675,7 +675,7 @@ export default function BrandKitPage() {
                   {scanResult.applied.map((change) => (
                     <li
                       key={change.field}
-                      className="flex min-w-0 items-center gap-2.5 rounded-lg border p-2.5"
+                      className="flex min-w-0 items-center gap-2.5 rounded-inner border p-2.5"
                       data-testid={`scan-change-${change.field}`}
                     >
                       {change.kind === "color" ? (
@@ -712,7 +712,7 @@ export default function BrandKitPage() {
               </p>
             )}
             {scanResult.fontsToUpload.length > 0 && (
-              <p className="rounded-lg border border-amber-300/60 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200" data-testid="scan-result-fonts-to-upload">
+              <p className="rounded-inner border border-amber-300/60 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200" data-testid="scan-result-fonts-to-upload">
                 Your guidelines use {scanResult.fontsToUpload.join(" and ")}. Upload the .otf or .ttf under Fonts, then scan again to put {scanResult.fontsToUpload.length === 1 ? "it" : "them"} on the carousel.
               </p>
             )}
@@ -754,7 +754,7 @@ export default function BrandKitPage() {
               <CardContent>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   {extractedColors.map((color, index) => (
-                    <div key={index} className="flex items-center gap-3 p-3 rounded-lg border">
+                    <div key={index} className="flex items-center gap-3 p-3 rounded-inner border">
                       <div 
                         className="w-12 h-12 rounded-lg border"
                         style={{ backgroundColor: color.hex }}
@@ -789,7 +789,7 @@ export default function BrandKitPage() {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {manualColors.map((color, index) => (
-                  <div key={index} className="flex items-center gap-3 p-3 rounded-lg border">
+                  <div key={index} className="flex items-center gap-3 p-3 rounded-inner border">
                     <div 
                       className="w-12 h-12 rounded-lg border"
                       style={{ backgroundColor: color.hex }}
@@ -938,7 +938,7 @@ export default function BrandKitPage() {
               <CardContent>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {extractedFonts.map((font, index) => (
-                    <div key={index} className="flex items-center justify-between p-3 rounded-lg border">
+                    <div key={index} className="flex items-center justify-between p-3 rounded-inner border">
                       <div>
                         <p className="font-medium" style={{ fontFamily: font.name }}>{font.name}</p>
                         <p className="text-sm text-muted-foreground">Weight: {font.weight}</p>
@@ -965,7 +965,7 @@ export default function BrandKitPage() {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {manualFonts.map((font, index) => (
-                  <div key={index} className="flex items-center justify-between p-3 rounded-lg border">
+                  <div key={index} className="flex items-center justify-between p-3 rounded-inner border">
                     <div>
                       <p className="font-medium">{font.name}</p>
                       <p className="text-sm text-muted-foreground">Weight: {font.weight}</p>

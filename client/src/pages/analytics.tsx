@@ -111,14 +111,6 @@ function getPageTitle(context: DashboardContext) {
   }
 }
 
-function getPageSubtitle(context: DashboardContext) {
-  switch (context) {
-    case "brand": return "Track product performance across all creator videos and publishing sources";
-    case "publisher": return "Track performance from your embedded video codes";
-    default: return "Track your video performance and revenue metrics";
-  }
-}
-
 export default function Analytics() {
   const dashboardContext = useDashboardContext();
   const { toast } = useToast();
@@ -198,9 +190,6 @@ export default function Analytics() {
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight" data-testid="text-analytics-title">
             {getPageTitle(dashboardContext)}
           </h1>
-          <p className="text-muted-foreground mt-1">
-            {getPageSubtitle(dashboardContext)}
-          </p>
           {isPublisherView && (
             <Badge variant="secondary" className="mt-2" data-testid="badge-publisher-scope">
               <Link2 className="h-3 w-3 mr-1" />
@@ -468,7 +457,7 @@ export default function Analytics() {
                   {embedTraces.map((trace, i) => (
                     <div
                       key={`${trace.utmCode}-${i}`}
-                      className="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 rounded-lg border bg-card hover:bg-muted/50 transition-colors"
+                      className="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 rounded-inner border bg-card hover:bg-muted/50 transition-colors"
                       data-testid={`row-embed-trace-${i}`}
                     >
                       <div className="md:col-span-3">
@@ -512,7 +501,7 @@ export default function Analytics() {
                       </div>
                     </div>
                   ))}
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 rounded-lg bg-muted/50 font-semibold">
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 rounded-inner bg-muted/50 font-semibold">
                     <div className="md:col-span-3 text-sm">
                       Total ({embedTraces.length} sources)
                     </div>
@@ -610,7 +599,7 @@ export default function Analytics() {
                       <div className="h-12 w-12 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-3">
                         <Icon className="h-6 w-6 text-primary" />
                       </div>
-                      <p className="text-3xl font-bold" data-testid={`text-device-${device.device.toLowerCase()}`}>{device.percentage}%</p>
+                      <p className="mz-figure text-3xl" data-testid={`text-device-${device.device.toLowerCase()}`}>{device.percentage}%</p>
                       <p className="text-muted-foreground mt-1">{device.device}</p>
                     </CardContent>
                   </Card>

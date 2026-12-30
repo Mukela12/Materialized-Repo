@@ -149,7 +149,7 @@ export default function BrandCampaignDetail() {
           <p className="text-xs text-muted-foreground">Campaign detail</p>
         </div>
         <Badge
-          className={`text-[10px] px-2.5 py-1 rounded-full border-0 font-medium shrink-0 ${
+          className={`text-[11px] px-2.5 py-1 rounded-full border-0 font-medium shrink-0 ${
             isExpired ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"
           }`}
         >
@@ -162,10 +162,10 @@ export default function BrandCampaignDetail() {
         {/* Launch date & creator */}
         <div className="grid grid-cols-2 gap-3">
           <InfoChip icon={<Video size={13} />} label="Launched">
-            {detail.startDate ? format(new Date(detail.startDate), "d MMM yyyy") : "—"}
+            {detail.startDate ? format(new Date(detail.startDate), "d MMM yyyy") : "Not set"}
           </InfoChip>
           <InfoChip icon={<User size={13} />} label="Creator">
-            {(detail as any).creatorName ?? (detail.creatorIds ? JSON.parse(detail.creatorIds)[0] ?? "—" : "—")}
+            {(detail as any).creatorName ?? (detail.creatorIds ? JSON.parse(detail.creatorIds)[0] ?? "Not set" : "Not set")}
           </InfoChip>
         </div>
 
@@ -204,6 +204,7 @@ export default function BrandCampaignDetail() {
         {!detail.affiliates || detail.affiliates.length === 0 ? (
           <EmptyState
             icon={Users}
+            object="megaphone"
             title="No publishers yet"
             description="Publishers join by licensing this campaign's video from the Global Library. Their sites will be listed here."
           />
@@ -216,7 +217,7 @@ export default function BrandCampaignDetail() {
                 <div
                   key={aff.id}
                   data-testid={`card-publisher-${aff.id}`}
-                  className={`bg-card border rounded-2xl p-4 transition-all ${
+                  className={`bg-card border rounded-inner p-4 transition ${
                     isDisabled ? "border-red-500/20 opacity-70" : hasGrace ? "border-amber-500/20" : "border-border"
                   }`}
                 >
@@ -235,17 +236,17 @@ export default function BrandCampaignDetail() {
                     </div>
                     <div className="flex flex-col items-end gap-1.5">
                       {isDisabled && (
-                        <Badge className="bg-red-500/15 text-red-500 dark:text-red-400 border-0 text-[10px] px-2 py-0.5 rounded-full">
+                        <Badge className="bg-red-500/15 text-red-500 dark:text-red-400 border-0 text-[11px] px-2 py-0.5 rounded-full">
                           Paused
                         </Badge>
                       )}
                       {hasGrace && (
-                        <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border-0 text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1">
+                        <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border-0 text-[11px] px-2 py-0.5 rounded-full flex items-center gap-1">
                           <Clock size={9} />
                           Grace until {format(new Date(aff.graceUntil!), "d MMM HH:mm")}
                         </Badge>
                       )}
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-[11px] text-muted-foreground">
                         {parseFloat(aff.commissionRate).toFixed(0)}% commission
                       </span>
                     </div>
@@ -260,9 +261,9 @@ export default function BrandCampaignDetail() {
                   </div>
 
                   {/* UTM code */}
-                  <div className="bg-muted/40 rounded-lg px-3 py-1.5 flex items-center justify-between mb-3">
-                    <span className="text-[10px] text-muted-foreground font-mono truncate">{aff.utmCode ?? "—"}</span>
-                    <span className="text-[10px] text-muted-foreground/60 ml-2 shrink-0">UTM</span>
+                  <div className="bg-muted/40 rounded-inner px-3 py-1.5 flex items-center justify-between mb-3">
+                    <span className="text-[11px] text-muted-foreground font-mono truncate">{aff.utmCode ?? ""}</span>
+                    <span className="text-[11px] text-muted-foreground/60 ml-2 shrink-0">UTM</span>
                   </div>
 
                   {/* Action buttons */}
@@ -313,7 +314,7 @@ export default function BrandCampaignDetail() {
           </DialogHeader>
 
           {targetPublisher && (
-            <div className="bg-muted/40 rounded-xl px-3 py-2 text-sm text-foreground/70 mb-2">
+            <div className="bg-muted/40 rounded-inner px-3 py-2 text-sm text-foreground/70 mb-2">
               <span className="font-medium text-foreground">
                 {targetPublisher.user?.name ?? targetPublisher.user?.email ?? targetPublisher.affiliateId}
               </span>
@@ -331,7 +332,7 @@ export default function BrandCampaignDetail() {
             />
           </div>
 
-          <div className="bg-amber-500/8 border border-amber-500/20 rounded-xl p-3 text-xs text-amber-700 dark:text-amber-300/80">
+          <div className="bg-amber-500/8 border border-amber-500/20 rounded-inner p-3 text-xs text-amber-700 dark:text-amber-300/80">
             <p className="font-medium mb-1">What happens next</p>
             <ul className="space-y-1 text-amber-600 dark:text-amber-300/60">
               <li className="flex items-center gap-1.5"><ChevronRight size={10} />Embed disabled on publisher site</li>
@@ -366,10 +367,10 @@ export default function BrandCampaignDetail() {
 
 function InfoChip({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
   return (
-    <div className="bg-muted/40 rounded-xl p-3">
+    <div className="bg-muted/40 rounded-inner p-3">
       <div className="flex items-center gap-1.5 text-muted-foreground mb-1">
         {icon}
-        <span className="text-[10px]">{label}</span>
+        <span className="text-[11px]">{label}</span>
       </div>
       <span className="text-xs font-medium text-foreground">{children}</span>
     </div>
@@ -378,11 +379,11 @@ function InfoChip({ icon, label, children }: { icon: React.ReactNode; label: str
 
 function SmallStat({ icon, label, value }: { icon: React.ReactNode; label: string; value: number | string }) {
   return (
-    <div className="bg-muted/40 rounded-xl p-2.5 flex items-center gap-2">
+    <div className="bg-muted/40 rounded-inner p-2.5 flex items-center gap-2">
       <span className="text-muted-foreground/60 shrink-0">{icon}</span>
       <div>
         <div className="text-xs font-semibold text-foreground">{value}</div>
-        <div className="text-[9px] text-muted-foreground">{label}</div>
+        <div className="text-[11px] text-muted-foreground">{label}</div>
       </div>
     </div>
   );
@@ -392,7 +393,7 @@ function FinTile({ label, value, color = "text-foreground/80" }: { label: string
   return (
     <div className="flex flex-col items-center text-center">
       <span className={`text-sm font-semibold ${color}`}>{value}</span>
-      <span className="text-[10px] text-muted-foreground mt-0.5">{label}</span>
+      <span className="text-[11px] text-muted-foreground mt-0.5">{label}</span>
     </div>
   );
 }
@@ -401,7 +402,7 @@ function PubStat({ label, value }: { label: string; value: number | string }) {
   return (
     <div className="bg-muted/40 rounded-lg p-2 text-center">
       <div className="text-xs font-semibold text-foreground">{value}</div>
-      <div className="text-[9px] text-muted-foreground mt-0.5">{label}</div>
+      <div className="text-[11px] text-muted-foreground mt-0.5">{label}</div>
     </div>
   );
 }

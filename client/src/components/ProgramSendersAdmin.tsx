@@ -66,9 +66,8 @@ export function ProgramSendersAdmin() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg"><Send className="h-4 w-4" /> Partners &amp; program invites</CardTitle>
         <CardDescription>
-          Let a producer or partner invite their designers, influencers and publishers from the app. Each invite emails a fresh
-          single-use code with the same terms as the template code you paste here (use one of the program's own codes).
-          A partner can also earn a commission on the sales of the people they bring in.
+          Let a partner invite their own designers, influencers and publishers. Each invite emails a single-use code with
+          the terms of the template code you paste here.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -106,12 +105,12 @@ export function ProgramSendersAdmin() {
           <div className="space-y-1.5"><Label htmlFor="ps-pt">Publisher template code</Label><Input id="ps-pt" value={form.publisherTemplateCode} onChange={set("publisherTemplateCode")} placeholder="A publisher code, if any" className="font-mono" data-testid="input-ps-publisher-template" /></div>
         </div>
 
-        <div className="rounded-lg border bg-muted/30 p-3 space-y-3" data-testid="ps-commission">
+        <div className="rounded-inner border bg-muted/30 p-3 space-y-3" data-testid="ps-commission">
           <div>
             <p className="text-sm font-medium">Partner commission</p>
             <p className="text-xs text-muted-foreground">
-              A % of the gross sales of everyone this partner brings in (and the creators their brands invite), paid from
-              MTRLZD's fee. 1 to 3%. Leave blank for none. Processing and the 3.1% floor always come first.
+              1 to 3% of the gross sales of everyone this partner brings in, and of the creators their brands invite. Blank
+              for none. Paid from MTRLZD's fee, after processing and the 3.1% floor.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-3">

@@ -25,6 +25,17 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     root.classList.remove("light", "dark");
     root.classList.add(theme);
     localStorage.setItem("theme", theme);
+    // The phone's status bar and browser bar take their colour from this tag.
+    // The theme is a class, not the system setting, so it is set here from
+    // the page's own background instead of by a media query.
+    const bg = getComputedStyle(document.body).backgroundColor;
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "theme-color";
+      document.head.appendChild(meta);
+    }
+    if (bg) meta.content = bg;
   }, [theme]);
 
   const toggleTheme = () => {

@@ -225,9 +225,6 @@ export default function Affiliates() {
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight" data-testid="text-page-title">
             Affiliate Management
           </h1>
-          <p className="text-muted-foreground">
-            Invite and manage affiliates to promote your video content
-          </p>
         </div>
         <div className="flex gap-2">
           <Dialog open={isBulkOpen} onOpenChange={setIsBulkOpen}>
@@ -266,7 +263,7 @@ export default function Affiliates() {
                   </p>
                 </div>
                 {csvSkipped.length > 0 && (
-                  <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs" data-testid="csv-skipped">
+                  <div className="rounded-inner border border-amber-500/40 bg-amber-500/10 p-3 text-xs" data-testid="csv-skipped">
                     <p className="font-medium">{csvSkipped.length} {csvSkipped.length === 1 ? "row" : "rows"} will be skipped</p>
                     <ul className="mt-1 space-y-0.5 text-muted-foreground">
                       {csvSkipped.slice(0, 4).map((r, i) => (
@@ -391,45 +388,42 @@ export default function Affiliates() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-2 md:gap-4">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between gap-4 pb-2">
-            <CardTitle className="text-sm font-medium">Total Affiliates</CardTitle>
-            <Users className="w-4 h-4 text-muted-foreground" />
+          <CardHeader className="flex flex-row items-center justify-between gap-4 p-3.5 pb-1.5 md:p-6 md:pb-2">
+            <CardTitle className="text-xs font-medium leading-tight md:text-sm">Total Affiliates</CardTitle>
+            <Users className="hidden w-4 h-4 text-muted-foreground md:block" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold" data-testid="text-total-affiliates">
+          <CardContent className="p-3.5 pt-0 md:p-6 md:pt-0">
+            <div className="mz-figure text-xl md:text-2xl" data-testid="text-total-affiliates">
               {totalAffiliates}
             </div>
-            <p className="text-xs text-muted-foreground">Active partnerships</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between gap-4 pb-2">
-            <CardTitle className="text-sm font-medium">Pending Invitations</CardTitle>
-            <Mail className="w-4 h-4 text-muted-foreground" />
+          <CardHeader className="flex flex-row items-center justify-between gap-4 p-3.5 pb-1.5 md:p-6 md:pb-2">
+            <CardTitle className="text-xs font-medium leading-tight md:text-sm">Pending Invitations</CardTitle>
+            <Mail className="hidden w-4 h-4 text-muted-foreground md:block" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold" data-testid="text-pending-invites">
+          <CardContent className="p-3.5 pt-0 md:p-6 md:pt-0">
+            <div className="mz-figure text-xl md:text-2xl" data-testid="text-pending-invites">
               {pendingInvites}
             </div>
-            <p className="text-xs text-muted-foreground">Awaiting response</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between gap-4 pb-2">
-            <CardTitle className="text-sm font-medium">Avg. Commission</CardTitle>
-            <Percent className="w-4 h-4 text-muted-foreground" />
+          <CardHeader className="flex flex-row items-center justify-between gap-4 p-3.5 pb-1.5 md:p-6 md:pb-2">
+            <CardTitle className="text-xs font-medium leading-tight md:text-sm">Avg. Commission</CardTitle>
+            <Percent className="hidden w-4 h-4 text-muted-foreground md:block" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
+          <CardContent className="p-3.5 pt-0 md:p-6 md:pt-0">
+            <div className="mz-figure text-xl md:text-2xl">
               {invitations.length > 0 
                 ? (invitations.reduce((sum, i) => sum + parseFloat(i.commissionRate), 0) / invitations.length).toFixed(1)
                 : "0"}%
             </div>
-            <p className="text-xs text-muted-foreground">Average rate</p>
           </CardContent>
         </Card>
       </div>
@@ -447,6 +441,7 @@ export default function Affiliates() {
       ) : invitations.length === 0 ? (
         <EmptyState
           icon={Users}
+          object="megaphone"
           title="No affiliates yet"
           description="Invite partners to promote your content. They earn a commission on every sale they drive."
           action={{ label: "Invite an affiliate", onClick: () => setIsInviteOpen(true) }}

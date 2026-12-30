@@ -176,7 +176,7 @@ export function BrandFontUpload() {
           {fonts.map((f) => (
             <div
               key={f.id}
-              className="flex items-center justify-between gap-3 rounded-lg border border-border p-2.5"
+              className="flex items-center justify-between gap-3 rounded-inner border border-border p-2.5"
               data-testid={`brand-font-${f.id}`}
             >
               <div className="flex items-center gap-2 min-w-0">

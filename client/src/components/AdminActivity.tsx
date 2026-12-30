@@ -70,7 +70,7 @@ function Tile({ icon: Icon, label, value, hint }: { icon: any; label: string; va
           <Icon className="h-3.5 w-3.5 shrink-0" />
           <p className="text-xs truncate">{label}</p>
         </div>
-        <p className="text-xl sm:text-2xl font-bold mt-1 tabular-nums">{value.toLocaleString()}</p>
+        <p className="mz-figure text-xl sm:text-2xl mt-1">{value.toLocaleString()}</p>
         {hint && <p className="text-[11px] text-muted-foreground mt-0.5 truncate">{hint}</p>}
       </CardContent>
     </Card>
@@ -207,8 +207,8 @@ export function AdminActivity() {
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-lg"><Ticket className="h-4 w-4" /> Voucher codes</CardTitle>
           <CardDescription>
-            Every code batch, all time: how many were handed out, how many links were opened, how many became accounts,
-            and how many of those came back a day or more later. "Opened" only counts links followed since counting began.
+            Every code batch: handed out, links opened, accounts made, and how many came back a day or more later.
+            Opens are counted only since counting began.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -260,7 +260,7 @@ export function AdminActivity() {
                       {[["Issued", c.issued], ["Opened", c.opened], ["Joined", c.signed_up], ["Back", c.came_back]].map(([l, v]) => (
                         <div key={l as string} className="rounded-md bg-muted/50 py-1.5">
                           <p className="text-sm font-semibold tabular-nums">{v}</p>
-                          <p className="text-[10px] text-muted-foreground">{l}</p>
+                          <p className="text-[11px] text-muted-foreground">{l}</p>
                         </div>
                       ))}
                     </div>
@@ -322,7 +322,7 @@ export function AdminActivity() {
             <div>
               <CardTitle className="flex items-center gap-2 text-lg"><Users className="h-4 w-4" /> People</CardTitle>
               <CardDescription>
-                Every account, most recently seen first. Tap anyone for their own page. Sign-ins are counted from {since ? format(since, "d MMM") : "now"}. Team accounts are listed but never counted in the numbers above.
+                Most recently seen first. Sign-ins are counted from {since ? format(since, "d MMM") : "now"}, and team accounts are left out of the numbers above.
               </CardDescription>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -373,7 +373,7 @@ export function AdminActivity() {
                         <td className="py-2 pr-3">
                           <div className="font-medium">
                             {p.display_name}
-                            {p.is_admin && <Badge variant="secondary" className="ml-1.5 align-middle text-[10px] font-normal" data-testid="badge-team">Team</Badge>}
+                            {p.is_admin && <Badge variant="secondary" className="ml-1.5 align-middle text-[11px] font-normal" data-testid="badge-team">Team</Badge>}
                           </div>
                           <p className="text-xs text-muted-foreground">{p.email} · {ROLE[p.role] ?? p.role}</p>
                         </td>
@@ -403,19 +403,19 @@ export function AdminActivity() {
                       <div className="grid grid-cols-4 gap-1 mt-2 text-center">
                         <div className="rounded-md bg-muted/50 py-1.5">
                           <p className="text-sm font-semibold tabular-nums">{p.login_count}</p>
-                          <p className="text-[10px] text-muted-foreground">Sign-ins</p>
+                          <p className="text-[11px] text-muted-foreground">Sign-ins</p>
                         </div>
                         <div className="rounded-md bg-muted/50 py-1.5">
                           <p className="text-sm font-semibold tabular-nums">{p.videos}</p>
-                          <p className="text-[10px] text-muted-foreground">Videos</p>
+                          <p className="text-[11px] text-muted-foreground">Videos</p>
                         </div>
                         <div className="rounded-md bg-muted/50 py-1.5 px-1">
                           <p className="text-xs font-medium truncate">{p.created_at ? format(new Date(p.created_at), "d MMM") : ""}</p>
-                          <p className="text-[10px] text-muted-foreground">Joined</p>
+                          <p className="text-[11px] text-muted-foreground">Joined</p>
                         </div>
                         <div className="rounded-md bg-muted/50 py-1.5 px-1">
                           <p className="text-xs font-medium truncate">{p.subscribed_at ? format(new Date(p.subscribed_at), "d MMM") : p.is_admin ? "Team" : "Not yet"}</p>
-                          <p className="text-[10px] text-muted-foreground">Subscribed</p>
+                          <p className="text-[11px] text-muted-foreground">Subscribed</p>
                         </div>
                       </div>
                       <p className="text-[11px] text-muted-foreground mt-1.5">Source: {p.source}</p>

@@ -82,7 +82,7 @@ export function BookingConnectCard() {
         <CardTitle className="flex flex-wrap items-center gap-2 text-lg font-semibold">
           <BedDouble className="h-5 w-5" aria-hidden="true" />
           Connect Your Booking Platform
-          <Badge variant="secondary" className="px-2 py-0 text-[10px] font-medium" data-testid="badge-booking-preview">Preview</Badge>
+          <Badge variant="secondary" className="px-2 py-0 text-[11px] font-medium" data-testid="badge-booking-preview">Preview</Badge>
         </CardTitle>
         <p className="text-sm text-muted-foreground">
           For hotels. Link your booking engine and BOOK NOW on your videos opens your rooms and rates inside the video.

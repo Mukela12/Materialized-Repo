@@ -129,7 +129,7 @@ export function VideoCard({ video, onOpen, onEdit, onViewEmbed, onDelete }: Vide
         <div className="flex items-center flex-wrap gap-1.5">
           <Badge
             variant="outline"
-            className={`text-[10px] px-2 py-0.5 rounded-full border font-medium capitalize ${STATUS_COLORS[video.status ?? "draft"]}`}
+            className={`text-[11px] px-2 py-0.5 rounded-full border font-medium capitalize ${STATUS_COLORS[video.status ?? "draft"]}`}
             data-testid={`badge-status-${video.id}`}
           >
             {video.status ?? "draft"}
@@ -139,7 +139,7 @@ export function VideoCard({ video, onOpen, onEdit, onViewEmbed, onDelete }: Vide
             <Badge
               key={cat}
               variant="secondary"
-              className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${CATEGORY_ON_SURFACE[cat] ?? CATEGORY_FALLBACK_ON_SURFACE}`}
+              className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${CATEGORY_ON_SURFACE[cat] ?? CATEGORY_FALLBACK_ON_SURFACE}`}
               data-testid={`badge-category-${video.id}-${cat}`}
             >
               {CATEGORY_LABELS[cat] ?? cat}
@@ -149,7 +149,7 @@ export function VideoCard({ video, onOpen, onEdit, onViewEmbed, onDelete }: Vide
           {categories.length > 2 && (
             <Badge
               variant="secondary"
-              className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground"
+              className="text-[11px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground"
             >
               +{categories.length - 2}
             </Badge>
@@ -164,29 +164,25 @@ export function VideoCard({ video, onOpen, onEdit, onViewEmbed, onDelete }: Vide
           {video.title}
         </h3>
 
-        {/* Description */}
-        <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-          {video.description || "No description"}
-        </p>
+        {video.description && (
+          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{video.description}</p>
+        )}
 
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-1.5 text-center pt-0.5">
-          <div className="p-1.5 rounded-lg bg-muted/50">
-            <Eye className="h-3 w-3 mx-auto text-muted-foreground mb-0.5" />
-            <p className="text-xs font-semibold leading-none">{(video.totalViews ?? 0).toLocaleString()}</p>
-            <p className="text-[10px] text-muted-foreground mt-0.5">Views</p>
+        {/* Figures: one line, the number in ink and its unit quiet. They were three boxes inside the card. */}
+        <dl className="!mt-auto flex items-baseline gap-4 border-t pt-2.5 text-xs text-muted-foreground">
+          <div className="flex items-baseline gap-1">
+            <dd className="font-semibold tabular-nums text-foreground">{(video.totalViews ?? 0).toLocaleString()}</dd>
+            <dt>views</dt>
           </div>
-          <div className="p-1.5 rounded-lg bg-muted/50">
-            <MousePointer className="h-3 w-3 mx-auto text-muted-foreground mb-0.5" />
-            <p className="text-xs font-semibold leading-none">{(video.totalClicks ?? 0).toLocaleString()}</p>
-            <p className="text-[10px] text-muted-foreground mt-0.5">Clicks</p>
+          <div className="flex items-baseline gap-1">
+            <dd className="font-semibold tabular-nums text-foreground">{(video.totalClicks ?? 0).toLocaleString()}</dd>
+            <dt>clicks</dt>
           </div>
-          <div className="p-1.5 rounded-lg bg-muted/50">
-            <DollarSign className="h-3 w-3 mx-auto text-muted-foreground mb-0.5" />
-            <p className="text-xs font-semibold leading-none">${Number(video.totalRevenue ?? 0).toFixed(0)}</p>
-            <p className="text-[10px] text-muted-foreground mt-0.5">Revenue</p>
+          <div className="ml-auto flex items-baseline gap-1">
+            <dd className="font-semibold tabular-nums text-foreground">${Number(video.totalRevenue ?? 0).toFixed(0)}</dd>
+            <dt>revenue</dt>
           </div>
-        </div>
+        </dl>
       </CardContent>
     </Card>
   );

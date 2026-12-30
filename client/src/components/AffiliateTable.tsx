@@ -116,7 +116,7 @@ export function AffiliateTable({ videos, isLoading, formatMoney }: AffiliateTabl
                   ].map(([label, value]) => (
                     <div key={label} className="rounded-md bg-muted/50 py-1.5">
                       <p className={`text-sm font-semibold tabular-nums truncate px-1 ${label === "Revenue" ? "text-green-600" : ""}`}>{value}</p>
-                      <p className="text-[10px] text-muted-foreground">{label}</p>
+                      <p className="text-[11px] text-muted-foreground">{label}</p>
                     </div>
                   ))}
                 </div>

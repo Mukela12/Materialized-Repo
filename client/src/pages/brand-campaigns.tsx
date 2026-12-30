@@ -74,7 +74,7 @@ function CampaignCard({
     <div
       data-testid={`card-campaign-${campaign.id}`}
       onClick={onClick}
-      className="bg-card border border-border rounded-panel p-5 cursor-pointer hover:border-primary/60 hover:bg-muted/30 transition-all group"
+      className="bg-card border border-border rounded-panel p-5 cursor-pointer hover:border-primary/60 hover:bg-muted/30 transition group"
     >
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
@@ -92,7 +92,7 @@ function CampaignCard({
         </div>
         <div className="flex items-center gap-2">
           <Badge
-            className={`text-[10px] px-2 py-0.5 rounded-full border-0 font-medium ${
+            className={`text-[11px] px-2 py-0.5 rounded-full border-0 font-medium ${
               isExpired ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"
             }`}
           >
@@ -117,18 +117,18 @@ function CampaignCard({
       </div>
 
       <div className="grid grid-cols-2 gap-3 mb-4">
-        <div className="bg-muted/40 rounded-xl p-3 flex items-center gap-2">
+        <div className="bg-muted/40 rounded-inner p-3 flex items-center gap-2">
           <RefreshCw size={12} className="text-muted-foreground shrink-0" />
           <div>
             <div className="text-xs font-semibold text-foreground">{(campaign as any).repostCount ?? 0}</div>
-            <div className="text-[10px] text-muted-foreground">Reposts</div>
+            <div className="text-[11px] text-muted-foreground">Reposts</div>
           </div>
         </div>
-        <div className="bg-muted/40 rounded-xl p-3 flex items-center gap-2">
+        <div className="bg-muted/40 rounded-inner p-3 flex items-center gap-2">
           <TrendingUp size={12} className="text-muted-foreground shrink-0" />
           <div>
             <div className="text-xs font-semibold text-foreground">{campaign.actualConversions ?? 0}</div>
-            <div className="text-[10px] text-muted-foreground">Units Sold</div>
+            <div className="text-[11px] text-muted-foreground">Units Sold</div>
           </div>
         </div>
       </div>
@@ -136,15 +136,15 @@ function CampaignCard({
       <div className="border-t border-border pt-3 grid grid-cols-3 gap-2">
         <div className="flex flex-col items-center text-center">
           <span className="text-sm font-semibold text-foreground/80">{currencySymbol}{gross.toFixed(2)}</span>
-          <span className="text-[10px] text-muted-foreground mt-0.5">Gross Value</span>
+          <span className="text-[11px] text-muted-foreground mt-0.5">Gross Value</span>
         </div>
         <div className="flex flex-col items-center text-center">
           <span className="text-sm font-semibold text-red-500 dark:text-red-400">{currencySymbol}{fees.toFixed(2)}</span>
-          <span className="text-[10px] text-muted-foreground mt-0.5">Affiliate Fees</span>
+          <span className="text-[11px] text-muted-foreground mt-0.5">Affiliate Fees</span>
         </div>
         <div className="flex flex-col items-center text-center">
           <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">{currencySymbol}{Math.abs(net).toFixed(2)}</span>
-          <span className="text-[10px] text-muted-foreground mt-0.5">Net Earned</span>
+          <span className="text-[11px] text-muted-foreground mt-0.5">Net Earned</span>
         </div>
       </div>
     </div>
@@ -178,10 +178,10 @@ function MetricChip({
     accent === "red" ? "text-red-500 dark:text-red-400" :
     "text-foreground";
   return (
-    <div className="bg-muted/40 border border-border/50 rounded-2xl p-3 flex flex-col gap-0.5">
-      <span className="text-[10px] text-muted-foreground leading-tight">{label}</span>
-      <span className={`text-base font-bold leading-tight ${valColor}`}>{value}</span>
-      {sub && <span className="text-[9px] text-muted-foreground/60 leading-tight">{sub}</span>}
+    <div className="bg-muted/40 border border-border/50 rounded-inner p-3 flex flex-col gap-0.5">
+      <span className="text-xs text-muted-foreground leading-tight">{label}</span>
+      <span className={`mz-figure text-lg ${valColor}`}>{value}</span>
+      {sub && <span className="text-[11px] text-muted-foreground/60 leading-tight">{sub}</span>}
     </div>
   );
 }
@@ -251,7 +251,7 @@ export default function BrandCampaigns() {
               key={p.label}
               data-testid={`period-${p.label}`}
               onClick={() => setPeriod(p.label)}
-              className={`px-3 py-1 rounded-full text-[11px] font-medium transition-all ${
+              className={`px-3 py-1 rounded-full text-[11px] font-medium transition ${
                 period === p.label
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -264,7 +264,7 @@ export default function BrandCampaigns() {
         <button
           data-testid="button-currency"
           onClick={cycleCurrency}
-          className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/60 border border-border text-[11px] font-semibold text-foreground/70 hover:bg-muted hover:text-foreground transition-all shrink-0"
+          className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/60 border border-border text-[11px] font-semibold text-foreground/70 hover:bg-muted hover:text-foreground transition shrink-0"
         >
           <span className="text-sm">{currency.symbol}</span>
           <span>{currency.code}</span>
@@ -279,10 +279,10 @@ export default function BrandCampaigns() {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-3 gap-3">
-          <MetricChip label="# Active" value={activePeriod.length} />
-          <MetricChip label="# Inactive" value={inactivePeriod.length} />
-          <MetricChip label="# Reposts" value={totalReposts} />
+        <div className="grid grid-cols-3 gap-3 lg:grid-cols-6">
+          <MetricChip label="Active" value={activePeriod.length} />
+          <MetricChip label="Inactive" value={inactivePeriod.length} />
+          <MetricChip label="Reposts" value={totalReposts} />
           <MetricChip label="Units Sold" value={totalUnits} />
           <MetricChip
             label="Gross Value"
@@ -292,7 +292,7 @@ export default function BrandCampaigns() {
           <MetricChip
             label="Net Value"
             value={`${currency.symbol}${totalNet.toFixed(0)}`}
-            accent="green"
+            accent="default"
           />
         </div>
       )}
@@ -306,14 +306,14 @@ export default function BrandCampaigns() {
           <TabsTrigger
             value="active"
             data-testid="tab-active"
-            className="flex-1 rounded-full text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground transition-all"
+            className="flex-1 rounded-full text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground transition"
           >
             Active <span className="ml-1.5 opacity-60">({active.length})</span>
           </TabsTrigger>
           <TabsTrigger
             value="expired"
             data-testid="tab-expired"
-            className="flex-1 rounded-full text-xs data-[state=active]:bg-secondary data-[state=active]:text-secondary-foreground text-muted-foreground transition-all"
+            className="flex-1 rounded-full text-xs data-[state=active]:bg-secondary data-[state=active]:text-secondary-foreground text-muted-foreground transition"
           >
             Expired <span className="ml-1.5 opacity-60">({expired.length})</span>
           </TabsTrigger>

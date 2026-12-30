@@ -112,7 +112,7 @@ export function ImageDropField({
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
             onClick={() => fileRef.current?.click()}
-            className={`rounded-lg border border-dashed p-3 text-center cursor-pointer transition-colors ${
+            className={`rounded-inner border border-dashed p-3 text-center cursor-pointer transition-colors ${
               dragging ? "border-primary bg-primary/5" : "border-border hover:border-muted-foreground"
             }`}
             data-testid={`dropzone-${testId}`}

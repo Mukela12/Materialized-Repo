@@ -261,7 +261,7 @@ function AddProductSheet({
                     key={src}
                     data-testid={`thumb-source-${src}`}
                     onClick={() => { setThumbSource(src); setThumbFile(null); setThumbPreview(null); setThumbUrl(""); }}
-                    className={`flex-1 py-1.5 text-[11px] font-medium rounded-lg transition-all ${
+                    className={`flex-1 py-1.5 text-[11px] font-medium rounded-lg transition ${
                       thumbSource === src
                         ? "bg-primary text-primary-foreground"
                         : "bg-muted/60 text-muted-foreground hover:bg-muted"
@@ -288,7 +288,7 @@ function AddProductSheet({
                   >
                     <X size={14} className="text-white" />
                   </button>
-                  <div className="absolute bottom-2 left-2 bg-black/60 text-white text-[10px] px-2 py-0.5 rounded-full">
+                  <div className="absolute bottom-2 left-2 bg-black/60 text-white text-[11px] px-2 py-0.5 rounded-full">
                     {thumbFile?.name}
                   </div>
                 </div>
@@ -299,7 +299,7 @@ function AddProductSheet({
                   onDragLeave={() => setIsDragging(false)}
                   onDrop={onDrop}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center gap-3 cursor-pointer transition-all ${
+                  className={`border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center gap-3 cursor-pointer transition ${
                     isDragging
                       ? "border-primary bg-primary/10"
                       : "border-border hover:border-border/80 hover:bg-muted/30"
@@ -313,10 +313,10 @@ function AddProductSheet({
                     <p className="text-xs text-muted-foreground mt-0.5">or click to browse your computer</p>
                   </div>
                   <div className="flex gap-2">
-                    <span className="flex items-center gap-1 text-[10px] text-muted-foreground bg-muted/50 px-2 py-1 rounded-full">
+                    <span className="flex items-center gap-1 text-[11px] text-muted-foreground bg-muted/50 px-2 py-1 rounded-full">
                       <ImageIcon size={9} /> JPG, PNG, WEBP
                     </span>
-                    <span className="flex items-center gap-1 text-[10px] text-muted-foreground bg-muted/50 px-2 py-1 rounded-full">
+                    <span className="flex items-center gap-1 text-[11px] text-muted-foreground bg-muted/50 px-2 py-1 rounded-full">
                       <Video size={9} /> MP4, MOV
                     </span>
                   </div>
@@ -324,7 +324,7 @@ function AddProductSheet({
               )
             ) : (
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/40 rounded-xl px-3 py-2">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/40 rounded-inner px-3 py-2">
                   {thumbSource === "drive" ? (
                     <><SiGoogledrive size={13} className="text-[#4285F4]" />Paste a Google Drive share link</>
                   ) : (
@@ -645,7 +645,6 @@ export default function BrandInventory() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Product Inventory</h1>
-          <p className="text-muted-foreground mt-1">Manage and sync your product catalog</p>
         </div>
         <div className="flex gap-2">
           {isApiConnected && (
@@ -686,11 +685,6 @@ export default function BrandInventory() {
             <>
               <div className="space-y-2">
                 <Label>Select your platform</Label>
-                {!selectedPlatform && (
-                  <p className="text-xs text-muted-foreground" data-testid="text-platform-required">
-                    Pick your store below to unlock the connection fields.
-                  </p>
-                )}
                 {/* An even grid that fills the row at every width; fixed 112px
                     tiles in a wrapping flex row left a ragged gap on phones. */}
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -705,7 +699,7 @@ export default function BrandInventory() {
                         aria-disabled={!p.supported}
                         data-testid={`button-platform-${p.id}`}
                         title={p.supported ? p.label : `${p.label} (coming soon)`}
-                        className={`relative flex flex-col items-center gap-1.5 w-full py-3 px-1 rounded-xl border-2 transition-all ${
+                        className={`relative flex flex-col items-center gap-1.5 w-full py-3 px-1 rounded-xl border-2 transition ${
                           !p.supported
                             ? "border-border bg-card opacity-50 cursor-not-allowed"
                             : isSelected
@@ -716,7 +710,7 @@ export default function BrandInventory() {
                         {!p.supported && (
                           <Badge
                             variant="secondary"
-                            className="absolute top-1.5 right-1.5 px-1.5 py-0 text-[9px] font-medium leading-tight pointer-events-none"
+                            className="absolute top-1.5 right-1.5 px-1.5 py-0 text-[11px] font-medium leading-tight pointer-events-none"
                             data-testid={`badge-coming-soon-${p.id}`}
                           >
                             Soon
@@ -726,7 +720,7 @@ export default function BrandInventory() {
                           style={{ color: p.supported ? (isSelected ? p.color : undefined) : p.color }}
                           className={`h-7 w-7 transition-colors ${p.supported && !isSelected ? "text-muted-foreground" : ""}`}
                         />
-                        <span className={`text-[10px] font-medium leading-tight text-center ${isSelected && p.supported ? "text-foreground" : "text-muted-foreground"}`}>
+                        <span className={`text-[11px] font-medium leading-tight text-center ${isSelected && p.supported ? "text-foreground" : "text-muted-foreground"}`}>
                           {p.label}
                         </span>
                       </button>
@@ -964,7 +958,7 @@ export default function BrandInventory() {
               {productRows.map((product) => (
                 <div
                   key={product.id}
-                  className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 border rounded-lg hover-elevate cursor-pointer sm:flex-nowrap"
+                  className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 border rounded-inner hover-elevate cursor-pointer sm:flex-nowrap"
                   data-testid={`product-card-${product.id}`}
                 >
                   {product.imageUrl ? (
@@ -982,7 +976,7 @@ export default function BrandInventory() {
                     <p className="font-medium leading-snug line-clamp-2">{product.name}</p>
                     <p className="text-sm text-muted-foreground truncate">{product.description}</p>
                     <div className="flex flex-wrap items-center gap-2 mt-1">
-                      <span className="font-semibold text-primary tabular-nums">{CURRENCY_SYMBOL}{product.price}</span>
+                      <span className="font-semibold tabular-nums">{CURRENCY_SYMBOL}{product.price}</span>
                       {(product as any).productType && (
                         <Badge variant="outline" className="text-xs">{(product as any).productType}</Badge>
                       )}
@@ -995,7 +989,7 @@ export default function BrandInventory() {
                         href={product.productUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs text-muted-foreground hover:text-primary flex items-center gap-1 mt-1 w-fit"
+                        className="tap-link text-xs text-muted-foreground hover:text-primary flex items-center gap-1 mt-1 w-fit"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <ExternalLink size={10} />
@@ -1041,6 +1035,7 @@ export default function BrandInventory() {
             <EmptyState
               variant="inline"
               icon={Package}
+              object="bag"
               title="Your catalog is empty"
               description="Connect your store above to import everything at once, or add a product by hand."
               action={{ label: "Add your first product", icon: Plus, onClick: () => setAddProductOpen(true) }}

@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Play, Search } from "lucide-react";
 import { WishlistHeart } from "@/components/WishlistHeart";
-import heartIcon from "@assets/WISHLIST_ICON_materialized_saas_1773416652092.png";
+import heartIcon from "@/assets/wishlist-heart-chrome.webp";
 import { PreviewCover, previewPoster } from "@/components/HoverPreview";
 
 const CATEGORIES = [
@@ -93,7 +93,7 @@ export default function WishlistPage() {
             key={cat.value}
             data-testid={`wishlist-filter-${cat.value}`}
             onClick={() => setCategoryFilter(cat.value)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition ${
               categoryFilter === cat.value
                 ? "bg-primary text-primary-foreground border-primary"
                 : "bg-muted/50 text-muted-foreground border-border hover:border-primary/50"
@@ -119,10 +119,13 @@ export default function WishlistPage() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-20 space-y-4">
+          {/* The chrome heart at full strength when nothing is saved yet (it was
+              faded to 20%, which read as a broken image); faded only when a
+              filter hides what is saved. */}
           <img
             src={heartIcon}
-            alt="empty wishlist"
-            className="w-20 h-20 object-contain mx-auto opacity-20"
+            alt=""
+            className={`object-contain mx-auto ${searchQuery || categoryFilter !== "all" ? "w-20 h-20 opacity-20" : "w-24 h-24"}`}
           />
           <div>
             <p className="text-lg font-medium text-muted-foreground">
@@ -148,7 +151,7 @@ export default function WishlistPage() {
               <div key={item.wishlistId} className="relative">
                 <Card
                   data-testid={`wishlist-card-${item.globalListingId}`}
-                  className="overflow-hidden transition-all hover:shadow-md"
+                  className="overflow-hidden transition hover:shadow-md"
                 >
                   <PreviewCover videoUrl={item.listing.video?.videoUrl} className="relative aspect-video bg-muted">
                     {previewPoster(item.listing.video?.thumbnailUrl, item.listing.video?.videoUrl) ? (
@@ -163,7 +166,7 @@ export default function WishlistPage() {
                       </div>
                     )}
                     {item.listing.category && (
-                      <span className={`absolute top-2 right-11 px-2 py-0.5 rounded-full text-[10px] font-medium ${badgeClass}`}>
+                      <span className={`absolute top-2 right-11 px-2 py-0.5 rounded-full text-[11px] font-medium ${badgeClass}`}>
                         {CATEGORIES.find((c) => c.value === cat)?.label ?? item.listing.category}
                       </span>
                     )}

@@ -144,7 +144,6 @@ export default function More() {
         <h1 className="text-2xl md:text-3xl font-bold tracking-tight" data-testid="text-settings-title">
           Profile &amp; Settings
         </h1>
-        <p className="text-muted-foreground mt-1">Manage your account, billing, and developer access</p>
       </div>
 
       {/* Card on file — separate from subscribing, because a free account still
@@ -324,10 +323,6 @@ export default function More() {
         <LogOut className="h-4 w-4" />
         Sign Out
       </Button>
-
-      <p className="text-center text-xs text-muted-foreground" data-testid="text-footer-version">
-        Materialized Video Commerce Platform v1.0.0
-      </p>
     </div>
   );
 }

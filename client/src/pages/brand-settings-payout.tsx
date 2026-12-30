@@ -110,7 +110,7 @@ export default function BrandSettingsPayout() {
                     type="button"
                     onClick={() => setSelectedType(t)}
                     data-testid={`button-type-${t}`}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${
+                    className={`flex items-center gap-2 px-4 py-2 rounded-inner border text-sm font-medium transition-colors ${
                       selectedType === t
                         ? "border-primary bg-primary/5 text-primary"
                         : "border-border text-muted-foreground hover:bg-muted/50"

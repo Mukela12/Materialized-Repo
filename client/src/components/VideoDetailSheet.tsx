@@ -291,7 +291,7 @@ export function VideoDetailSheet({ video, open, onOpenChange, onPreview }: Props
               }}
               onClick={() => thumbInputRef.current?.click()}
               data-testid="dropzone-thumbnail"
-              className={`rounded-xl border border-dashed p-6 text-center cursor-pointer transition-colors ${
+              className={`rounded-inner border border-dashed p-6 text-center cursor-pointer transition-colors ${
                 dragActive ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"
               }`}
             >
@@ -324,17 +324,17 @@ export function VideoDetailSheet({ video, open, onOpenChange, onPreview }: Props
 
           {/* Stats row */}
           <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="p-3 rounded-xl bg-muted/60 border border-border">
+            <div className="p-3 rounded-inner bg-muted/60 border border-border">
               <Eye className="h-4 w-4 mx-auto text-muted-foreground mb-1" />
               <p className="text-base font-bold">{views.toLocaleString()}</p>
               <p className="text-xs text-muted-foreground">Views</p>
             </div>
-            <div className="p-3 rounded-xl bg-muted/60 border border-border">
+            <div className="p-3 rounded-inner bg-muted/60 border border-border">
               <MousePointer className="h-4 w-4 mx-auto text-muted-foreground mb-1" />
               <p className="text-base font-bold">{clicks.toLocaleString()}</p>
               <p className="text-xs text-muted-foreground">Clicks</p>
             </div>
-            <div className="p-3 rounded-xl bg-muted/60 border border-border">
+            <div className="p-3 rounded-inner bg-muted/60 border border-border">
               <DollarSign className="h-4 w-4 mx-auto text-muted-foreground mb-1" />
               <p className="text-base font-bold">${revenue}</p>
               <p className="text-xs text-muted-foreground">Revenue</p>
@@ -409,7 +409,7 @@ export function VideoDetailSheet({ video, open, onOpenChange, onPreview }: Props
                     data-testid={`toggle-category-${cat.value}`}
                     onClick={() => toggleCategory(cat.value)}
                     disabled={maxed}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition
                       ${selected ? cat.color : CATEGORY_CHIP_OFF}
                       ${maxed ? "opacity-40 cursor-not-allowed" : "cursor-pointer hover:opacity-80"}
                     `}

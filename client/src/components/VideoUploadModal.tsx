@@ -759,7 +759,7 @@ export function VideoUploadModal({
               <>
                 {/* Trial info banner */}
                 {trialStatus && !trialStatus.hasActiveSubscription && (
-                  <div className="flex items-start gap-3 p-3 rounded-xl bg-primary/5 border border-primary/20 text-xs text-muted-foreground mb-1">
+                  <div className="flex items-start gap-3 p-3 rounded-inner bg-primary/5 border border-primary/20 text-xs text-muted-foreground mb-1">
                     <Lock className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" />
                     <span>
                       <strong className="text-foreground">Free trial:</strong> 1 video allowed, max 2 minutes. Upload will be blocked if the video exceeds 2 minutes.{" "}
@@ -808,7 +808,7 @@ export function VideoUploadModal({
                             on screen BEFORE a file is chosen, not in an error
                             after a 469MB wait. */}
                         <div
-                          className="mt-3 mx-auto max-w-sm rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2"
+                          className="mt-3 mx-auto max-w-sm rounded-inner border border-amber-500/40 bg-amber-500/10 px-3 py-2"
                           data-testid="notice-upload-limit"
                         >
                           <p className="text-xs font-medium text-amber-600 dark:text-amber-400">
@@ -1007,7 +1007,7 @@ export function VideoUploadModal({
               )}
 
               {promotion && (
-                <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors hover:bg-muted/40" data-testid="label-enter-promotion">
+                <label className="flex cursor-pointer items-start gap-3 rounded-inner border p-3.5 transition-colors hover:bg-muted/40" data-testid="label-enter-promotion">
                   <input
                     type="checkbox"
                     className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
@@ -1025,7 +1025,7 @@ export function VideoUploadModal({
               )}
 
               {challengeOpen && toolkit && (
-                <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors hover:bg-muted/40" data-testid="label-enter-challenge">
+                <label className="flex cursor-pointer items-start gap-3 rounded-inner border p-3.5 transition-colors hover:bg-muted/40" data-testid="label-enter-challenge">
                   <input
                     type="checkbox"
                     className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
@@ -1118,7 +1118,7 @@ export function VideoUploadModal({
                     <Badge key={r.id} variant="secondary" className="gap-1.5 py-1.5 px-3">
                       <Package className="h-3 w-3" />
                       {r.product?.name || r.productId}
-                      <span className="text-[10px] opacity-60">{Math.round(Number(r.confidence) * 100)}%</span>
+                      <span className="text-[11px] opacity-60">{Math.round(Number(r.confidence) * 100)}%</span>
                     </Badge>
                   ))}
                 </div>

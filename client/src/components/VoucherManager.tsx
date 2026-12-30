@@ -303,8 +303,7 @@ export function VoucherManager() {
             Create a voucher
           </CardTitle>
           <p className="text-sm text-muted-foreground">
-            Leave the code blank to generate one. Codes avoid characters that get misread
-            when read aloud, so they are safe to give out over the phone.
+            Leave the code blank to generate one that is safe to read aloud.
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -715,7 +714,7 @@ export function VoucherManager() {
                           data-testid={`input-assignee-${v.id}`}
                         />
                         <div className="text-xs text-muted-foreground mt-1">
-                          {v.label ?? "—"}
+                          {v.label ?? ""}
                           {v.redeemedBy ? ` · used by ${v.redeemedBy}` : ""}
                         </div>
                       </td>

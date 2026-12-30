@@ -196,7 +196,7 @@ export default function CreatorSettingsSubscription() {
   const creditValue = applying * TOKEN_USD;
   const hasBillingAccount = !!currentUser?.stripeCustomerId;
   const subsidyBlockedReason = !hasBillingAccount
-    ? "Tokens apply to a Stripe invoice, so you need an active subscription first. Start one with the button above and your tokens will be waiting."
+    ? "Tokens come off a subscription invoice, so start a subscription first. Your tokens will be waiting."
     : !walletLoading && tokenBalance < 1
       ? `You have no tokens yet. You earn 1 token (${usdWhole(TOKEN_USD)} of credit) when a brand you introduced pays for its first ${usdWhole(planPriceMajor("starter"))}/month subscription.`
       : null;
@@ -485,6 +485,7 @@ export default function CreatorSettingsSubscription() {
         </CardHeader>
 
         <CardContent className="space-y-4">
+          {!subsidyBlockedReason && (<>
           {/* Amount stepper */}
           <div className="flex items-center justify-between gap-4 rounded-inner border border-border bg-muted/30 p-4">
             <div>
@@ -501,7 +502,7 @@ export default function CreatorSettingsSubscription() {
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </Button>
-                <span className="w-10 text-center text-xl font-bold tabular-nums" data-testid="text-tokens-to-apply">
+                <span className="mz-figure w-10 text-center text-xl" data-testid="text-tokens-to-apply">
                   {applying}
                 </span>
                 <Button
@@ -519,7 +520,7 @@ export default function CreatorSettingsSubscription() {
             </div>
             <div className="text-right">
               <p className="text-xs text-muted-foreground mb-1">Credit applied</p>
-              <p className="text-2xl font-bold tabular-nums text-primary" data-testid="text-subsidy-credit">
+              <p className="mz-figure text-2xl text-primary" data-testid="text-subsidy-credit">
                 {CURRENCY_SYMBOL}{creditValue}
               </p>
               <p className="text-[11px] text-muted-foreground">
@@ -543,24 +544,24 @@ export default function CreatorSettingsSubscription() {
                 ? "No tokens to apply"
                 : `Apply ${tokenLabel(applying)} for ${CURRENCY_SYMBOL}${creditValue} off`}
           </Button>
+          </>)}
 
           {subsidyBlockedReason && (
             <p
-              className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400"
+              className="flex items-start gap-1.5 text-sm text-muted-foreground"
               data-testid="text-subsidy-blocked-reason"
             >
-              <Info className="h-3.5 w-3.5 mt-[1px] shrink-0" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{subsidyBlockedReason}</span>
             </p>
           )}
 
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            The credit sits on your billing account and Stripe takes it off your next invoice
-            automatically. Applying tokens does not change your plan, and it cannot be reversed into
-            cash or refunded to a card.
-          </p>
-
-          <NotCashableNote />
+          {!subsidyBlockedReason && (<>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Stripe takes the credit off your next invoice. It cannot be turned back into cash.
+            </p>
+            <NotCashableNote />
+          </>)}
         </CardContent>
       </Card>
 
@@ -583,7 +584,7 @@ export default function CreatorSettingsSubscription() {
                   className={`relative rounded-inner border p-4 space-y-3 flex flex-col ${plan.popular ? "border-primary bg-primary/5" : "border-border"}`}
                 >
                   {plan.popular && (
-                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] px-2.5 py-0.5 border-0 rounded-full font-medium">
+                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[11px] px-2.5 py-0.5 border-0 rounded-full font-medium">
                       Popular
                     </span>
                   )}
@@ -592,7 +593,7 @@ export default function CreatorSettingsSubscription() {
                     <p className="text-xs text-muted-foreground mt-0.5">{plan.description}</p>
                   </div>
                   <div>
-                    <span className="text-2xl font-bold">{plan.price}</span>
+                    <span className="mz-figure text-2xl">{plan.price}</span>
                     <span className="text-xs text-muted-foreground ml-1">{plan.period}</span>
                   </div>
                   <ul className="space-y-1.5 flex-1">

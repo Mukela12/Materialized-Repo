@@ -66,10 +66,9 @@ export function PricingEstimator({
       <CardHeader>
         <CardTitle className="text-base">{title}</CardTitle>
         <p className="text-sm text-muted-foreground">
-          The {PLAN_LABELS[current]} Plan includes{" "}
+          Move the sliders to price a month beyond your plan's{" "}
           <strong>{allowance.views.toLocaleString()} views</strong> and{" "}
-          <strong>{allowance.minutes} minutes</strong> of uploaded video a month.
-          Move the sliders to see what more would cost.
+          <strong>{allowance.minutes} minutes</strong> of video.
         </p>
       </CardHeader>
 
@@ -169,7 +168,7 @@ export function PricingEstimator({
 
           <div className="flex justify-between items-baseline pt-2 border-t border-border">
             <span className="font-semibold">Monthly total</span>
-            <span className="text-xl font-bold tabular-nums" data-testid="text-bill-total">
+            <span className="mz-figure text-xl" data-testid="text-bill-total">
               {money(bill.total)}
             </span>
           </div>
@@ -180,8 +179,7 @@ export function PricingEstimator({
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Estimate only. Usage is not billed automatically yet. This shows what a month
-          would cost at the usage you have chosen.
+          An estimate. Extra usage is not billed automatically yet.
         </p>
       </CardContent>
     </Card>

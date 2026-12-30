@@ -2,6 +2,8 @@
 // template loaded on every visit; brand-kit fonts still load on demand.
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
+// Figures only: Archivo with its width axis, set narrow and heavy (see .mz-figure in index.css).
+import "@fontsource-variable/archivo/wdth.css";
 import { createRoot } from "react-dom/client";
 import * as Sentry from "@sentry/react";
 import { initSentry } from "./sentry";

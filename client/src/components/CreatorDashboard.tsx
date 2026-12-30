@@ -8,7 +8,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { DateRange } from "react-day-picker";
 import { format } from "date-fns";
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
   ArrowDownRight, ArrowUpRight, CalendarDays, Clock, DollarSign, Eye, Gauge, Globe, MousePointerClick, Package, Percent, Repeat2,
   ShoppingBag, Store, Target, Users, Wallet,
@@ -98,85 +98,104 @@ export const axisNum = (n: number) => AXIS_COUNT.format(n || 0);
 
 export const num = (n: number) => (Number.isInteger(n) ? n.toLocaleString() : n.toLocaleString(undefined, { maximumFractionDigits: 1 }));
 
-/** "vs previous 7 days", with the change in colour and an arrow, or nothing to compare. */
-function Delta({ current, previous, label }: { current: number; previous: number; label: string }) {
+/**
+ * The change against the period before, as a chip. The period itself is named
+ * once, in the section's heading, not on every card.
+ */
+export function DeltaChip({ current, previous, label }: { current: number; previous: number; label: string }) {
   const change = pctChange(current, previous);
   if (change == null) {
-    return <p className="mt-2 text-[11px] text-muted-foreground">{current > 0 ? `New vs ${label}` : `Nothing in ${label}`}</p>;
+    return current > 0 ? <span className="mz-delta" title={`Nothing in the ${label} to compare with`}>New</span> : null;
   }
-  if (change === 0) return <p className="mt-2 truncate text-[11px] text-muted-foreground">Same as {label}</p>;
+  if (change === 0) return <span className="mz-delta" title={`Same as the ${label}`}>0%</span>;
   const up = change > 0;
   const Icon = up ? ArrowUpRight : ArrowDownRight;
+  // Nothing this period is one fact, not a fall in each figure: a column of red 100% chips said it twelve times.
+  const tone = current === 0 ? "" : up ? "mz-delta--up" : "mz-delta--down";
   return (
-    <p className="mt-2 flex items-center gap-1 text-[11px] text-muted-foreground">
-      <span className={cn("inline-flex items-center font-medium tabular-nums", up ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400")}>
-        <Icon className="h-3 w-3" aria-hidden="true" />
-        {Math.abs(change)}%
+    <span className={cn("mz-delta mz-delta--arrow", tone)} title={`${up ? "Up" : "Down"} ${Math.abs(change)}% on the ${label}`}>
+      <Icon className="h-3 w-3" aria-hidden="true" />
+      {Math.abs(change)}%
+    </span>
+  );
+}
+
+/**
+ * The picture under a figure, by what is known about it:
+ *  - `trend`, a value per day (or hour): a line, lightly smoothed, since it is
+ *    there to show the direction and not to be read point by point;
+ *  - `meter`, a share of a whole (0 to 100): a bar on a fixed scale, with a
+ *    tick where it stood the period before;
+ *  - neither: the period before is a tick at a fixed place and the bar is this
+ *    period against it, so growth reads the same way on every card.
+ */
+function MetricVisual({ trend, meter, current, previous }: { trend?: number[]; meter?: { now: number; before: number }; current: number; previous: number }) {
+  // A line needs enough days with something in them: two views in a month drew a box, not a trend.
+  if (trend && trend.length > 2 && trend.filter((v) => v > 0).length >= Math.min(6, Math.ceil(trend.length / 2))) {
+    const smooth = trend.map((_, i) => { const w = trend.slice(Math.max(0, i - 1), i + 2); return w.reduce((x, y) => x + y, 0) / w.length; });
+    const max = Math.max(...smooth);
+    if (max <= 0) return <span className="mz-bullet" aria-hidden="true" />;
+    const W = 120, H = 26, pad = 2;
+    const d = smooth.map((v, i) => `${i ? "L" : "M"}${((i / (smooth.length - 1)) * W).toFixed(1)} ${(H - pad - (v / max) * (H - pad * 2)).toFixed(1)}`).join(" ");
+    return (
+      <svg className="mz-trend" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+        <path d={d} fill="none" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      </svg>
+    );
+  }
+  if (meter) {
+    return (
+      <span className="mz-bullet" aria-hidden="true">
+        {meter.now > 0 && <i style={{ width: `${Math.min(100, meter.now)}%` }} />}
+        {meter.before > 0 && <b style={{ left: `${Math.min(100, meter.before)}%` }} />}
       </span>
-      <span className="truncate">vs {label}</span>
-    </p>
-  );
-}
-
-/** A small progress ring for the rate cards, drawn in the card's colour. */
-function RateRing({ pct }: { pct: number }) {
-  const r = 15, c = 2 * Math.PI * r;
-  const v = Math.max(0, Math.min(100, pct));
+    );
+  }
+  if (current <= 0 && previous <= 0) return <span className="mz-bullet" aria-hidden="true" />;
+  const BEFORE = 60;
+  const now = previous > 0 ? Math.max(3, Math.min(100, (current / previous) * BEFORE)) : 100;
   return (
-    <svg width="40" height="40" viewBox="0 0 40 40" className="-rotate-90 shrink-0" aria-hidden="true">
-      <circle cx="20" cy="20" r={r} fill="none" strokeWidth="6" className="stroke-[color-mix(in_srgb,var(--tl)_16%,transparent)] dark:stroke-[color-mix(in_srgb,var(--td)_22%,transparent)]" />
-      <circle
-        cx="20" cy="20" r={r} fill="none" strokeWidth="6" strokeLinecap="round"
-        strokeDasharray={c} strokeDashoffset={c * (1 - v / 100)}
-        className="dash-ring stroke-[color:var(--tl)] dark:stroke-[color:var(--td)]"
-        style={{ ["--ring-from" as string]: c }}
-      />
-    </svg>
+    <span className="mz-bullet" aria-hidden="true">
+      {current > 0 && <i style={{ width: `${now}%` }} />}
+      {previous > 0 && <b style={{ left: `${BEFORE}%` }} />}
+    </span>
   );
 }
 
+/**
+ * One figure. The label says what it is, the figure is the thing to read (in
+ * the figure face, in ink, never in a colour), the picture shows how it moved
+ * (see MetricVisual), and the chip puts a number on the change. The card's
+ * colour lives in the icon and the picture only.
+ */
 export function Metric({
-  icon: Icon, label, value, hint, current, previous, compare, testId, tone, ring,
+  icon: Icon, label, value, hint, current, previous, compare, testId, tone, trend, meter,
 }: {
   icon: LucideIcon; label: string; value: string; hint?: string; current: number; previous: number; compare: string; testId: string;
-  tone: Tone; ring?: number;
+  tone: Tone; trend?: number[]; meter?: { now: number; before: number };
 }) {
   return (
     <Card
       style={{ ["--tl" as string]: tone.l, ["--td" as string]: tone.d }}
-      className={cn(
-        "group min-w-0 border",
-        "transition-[transform,box-shadow,border-color,background-color] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
-        "hover:-translate-y-0.5 hover:border-[color:var(--tl)] hover:bg-[color-mix(in_srgb,var(--tl)_6%,hsl(var(--card)))]",
-        "hover:shadow-[0_10px_24px_-12px_color-mix(in_srgb,var(--tl)_55%,transparent)]",
-        "dark:hover:border-[color:var(--td)] dark:hover:bg-[color-mix(in_srgb,var(--td)_10%,hsl(var(--card)))]",
-        "motion-reduce:transition-none motion-reduce:hover:translate-y-0",
-      )}
+      className="mz-metric min-w-0 border"
       data-testid={`card-${testId}`}
     >
-      <CardContent className="relative p-3.5 md:p-5">
-        {ring !== undefined && <span className="absolute right-4 top-4 hidden sm:block md:right-5 md:top-5"><RateRing pct={ring} /></span>}
-        <div className="flex items-start justify-between gap-2">
-          <div className={cn("flex min-w-0 items-center gap-2 text-muted-foreground", ring !== undefined && "sm:pr-11")}>
-            <Icon className="h-4 w-4 shrink-0 text-[color:var(--tl)] dark:text-[color:var(--td)]" aria-hidden="true" />
-            <p className="truncate text-[12px] font-medium">{label}</p>
-          </div>
-
+      <CardContent className="mz-metric__body p-3.5 md:p-5">
+        <div className="mz-metric__head flex min-w-0 items-center gap-1.5 text-muted-foreground">
+          <Icon className="h-3.5 w-3.5 shrink-0 text-[color:var(--tl)] dark:text-[color:var(--td)]" aria-hidden="true" />
+          <p className="truncate text-[12px] font-medium">{label}</p>
         </div>
         <p
-          className={cn(
-            "mt-2 text-[clamp(1.25rem,4.5vw,1.75rem)] font-semibold leading-none tracking-[-0.03em] tabular-nums",
-            "text-[color:var(--tl)] dark:text-[color:var(--td)]",
-            current === 0 && "opacity-45",
-          )}
+          className={cn("mz-metric__value mz-figure mt-2.5 text-[clamp(1.5rem,5.4vw,2rem)]", current === 0 ? "text-foreground/40" : "text-foreground")}
           data-testid={testId}
         >
           {value}
         </p>
-        {/* Two lines, not one cut short: on a phone the cut landed on the figure
-            itself, until two cards read the same. */}
-        {hint && <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-muted-foreground">{hint}</p>}
-        <Delta current={current} previous={previous} label={compare} />
+        <div className="mz-metric__change mt-3 flex items-center gap-2.5">
+          <MetricVisual trend={trend} meter={meter} current={current} previous={previous} />
+          <DeltaChip current={current} previous={previous} label={compare} />
+        </div>
+        {hint && <p className="mz-metric__hint mt-2 line-clamp-2 text-[11px] leading-snug text-muted-foreground">{hint}</p>}
       </CardContent>
     </Card>
   );
@@ -251,7 +270,7 @@ function TrendChart({ series, bucket, money, moneyAxis }: { series: DashboardSer
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-[12px] font-medium text-muted-foreground">{current.label}</p>
-            <p className="mt-1 text-2xl font-semibold tracking-[-0.03em] tabular-nums" data-testid="text-trend-total">{fmt(total)}</p>
+            <p className="mz-figure mt-1 text-2xl" data-testid="text-trend-total">{fmt(total)}</p>
           </div>
           <div className="flex rounded-full bg-muted p-0.5" role="tablist" aria-label="Chart metric">
             {SERIES_METRICS.map((m) => (
@@ -320,58 +339,39 @@ function TrendChart({ series, bucket, money, moneyAxis }: { series: DashboardSer
 function SourcesDonut({ sales, prevTotal, compare, ownLabel }: { sales: Dashboard["current"]["sales"]; prevTotal: number; compare: string; ownLabel: string }) {
   const dark = typeof document !== "undefined" && document.documentElement.classList.contains("dark");
   const data = SOURCES.map((s) => ({ ...s, label: s.key === "own" ? ownLabel : s.label, value: sales[s.key], color: dark ? s.dark : s.light }));
+  const share = (v: number) => (sales.total > 0 ? Math.round((v / sales.total) * 100) : 0);
   return (
     <Card className="min-w-0">
       <CardContent className="p-4 md:p-5">
         <p className="text-[12px] font-medium text-muted-foreground">Sales by source</p>
-        <div className="mt-3 flex items-center gap-4">
-          <div className="donut-pop relative h-32 w-32 shrink-0" data-testid="chart-sales-sources">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={sales.total > 0 ? data : [{ key: "none", value: 1, color: "hsl(var(--muted))" }]}
-                  dataKey="value"
-                  innerRadius="64%"
-                  outerRadius="100%"
-                  paddingAngle={sales.total > 0 && data.filter((d) => d.value > 0).length > 1 ? 6 : 0}
-                  cornerRadius={12}
-                  stroke="none"
-                  isAnimationActive={false}
-                >
-                  {(sales.total > 0 ? data : [{ key: "none", color: "hsl(var(--muted))" }]).map((d) => (
-                    <Cell key={d.key} fill={d.color} />
-                  ))}
-                </Pie>
-                {sales.total > 0 && (
-                  <Tooltip
-                    contentStyle={{ borderRadius: 10, border: "1px solid hsl(var(--border))", backgroundColor: "hsl(var(--card))", fontSize: 12 }}
-                    formatter={(v: number, _n: string, p: any) => [`${v} ${v === 1 ? "sale" : "sales"}`, p?.payload?.label]}
-                  />
-                )}
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-2xl font-semibold tabular-nums leading-none" data-testid="text-sales-total">{sales.total}</span>
-              <span className="mt-1 text-[11px] text-muted-foreground">{sales.total === 1 ? "sale" : "sales"}</span>
-            </div>
-          </div>
-          <ul className="min-w-0 flex-1 space-y-2.5">
-            {data.map((d) => (
-              <li key={d.key} className="flex items-center justify-between gap-2 text-sm">
-                <span className="flex min-w-0 items-center gap-2">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: d.color }} aria-hidden="true" />
-                  <span className="truncate text-muted-foreground">{d.label}</span>
-                </span>
-                <span className="font-medium tabular-nums">{d.value}</span>
-              </li>
-            ))}
-          </ul>
+        <div className="mt-2.5 flex items-end justify-between gap-3">
+          <p className={cn("mz-figure text-[clamp(1.5rem,5.4vw,2rem)]", sales.total === 0 && "text-foreground/40")}>
+            <span data-testid="text-sales-total">{sales.total}</span>
+            <span className="ml-1.5 font-sans text-xs font-normal text-muted-foreground" style={{ fontStretch: "normal" }}>{sales.total === 1 ? "sale" : "sales"}</span>
+          </p>
+          <DeltaChip current={sales.total} previous={prevTotal} label={compare} />
         </div>
-        {sales.total === 0 ? (
-          <p className="mt-3 text-xs text-muted-foreground">No sales yet in this period. They show here split by who brought the buyer.</p>
-        ) : (
-          <Delta current={sales.total} previous={prevTotal} label={compare} />
-        )}
+        {/* One bar split three ways: a whole and its parts, readable at any width. */}
+        <div className="mz-split mt-4" role="img" aria-label={data.map((d) => `${d.label} ${share(d.value)}%`).join(", ")} data-testid="chart-sales-sources">
+          {sales.total > 0 && data.filter((d) => d.value > 0).map((d) => (
+            <i key={d.key} style={{ flexGrow: d.value, backgroundColor: d.color }} />
+          ))}
+        </div>
+        <ul className="mt-4 space-y-2.5">
+          {data.map((d) => (
+            <li key={d.key} className="flex items-center justify-between gap-2 text-sm">
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: d.color }} aria-hidden="true" />
+                <span className="truncate text-muted-foreground">{d.label}</span>
+              </span>
+              <span className="shrink-0 tabular-nums">
+                <span className="font-medium">{d.value}</span>
+                <span className="ml-2 inline-block w-9 text-right text-xs text-muted-foreground">{share(d.value)}%</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        {sales.total === 0 && <p className="mt-3 text-xs text-muted-foreground">No sales yet in this period.</p>}
       </CardContent>
     </Card>
   );
@@ -390,7 +390,7 @@ function EarningsCard({ d, money }: { d: Dashboard; money: { exact: (c: number) 
             <p className="text-[12px] font-medium">Earnings this period</p>
           </div>
           {d.category && <p className="mt-1 text-[11px] text-muted-foreground">All categories: payouts are for your whole account.</p>}
-          <p className={cn("mt-2 text-3xl font-semibold tracking-[-0.03em] tabular-nums", p.totalCents === 0 && "text-foreground/40")} data-testid="text-earnings-total">
+          <p className={cn("mz-figure mt-2 text-3xl", p.totalCents === 0 && "text-foreground/40")} data-testid="text-earnings-total">
             {money.exact(p.totalCents)}
           </p>
           <div className="mt-4 flex h-2 gap-0.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
@@ -519,11 +519,11 @@ function ViewSourcesCard({ sources }: { sources: Dashboard["viewSources"] }) {
         </div>
         <div className="mt-2 grid gap-5 sm:grid-cols-2">
           <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Sites</p>
+            <p className="text-xs font-medium text-muted-foreground">Sites</p>
             <SourceList rows={sources.referrers} unknown="Direct or unknown" name={(l) => l} testId="list-view-referrers" />
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Countries</p>
+            <p className="text-xs font-medium text-muted-foreground">Countries</p>
             <SourceList rows={sources.countries} unknown="Unknown" name={countryName} testId="list-view-countries" />
           </div>
         </div>
@@ -685,7 +685,7 @@ export function PerformanceDashboard({ audience }: { audience: DashboardAudience
         <div>
           <h2 id="creator-dashboard-title" className="flex items-center gap-2 text-lg font-semibold tracking-tight">Performance{data?.sample && <SampleTag />}</h2>
           <p className="text-sm text-muted-foreground">
-            {data ? `${format(new Date(data.period.from), "d MMM")} to ${format(new Date(new Date(data.period.to).getTime() - 1), "d MMM yyyy")}, averages per video across ${data.videoCount} ${data.videoCount === 1 ? copy.videos.replace(/^videos/, "video") : copy.videos}` : "Averages per video for the period you pick"}
+            {data ? `${format(new Date(data.period.from), "d MMM")} to ${format(new Date(new Date(data.period.to).getTime() - 1), "d MMM yyyy")}, per video across ${data.videoCount} ${data.videoCount === 1 ? copy.videos.replace(/^videos/, "video") : copy.videos}, against the ${compare}` : "Averages per video for the period you pick"}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -778,28 +778,29 @@ export function PerformanceDashboard({ audience }: { audience: DashboardAudience
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Metric icon={Eye} label="Views" value={num(c.views)}
               hint={`${num(c.watchSessions)} timed viewings`}
-              current={c.views} previous={p.views} compare={compare} testId="stat-views" tone={TONES[0]} />
+              current={c.views} previous={p.views} compare={compare} testId="stat-views" tone={TONES[0]} trend={data.series.map((d) => d.views)} />
             <Metric icon={Clock} label="Avg. view time" value={formatWatchDuration(c.avgViewSeconds)}
               hint={c.watchSessions > 0 ? `${c.avgCompletionPct}% of each video` : "No watch time yet"}
-              current={c.avgViewSeconds} previous={p.avgViewSeconds} compare={compare} testId="stat-avg-view-duration" tone={TONES[1]} />
+              current={c.avgViewSeconds} previous={p.avgViewSeconds} compare={compare} testId="stat-avg-view-duration" tone={TONES[1]} meter={{ now: c.avgCompletionPct, before: p.avgCompletionPct }} />
             <Metric icon={Gauge} label="Completion rate" value={`${c.completionRate}%`}
               hint="Watched to 90%"
-              current={c.completionRate} previous={p.completionRate} compare={compare} testId="stat-completion-rate" tone={TONES[2]} ring={c.completionRate} />
+              current={c.completionRate} previous={p.completionRate} compare={compare} testId="stat-completion-rate" tone={TONES[2]} meter={{ now: c.completionRate, before: p.completionRate }} />
             <Metric icon={Percent} label="Click-through rate" value={`${c.ctr}%`}
               hint="Clicks per view"
-              current={c.ctr} previous={p.ctr} compare={compare} testId="stat-ctr" tone={TONES[3]} ring={c.ctr} />
+              current={c.ctr} previous={p.ctr} compare={compare} testId="stat-ctr" tone={TONES[3]} trend={data.series.map((d) => (d.views > 0 ? d.clicks / d.views : 0))} />
+            <div className="mz-metric-list">
             <Metric icon={MousePointerClick} label="Avg. clicks" value={num(c.avg.clicksPerVideo)}
               hint={`${num(c.clicks)} clicks in total`}
-              current={c.avg.clicksPerVideo} previous={p.avg.clicksPerVideo} compare={compare} testId="stat-avg-clicks" tone={TONES[4]} />
+              current={c.avg.clicksPerVideo} previous={p.avg.clicksPerVideo} compare={compare} testId="stat-avg-clicks" tone={TONES[4]} trend={data.series.map((d) => d.clicks)} />
             <Metric icon={Repeat2} label={audience === "publisher" ? "Videos reposted" : "Avg. reposts"} value={audience === "publisher" ? num(c.reposts) : num(c.avg.repostsPerVideo)}
               hint={audience === "publisher" ? "New this period" : `${num(c.repostsByBrand)} brand, ${num(c.repostsByPublisher)} Publisher`}
               current={audience === "publisher" ? c.reposts : c.avg.repostsPerVideo} previous={audience === "publisher" ? p.reposts : p.avg.repostsPerVideo} compare={compare} testId="stat-avg-reposts" tone={TONES[0]} />
             <Metric icon={Target} label="Conversion rate" value={`${c.conversionRate}%`}
               hint="Sales per click"
-              current={c.conversionRate} previous={p.conversionRate} compare={compare} testId="stat-conversion-rate" tone={TONES[1]} ring={c.conversionRate} />
+              current={c.conversionRate} previous={p.conversionRate} compare={compare} testId="stat-conversion-rate" tone={TONES[1]} trend={data.series.map((d) => (d.clicks > 0 ? d.sales / d.clicks : 0))} />
             <Metric icon={DollarSign} label="Avg. sales value" value={fmt.exact(c.avg.grossPerVideoCents)}
               hint={c.sales.total > 0 ? `Avg. order ${fmt.exact(c.avg.orderValueCents)}` : "No sales in this period"}
-              current={c.avg.grossPerVideoCents} previous={p.avg.grossPerVideoCents} compare={compare} testId="stat-avg-gross" tone={TONES[2]} />
+              current={c.avg.grossPerVideoCents} previous={p.avg.grossPerVideoCents} compare={compare} testId="stat-avg-gross" tone={TONES[2]} trend={data.series.map((d) => d.grossCents)} />
             {audience === "publisher" ? (
               <>
                 <Metric icon={ShoppingBag} label="Sales" value={num(c.sales.total)} hint="Orders from your pages"
@@ -822,6 +823,7 @@ export function PerformanceDashboard({ audience }: { audience: DashboardAudience
             )}
             <Metric icon={Wallet} label={copy.commission} value={fmt.exact(c.commissionCents)} hint={copy.commissionHint}
               current={c.commissionCents} previous={p.commissionCents} compare={compare} testId="stat-commission" tone={TONES[1]} />
+            </div>
           </div>
 
           {audience === "publisher" ? (

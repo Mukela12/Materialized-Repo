@@ -2,6 +2,10 @@ import type { Config } from "tailwindcss";
 
 export default {
   darkMode: ["class"],
+  // Hover styles only where a pointer can hover. On a phone the first tap
+  // applies :hover and leaves it on until the next tap elsewhere, so a card
+  // stayed lit after it was pressed (phone pass, 29 Dec 2026).
+  future: { hoverOnlyWhenSupported: true },
   content: ["./client/index.html", "./client/src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
@@ -96,6 +100,7 @@ export default {
         mono: ["var(--font-mono)"],
         heading: ["var(--font-heading)"],
         accent: ["var(--font-accent)"],
+        figure: ["var(--font-figure)"],
       },
       keyframes: {
         "accordion-down": {

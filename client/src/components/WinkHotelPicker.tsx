@@ -58,7 +58,7 @@ export function WinkHotelPicker({ videoId, onAdded }: { videoId: string; onAdded
   });
 
   return (
-    <div className="space-y-2 border border-border rounded-lg p-3 bg-background" data-testid="wink-hotel-picker">
+    <div className="space-y-2 border border-border rounded-inner p-3 bg-background" data-testid="wink-hotel-picker">
       <div className="space-y-1">
         <Label className="text-xs" htmlFor="wink-hotel-search">City or hotel</Label>
         <div className="relative">

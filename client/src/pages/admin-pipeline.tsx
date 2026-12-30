@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatMoney } from "@/lib/currency";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest, serverMessage } from "@/lib/queryClient";
@@ -212,7 +212,7 @@ function AdminOverview() {
         <Card key={c.label}>
           <CardContent className="p-4">
             <p className="text-xs text-muted-foreground mb-1">{c.label}</p>
-            <p className="text-2xl font-bold">{c.value}</p>
+            <p className="mz-figure text-2xl">{c.value}</p>
           </CardContent>
         </Card>
       ))}
@@ -318,7 +318,7 @@ function AdminUsers() {
       </div>
 
       {selected.size > 0 && (
-        <div className="flex flex-wrap items-end gap-2 rounded-lg border bg-muted/40 p-3" data-testid="users-bulk-commission">
+        <div className="flex flex-wrap items-end gap-2 rounded-inner border bg-muted/40 p-3" data-testid="users-bulk-commission">
           <p className="w-full text-sm font-medium sm:w-auto sm:self-center sm:mr-2">{selected.size} selected</p>
           <div className="space-y-1">
             <Label htmlFor="bulk-pct" className="text-xs text-muted-foreground">Commission % on their sales</Label>
@@ -846,7 +846,7 @@ function StatChip({
     <Card className="shadow-none border">
       <CardContent className="p-4">
         <Icon className={`h-5 w-5 mb-2 ${tint}`} />
-        <p className="text-2xl font-bold">{count}</p>
+        <p className="mz-figure text-2xl">{count}</p>
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className="text-xs text-muted-foreground mt-1">{centsMoney(amountCents)}</p>
       </CardContent>
@@ -1580,7 +1580,7 @@ function MoneyRates() {
               </div>
 
               {overAllocated && (
-                <div className="mt-4 flex items-start gap-2 rounded-md bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-700 dark:text-amber-500">
+                <div className="mt-4 flex items-start gap-2 rounded-inner bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-700 dark:text-amber-500">
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>
                     Creator ({current.creatorPct}%) + publisher ({current.publisherPct}%) exceeds the marketplace fee
@@ -1796,6 +1796,16 @@ export default function AdminPipeline() {
     subscribed: pipeline.filter(e => !!e.brandSubscribedAt).length,
   };
 
+  // On a phone eleven tabs do not fit: bring the selected one to the middle of
+  // the strip, or from Videos onward no tab looked selected. Only the strip
+  // moves, never the page.
+  const tabStripRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const strip = tabStripRef.current;
+    const tab = strip?.querySelector<HTMLElement>(`[data-testid="tab-${activeTab}"]`);
+    if (strip && tab) strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
+  }, [activeTab, isLoading]);
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -1808,22 +1818,22 @@ export default function AdminPipeline() {
     // min-w-0: this sits in the sidebar wrapper's flex row, where a flex item
     // grows to its widest child. Without it the tab bar and tables pushed the
     // whole admin page wider than a phone instead of scrolling within.
-    <div className="min-h-screen bg-background w-full min-w-0">
+    <div className="mz-touch min-h-screen bg-background w-full min-w-0">
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Admin Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Admin Dashboard</h1>
-            <p className="text-sm text-muted-foreground">Manage your platform</p>
           </div>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex gap-1 mb-6 border-b overflow-x-auto">
+        <div ref={tabStripRef} className="flex gap-1 mb-6 border-b overflow-x-auto scrollbar-hide">
           {TABS.map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
+              aria-current={activeTab === tab ? "page" : undefined}
               data-testid={`tab-${tab}`}
               className={`shrink-0 whitespace-nowrap px-4 py-2 text-sm font-medium border-b-2 -mb-px capitalize transition-colors ${
                 activeTab === tab
@@ -1876,7 +1886,7 @@ export default function AdminPipeline() {
             <Card key={s.label} className="shadow-none border">
               <CardContent className="p-4">
                 <s.icon className={`h-5 w-5 ${s.color} mb-2`} />
-                <p className="text-2xl font-bold">{s.value}</p>
+                <p className="mz-figure text-2xl">{s.value}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">{s.label}</p>
               </CardContent>
             </Card>
@@ -1898,7 +1908,7 @@ export default function AdminPipeline() {
             <button
               key={f.value}
               onClick={() => setFilterStage(f.value)}
-              className={`shrink-0 whitespace-nowrap text-xs px-3 py-1.5 rounded-full border transition-all ${
+              className={`shrink-0 whitespace-nowrap text-xs px-3 py-1.5 rounded-full border transition ${
                 filterStage === f.value
                   ? "bg-foreground text-background border-foreground"
                   : "border-border text-muted-foreground hover:text-foreground"
@@ -2009,9 +2019,9 @@ export default function AdminPipeline() {
                             <div key={i} className={`rounded-lg p-2 text-center border ${step.done ? "border-primary/40 bg-primary/10" : "border-border bg-background"}`}>
                               <p className={`text-xs font-medium ${step.done ? "text-primary" : "text-muted-foreground"}`}>{step.label}</p>
                               {step.ts ? (
-                                <p className="text-[10px] text-muted-foreground mt-0.5">{format(new Date(step.ts), "d MMM")}</p>
+                                <p className="text-[11px] text-muted-foreground mt-0.5">{format(new Date(step.ts), "d MMM")}</p>
                               ) : (
-                                <p className="text-[10px] text-muted-foreground/50 mt-0.5">—</p>
+                                <p className="text-[11px] text-muted-foreground/50 mt-0.5" aria-hidden="true">&nbsp;</p>
                               )}
                             </div>
                           ))}
@@ -2110,7 +2120,7 @@ export default function AdminPipeline() {
               <button
                 key={opt.value}
                 onClick={() => setSelectedFollowUp(opt.value)}
-                className={`w-full text-left p-3 rounded-xl border transition-all ${
+                className={`w-full text-left p-3 rounded-inner border transition ${
                   selectedFollowUp === opt.value
                     ? "border-primary bg-primary/10"
                     : "border-border hover:border-muted-foreground/50"
@@ -2128,13 +2138,13 @@ export default function AdminPipeline() {
 
           {/* Stats preview for results_excitement */}
           {selectedFollowUp === "results_excitement" && followUpDialog.entry && (
-            <div className="rounded-xl bg-muted/40 p-3 flex gap-6 text-center">
+            <div className="rounded-inner bg-muted/40 p-3 flex gap-6 text-center">
               <div className="flex-1">
-                <p className="text-xl font-bold">{followUpDialog.entry.videoViews.toLocaleString()}</p>
+                <p className="mz-figure text-xl">{followUpDialog.entry.videoViews.toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground">Views</p>
               </div>
               <div className="flex-1">
-                <p className="text-xl font-bold">{followUpDialog.entry.videoClicks.toLocaleString()}</p>
+                <p className="mz-figure text-xl">{followUpDialog.entry.videoClicks.toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground">Clicks</p>
               </div>
             </div>

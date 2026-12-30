@@ -11,7 +11,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import { getAttribution } from "@/lib/activity";
 import { apiRequest } from "@/lib/queryClient";
-import materializedLogo from "@assets/MTRLZD_Logo_white_transparent.png";
+import materializedLogo from "@/assets/mtrlzd-logo-white.webp";
 import { Eye, EyeOff } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FeeTermsSummary, useFeeTerms } from "@/components/FeeTerms";
@@ -121,7 +121,7 @@ export default function Register() {
 
   if (verificationSent) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#202120] px-4">
+      <div className="mz-touch min-h-screen flex flex-col items-center justify-center bg-[#202120] px-4">
         <div className="w-full max-w-sm">
           <div className="flex justify-center mb-8">
             <img src={materializedLogo} alt="Materialized" style={{ height: 40, width: "auto" }} />
@@ -155,7 +155,7 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#202120] px-4">
+    <div className="mz-touch min-h-screen flex flex-col items-center justify-center bg-[#202120] px-4">
       <div className="w-full max-w-sm">
         <div className="flex justify-center mb-8">
           <img src={materializedLogo} alt="Materialized" style={{ height: 40, width: "auto" }} />
@@ -320,7 +320,7 @@ export default function Register() {
           <div className="mt-6 text-center">
             <p className="text-sm text-muted-foreground">
               Already have an account?{" "}
-              <Link href="/login" className="text-primary hover:underline font-medium">
+              <Link href="/login" className="tap-link text-primary hover:underline font-medium">
                 Sign in
               </Link>
             </p>
@@ -328,7 +328,7 @@ export default function Register() {
         </div>
 
         <div className="mt-6 text-center">
-          <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
+          <Link href="/" className="tap-link text-sm text-muted-foreground hover:text-foreground">
             ← Back to home
           </Link>
         </div>

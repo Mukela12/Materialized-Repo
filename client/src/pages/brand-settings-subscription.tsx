@@ -197,7 +197,7 @@ export default function BrandSettingsSubscription() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <CardTitle className="text-lg">{currentPlan.label} Plan</CardTitle>
-                <p className="text-2xl font-bold mt-1">
+                <p className="mz-figure text-2xl mt-1">
                   {currentPlan.price}
                   <span className="text-sm font-normal text-muted-foreground ml-1">{currentPlan.period}</span>
                 </p>
@@ -288,14 +288,14 @@ export default function BrandSettingsSubscription() {
               return (
                 <div
                   key={plan.id}
-                  className={`relative rounded-2xl border p-4 space-y-3 flex flex-col ${
+                  className={`relative rounded-inner border p-4 space-y-3 flex flex-col ${
                     plan.popular
                       ? "border-primary bg-primary/5"
                       : "border-border"
                   }`}
                 >
                   {plan.popular && (
-                    <Badge className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] px-2.5 py-0.5 border-0 rounded-full">
+                    <Badge className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[11px] px-2.5 py-0.5 border-0 rounded-full">
                       Popular
                     </Badge>
                   )}
@@ -306,7 +306,7 @@ export default function BrandSettingsSubscription() {
                   </div>
 
                   <div>
-                    <span className="text-2xl font-bold">{plan.price}</span>
+                    <span className="mz-figure text-2xl">{plan.price}</span>
                     <span className="text-xs text-muted-foreground ml-1">{plan.period}</span>
                   </div>
 

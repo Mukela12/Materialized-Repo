@@ -6,6 +6,7 @@
  * joined. Asked for by the client on 7 Oct 2026, so Fashion Week producers
  * no longer have to email voucher codes out themselves.
  */
+import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Loader2, Mail, Plus, Send, Trash2, Upload, Users } from "lucide-react";
@@ -161,7 +162,7 @@ export default function ProgramInvites() {
   });
 
   if (isLoading) {
-    return <div className="flex items-center gap-2 py-24 justify-center text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading</div>;
+    return <div className="mx-auto w-full max-w-5xl space-y-4 p-4 md:p-8" role="status" aria-label="Loading"><Skeleton className="h-8 w-56 rounded-full" /><Skeleton className="h-4 w-80 max-w-full rounded-full" /><div className="grid grid-cols-3 gap-2 md:gap-4"><Skeleton className="h-20 rounded-inner" /><Skeleton className="h-20 rounded-inner" /><Skeleton className="h-20 rounded-inner" /></div><Skeleton className="h-64 rounded-panel" /></div>;
   }
   if (!me?.enabled) {
     return (
@@ -169,8 +170,7 @@ export default function ProgramInvites() {
         <Users className="mx-auto h-8 w-8 text-muted-foreground" />
         <h1 className="text-2xl font-bold tracking-tight">Invite your network</h1>
         <p className="text-sm text-muted-foreground">
-          This lets event and program partners invite their designers and influencers with free access.
-          It isn't switched on for your account yet. Ask the MTRLZD team to set it up.
+          Invites are for event and program partners. Ask the MTRLZD team to switch them on for your account.
         </p>
       </div>
     );
@@ -191,12 +191,12 @@ export default function ProgramInvites() {
       <div className={cn("grid gap-2 sm:gap-3", shown.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
         {shown.map((t) => (
           <div key={t} className="min-w-0 rounded-panel border bg-card p-3 sm:p-4" data-testid={`seat-${t}`}>
-            <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">{WORD[t]}s</p>
+            <p className="text-xs font-medium text-muted-foreground">{WORD[t]}s</p>
             {seats[t].problem ? (
               <p className="mt-1 text-xs sm:text-sm leading-snug text-muted-foreground">{seats[t].problem}</p>
             ) : (
               <>
-                <p className="mt-0.5 text-xl sm:text-2xl font-semibold tabular-nums leading-tight">
+                <p className="mz-figure mt-0.5 text-xl sm:text-2xl leading-tight">
                   {seats[t].remaining}
                   <span className="text-xs sm:text-sm font-normal text-muted-foreground"> of {seats[t].limit}<span className="hidden sm:inline"> invites</span> left</span>
                 </p>
@@ -208,7 +208,7 @@ export default function ProgramInvites() {
       </div>
 
       {!me.emailReady && (
-        <p className="rounded-lg border border-amber-300/60 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+        <p className="rounded-inner border border-amber-300/60 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
           Email sending isn't set up on the server yet, so invites can't go out. Ask the MTRLZD team to finish setting it up.
         </p>
       )}

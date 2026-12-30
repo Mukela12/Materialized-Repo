@@ -14,6 +14,7 @@
  * captured when it was written, which is why a row shows `rowUsdCents` rather
  * than being recomputed against today's token price.
  */
+import { Asset3D } from "@/components/ui/asset-3d";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -64,7 +65,7 @@ const TOKEN_TERMS = [
   },
   {
     q: "How do I earn tokens?",
-    a: `A token is minted when a brand you referred (or were the first creator to tag) pays for a qualifying subscription of ${usdWhole(QUALIFYING_PLAN_PRICE)}/month or above. Materialized may also grant tokens directly to correct an attribution.`,
+    a: `A token is minted when a brand you referred (or were the first creator to tag) pays for a qualifying subscription of ${usdWhole(QUALIFYING_PLAN_PRICE)}/month or above. Only one token is issued per brand: it goes to the creator who referred it, or else the first to tag it. Nothing is minted while the brand is on a free trial. Materialized may also grant tokens directly to correct an attribution.`,
   },
   {
     q: "What can I spend tokens on?",
@@ -132,7 +133,7 @@ function LedgerRow({ entry }: { entry: WalletEntry }) {
             <p className="text-xs text-muted-foreground truncate">{attribution}</p>
           )}
           <p className="text-[11px] text-muted-foreground mt-0.5">
-            {entry.createdAt ? format(new Date(entry.createdAt), "d MMM yyyy, HH:mm") : "—"}
+            {entry.createdAt ? format(new Date(entry.createdAt), "d MMM yyyy, HH:mm") : ""}
           </p>
         </div>
       </div>
@@ -187,39 +188,36 @@ export default function WalletPage() {
         <Lock className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
         <div className="space-y-1">
           <p className="text-sm font-semibold">Tokens are credit, not money</p>
-          <p className="text-xs text-muted-foreground leading-relaxed">{NOT_CASH_STATEMENT}</p>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            Your affiliate commissions are separate and are paid out in cash, and nothing on this page
-            affects them.
-          </p>
+          {/* The heading is the statement's first sentence, so only the rest follows it. */}
+          <p className="text-xs text-muted-foreground leading-relaxed">{NOT_CASH_STATEMENT.replace(/^[^.]*\.\s*/, "")}</p>
         </div>
       </div>
 
       {/* Totals */}
       {isLoading ? (
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="mz-stat-row grid grid-cols-3 gap-2 md:gap-4">
           {[1, 2, 3].map((i) => <Skeleton key={i} className="h-32 w-full rounded-xl" />)}
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="mz-stat-row grid grid-cols-3 gap-2 md:gap-4">
           <StatCard
-            title="Token Balance"
+            title="Balance"
             value={tokenLabel(balance)}
-            subtitle={`${centsToMoney(balanceUsdCents)} of account credit`}
+            subtitle={`${centsToMoney(balanceUsdCents)} of credit`}
             icon={Coins}
           />
           <StatCard
-            title="Lifetime Earned"
+            title="Earned"
             value={tokenLabel(wallet?.lifetimeEarned ?? 0)}
-            subtitle={`${centsToMoney(wallet?.lifetimeEarnedUsdCents ?? 0)} earned in total`}
+            subtitle={`${centsToMoney(wallet?.lifetimeEarnedUsdCents ?? 0)} all time`}
             // Client's review: Earned reads up, Spent reads down. These were the
             // other way round (in/out arrows), which read as inverted to her.
             icon={ArrowUp}
           />
           <StatCard
-            title="Lifetime Spent"
+            title="Spent"
             value={tokenLabel(wallet?.lifetimeSpent ?? 0)}
-            subtitle={`${centsToMoney(wallet?.lifetimeSpentUsdCents ?? 0)} used on fees`}
+            subtitle={`${centsToMoney(wallet?.lifetimeSpentUsdCents ?? 0)} on fees`}
             icon={ArrowDown}
           />
         </div>
@@ -242,27 +240,19 @@ export default function WalletPage() {
               How you earn tokens
             </CardTitle>
             <CardDescription>
-              Introduce a brand to Materialized. When that brand pays for its first{" "}
-              {usdWhole(QUALIFYING_PLAN_PRICE)}/month Brand subscription, you receive{" "}
+              Bring a brand to Materialized. When it pays for its first{" "}
+              {usdWhole(QUALIFYING_PLAN_PRICE)}/month subscription, you receive{" "}
               <strong className="text-foreground">1 token ({usdWhole(TOKEN_USD)} of credit)</strong>.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <p className="text-muted-foreground leading-relaxed">
-              A brand can be tagged by many creators, so only{" "}
-              <strong className="text-foreground">one token is ever issued per brand</strong>, on its
-              first paid subscription. It goes to the creator who referred the brand; if there was no
-              referral, it goes to the creator who tagged it{" "}
-              <strong className="text-foreground">first</strong>.
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Nothing is issued while a brand is on a free trial. The token is minted on the first
-              real payment. Attribution can be corrected by Materialized if a brand disputes it.
+              One token per brand. It goes to the creator who referred it, or else the first to tag it.
             </p>
             <Separator />
             {/* Straight to the open form, not to the list — see the note in crm.tsx. */}
             <Link href="/creator/crm?refer=1">
-              <span className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline cursor-pointer" data-testid="link-brand-referrals">
+              <span className="tap-link inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline cursor-pointer" data-testid="link-brand-referrals">
                 Refer a brand
                 <ChevronRight className="h-3.5 w-3.5" />
               </span>
@@ -285,7 +275,7 @@ export default function WalletPage() {
             {SPEND_TARGETS.map(({ icon: Icon, label, cost, href, cta }) => (
               <Link key={href} href={href}>
                 <div
-                  className="flex items-center gap-3 rounded-xl border border-border p-3 hover-elevate cursor-pointer"
+                  className="flex items-center gap-3 rounded-inner border border-border p-3 hover-elevate cursor-pointer"
                   data-testid={`link-spend-${href.split("/").pop()}`}
                   title={cta}
                 >
@@ -309,8 +299,7 @@ export default function WalletPage() {
         <CardHeader>
           <CardTitle className="text-base">Token history</CardTitle>
           <CardDescription>
-            Every token earned and spent, oldest first. This record is append-only. Entries are never
-            edited or removed, and a correction appears as its own line.
+            Every token earned and spent, oldest first.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -325,15 +314,16 @@ export default function WalletPage() {
             </div>
           ) : entries.length === 0 ? (
             <div className="text-center py-12">
-              <Coins className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
+              <div className="mz-object-stage mx-auto mb-5" data-asset-zone>
+                <Asset3D icon="gift" size={104} />
+              </div>
               <h3 className="text-base font-semibold mb-1">No tokens yet</h3>
               <p className="text-sm text-muted-foreground max-w-md mx-auto">
-                Refer a brand, or be the first creator to tag one. When that brand pays for its first{" "}
-                {usdWhole(QUALIFYING_PLAN_PRICE)}/month subscription, {usdWhole(TOKEN_USD)} of credit
-                lands here.
+                Refer a brand, or be the first to tag one. Its first paid subscription puts{" "}
+                {usdWhole(TOKEN_USD)} of credit here.
               </p>
               <Link href="/creator/crm?refer=1">
-                <span className="inline-flex items-center gap-1 mt-4 text-sm font-medium text-primary hover:underline cursor-pointer" data-testid="link-refer-brand-empty">
+                <span className="tap-link inline-flex items-center gap-1 mt-4 text-sm font-medium text-primary hover:underline cursor-pointer" data-testid="link-refer-brand-empty">
                   Refer a brand
                   <ChevronRight className="h-3.5 w-3.5" />
                 </span>
@@ -352,7 +342,7 @@ export default function WalletPage() {
         <CardHeader>
           <CardTitle className="text-base">Terms &amp; conditions</CardTitle>
           <CardDescription>
-            How tokens work, in full. {NOT_CASH_STATEMENT}
+            How tokens work, in full.
           </CardDescription>
         </CardHeader>
         <CardContent>

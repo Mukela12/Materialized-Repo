@@ -131,7 +131,7 @@ export default function Dashboard() {
     <div className="space-y-6 pb-24 md:pb-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">{todayLabel()}</p>
+          <p className="text-sm text-muted-foreground">{todayLabel()}</p>
           <h1 className="mt-1 text-2xl md:text-3xl font-bold tracking-tight">{greeting(currentUser?.displayName)}</h1>
         </div>
         <Button 

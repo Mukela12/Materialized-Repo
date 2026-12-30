@@ -51,10 +51,10 @@ function PassBadge({ pass, activateBy, testid }: { pass: Pass; activateBy: strin
 
 function Stat({ label, value, sub }: { label: string; value: number; sub?: string }) {
   return (
-    <div className="min-w-0 rounded-lg border p-2.5 sm:p-3">
-      <p className="truncate text-[10px] sm:text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className="text-lg sm:text-xl font-semibold tabular-nums leading-tight">{value}</p>
-      {sub && <p className="truncate text-[10px] sm:text-[11px] text-muted-foreground">{sub}</p>}
+    <div className="min-w-0 rounded-inner border p-2.5 sm:p-3">
+      <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="mz-figure text-lg sm:text-xl leading-tight">{value}</p>
+      {sub && <p className="truncate text-[11px] sm:text-[11px] text-muted-foreground">{sub}</p>}
     </div>
   );
 }
@@ -98,8 +98,8 @@ export function ParisClaims() {
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-lg"><Users className="h-4 w-4" /> Paris Creator Week sign-ups</CardTitle>
         <CardDescription>
-          Everyone who claimed passes on the Paris Creator Week page: a pass for them and one for a friend. A pass shows as
-          joined once someone signs up with it. Passes must be used within 14 days of the claim, then give 30 days free.
+          Passes claimed on the Paris Creator Week page: one for the person, one for a friend. Each must be used within
+          14 days, then gives 30 days free.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -184,11 +184,11 @@ export function ParisClaims() {
                       <p className="truncate text-xs text-muted-foreground">{c.email} · {PLATFORM[c.platform] ?? c.platform}</p>
                       <div className="grid grid-cols-2 gap-2">
                         <div className="min-w-0 rounded-md bg-muted/50 p-2">
-                          <p className="text-[10px] text-muted-foreground">Their pass</p>
+                          <p className="text-[11px] text-muted-foreground">Their pass</p>
                           <PassBadge pass={c.creator} activateBy={c.activateBy} />
                         </div>
                         <div className="min-w-0 rounded-md bg-muted/50 p-2">
-                          <p className="truncate text-[10px] text-muted-foreground">Friend @{c.friendHandle}</p>
+                          <p className="truncate text-[11px] text-muted-foreground">Friend @{c.friendHandle}</p>
                           <PassBadge pass={c.friend} activateBy={c.activateBy} />
                         </div>
                       </div>

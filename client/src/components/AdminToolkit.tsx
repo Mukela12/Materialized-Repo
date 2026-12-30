@@ -90,7 +90,7 @@ export function ImageField({ label, value, onChange, testId, hint }: { label: st
     }
   };
   return (
-    <Field label={label} hint={hint ?? "JPG, PNG, WebP or GIF up to 10 MB. A wide image (16:9) fits the card best."}>
+    <Field label={label} hint={hint ?? "JPG, PNG, WebP or GIF, up to 10 MB. 16:9 fits best."}>
       <div className="flex items-start gap-3">
         <div className="relative aspect-video w-32 shrink-0 overflow-hidden rounded-md border bg-muted">
           {value ? <img src={value} alt="" className="h-full w-full object-cover" data-testid={`img-${testId}`} />
@@ -162,7 +162,7 @@ function ToolEditor({ i, tool, set }: { i: number; tool: ToolCard; set: (t: Tool
         </Field>
         <div className="sm:col-span-2">
           <ImageField label="Card image (optional)" value={tool.posterUrl} onChange={(url) => set({ ...tool, posterUrl: url })} testId={`tool-${i}`}
-            hint="Shows at the top of the card, and as the cover before the video plays. JPG, PNG, WebP or GIF up to 10 MB; 16:9 fits best." />
+            hint="The card's top image and the video's cover. Up to 10 MB; 16:9 fits best." />
         </div>
         <div className="sm:col-span-2"><HoverField value={tool.hoverText} onChange={(v) => set({ ...tool, hoverText: v })} testId={`tool-${i}`} /></div>
       </CardContent>
@@ -210,7 +210,7 @@ export function AdminToolkit() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-lg font-semibold tracking-tight">Creator homepage</h2>
-          <p className="text-sm text-muted-foreground">The Creator Toolkit every creator sees under their numbers: an announcement bar, two partner tools, the Creator Challenge and the Film Awards.</p>
+          <p className="text-sm text-muted-foreground">What every creator sees under their numbers.</p>
         </div>
         <Button className="gap-2 rounded-full" onClick={doSave} disabled={save.isPending || uploading > 0} data-testid="button-save-toolkit">
           <Save className="h-4 w-4" />{save.isPending ? "Saving…" : uploading > 0 ? "Uploading…" : "Save homepage"}
@@ -260,8 +260,8 @@ export function AdminToolkit() {
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
           <p>
-            When locked, creators see each tool with a lock and unlock all of them for ${TOOLKIT_UNLOCK_OFFER.priceUsd} a month by card, or {TOOLKIT_UNLOCK_OFFER.tokens} token for {TOOLKIT_UNLOCK_OFFER.tokenDays} days.
-            Accounts on a paid plan and admins have them already. The Creator Challenge and the Film Awards are never locked.
+            Locked tools cost creators ${TOOLKIT_UNLOCK_OFFER.priceUsd} a month by card, or {TOOLKIT_UNLOCK_OFFER.tokens} token for {TOOLKIT_UNLOCK_OFFER.tokenDays} days.
+            Paid plans and admins have them already. The Creator Challenge and the Film Awards are never locked.
           </p>
           {r?.unlocks && (
             <p className="text-foreground" data-testid="text-unlock-report">
@@ -306,7 +306,7 @@ export function AdminToolkit() {
             </Field>
             <div className="sm:col-span-2">
               <ImageField label="Cover image (optional)" value={aw.posterUrl} onChange={(url) => setDraft({ ...draft, awards: { ...aw, posterUrl: url } })} testId="awards"
-                hint="Shows beside the text, or before the background video loads. JPG, PNG, WebP or GIF up to 10 MB." />
+                hint="Shows beside the text, or until the video loads. Up to 10 MB." />
             </div>
             <div className="sm:col-span-2">
               <Field label="Highlights, one per line (up to 6)">

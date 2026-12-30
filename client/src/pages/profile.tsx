@@ -183,7 +183,6 @@ export default function ProfilePage() {
         <UserCircle className="h-8 w-8 text-primary" />
         <div>
           <h1 className="text-2xl font-bold text-[#43484D] dark:text-white">Personal Details</h1>
-          <p className="text-muted-foreground">Manage your profile information</p>
         </div>
       </div>
 
@@ -194,9 +193,6 @@ export default function ProfilePage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Profile Media</CardTitle>
-            <CardDescription>
-              Upload a profile photo or video from your computer
-            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
 
@@ -242,7 +238,7 @@ export default function ProfilePage() {
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={onDrop}
                 onClick={() => fileInputRef.current?.click()}
-                className={`relative border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all select-none ${
+                className={`relative border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition select-none ${
                   isDragging
                     ? "border-primary bg-primary/5 scale-[1.01]"
                     : "border-border hover:border-primary/50 hover:bg-muted/30"
@@ -375,8 +371,7 @@ export default function ProfilePage() {
             </div>
             {user?.role !== "brand" && (
               <p className="text-xs text-muted-foreground mt-1">
-                Used when you tag a brand. Their PR contact sees the handle
-                rather than a display name, so they can look you up.
+                Shown to a brand's PR contact when you tag them.
               </p>
             )}
             {form.formState.errors.instagramHandle && (

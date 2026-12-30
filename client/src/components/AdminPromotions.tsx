@@ -72,9 +72,8 @@ export function AdminPromotions() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg"><Trophy className="h-4 w-4" /> Partner promotions</CardTitle>
         <CardDescription>
-          A cash prize for the most engaged shoppable video, open only to one partner's creators. Creators see an Enter the
-          promotion box when they publish while entries are open. It is valid once the minimum number of the partner's creators
-          are active. MTRLZD pays the prize.
+          A cash prize for the most engaged shoppable video among one partner's creators. Valid once enough of them are
+          active. MTRLZD pays the prize.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">

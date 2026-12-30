@@ -8,7 +8,7 @@
  */
 import { useEffect } from "react";
 import { Link } from "wouter";
-import materializedLogo from "@assets/MTRLZD_Logo_white_transparent.png";
+import materializedLogo from "@/assets/mtrlzd-logo-white.webp";
 
 interface LegalPageProps {
   title: string;
@@ -82,7 +82,7 @@ export function LegalPage({
         <div className="mt-6 text-center">
           <Link
             href="/"
-            className="text-sm text-white/40 hover:text-white transition-colors"
+            className="tap-link text-sm text-white/40 hover:text-white transition-colors"
             data-testid={`link-${testIdPrefix}-back-home`}
           >
             &larr; Back to home

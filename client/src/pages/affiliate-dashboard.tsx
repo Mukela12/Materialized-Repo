@@ -75,7 +75,7 @@ export default function AffiliateDashboard() {
     <div className="space-y-6 pb-24 md:pb-6">
       
       <div>
-        <p className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">{todayLabel()}</p>
+        <p className="text-sm text-muted-foreground">{todayLabel()}</p>
         <h1 className="mt-1 text-2xl md:text-3xl font-bold tracking-tight" data-testid="text-welcome">
           {greeting(currentUser?.displayName)}
         </h1>
@@ -121,7 +121,7 @@ export default function AffiliateDashboard() {
                 {campaigns.slice(0, 3).map((campaign) => (
                   <div
                     key={campaign.id}
-                    className="flex items-center justify-between p-3 rounded-lg bg-muted/50"
+                    className="flex items-center justify-between p-3 rounded-inner bg-muted/50"
                     data-testid={`campaign-item-${campaign.id}`}
                   >
                     <div className="flex items-center gap-3">
@@ -168,7 +168,7 @@ export default function AffiliateDashboard() {
                 {libraryItems.slice(0, 3).map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between p-3 rounded-lg bg-muted/50"
+                    className="flex items-center justify-between p-3 rounded-inner bg-muted/50"
                     data-testid={`library-item-${item.id}`}
                   >
                     {/* /api/library sends the video nested, so the old top-level

@@ -82,7 +82,7 @@ export function CommandPalette({ groups }: { groups: NavGroup[] }) {
       >
         <Search className="h-4 w-4" />
         <span className="hidden sm:inline">Search pages…</span>
-        <kbd className="pointer-events-none ml-auto hidden select-none rounded border bg-muted px-1.5 font-mono text-[10px] font-medium sm:inline-flex">
+        <kbd className="pointer-events-none ml-auto hidden select-none rounded border bg-muted px-1.5 font-mono text-[11px] font-medium sm:inline-flex">
           {isMac ? "⌘" : "Ctrl"} K
         </kbd>
       </Button>

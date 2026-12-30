@@ -101,9 +101,6 @@ export default function AffiliateCampaigns() {
         <h1 className="text-2xl md:text-3xl font-bold tracking-tight" data-testid="text-page-title">
           My Campaigns
         </h1>
-        <p className="text-muted-foreground">
-          Manage your video campaigns and track performance
-        </p>
       </div>
 
       <div className="grid grid-cols-3 gap-2 md:gap-4">
@@ -113,7 +110,7 @@ export default function AffiliateCampaigns() {
             <DollarSign className="hidden md:block w-4 h-4 text-primary" />
           </CardHeader>
           <CardContent className="p-3 pt-0 md:p-6 md:pt-0">
-            <div className="text-lg md:text-2xl font-bold tabular-nums" data-testid="text-total-earnings">
+            <div className="mz-figure text-lg md:text-2xl" data-testid="text-total-earnings">
               ${totalEarnings.toFixed(2)}
             </div>
             <p className="hidden md:block text-xs text-muted-foreground">From all campaigns</p>
@@ -126,7 +123,7 @@ export default function AffiliateCampaigns() {
             <MousePointerClick className="hidden md:block w-4 h-4 text-muted-foreground" />
           </CardHeader>
           <CardContent className="p-3 pt-0 md:p-6 md:pt-0">
-            <div className="text-lg md:text-2xl font-bold tabular-nums" data-testid="text-total-clicks">
+            <div className="mz-figure text-lg md:text-2xl" data-testid="text-total-clicks">
               {totalClicks.toLocaleString()}
             </div>
             <p className="hidden md:block text-xs text-muted-foreground">Across all campaigns</p>
@@ -139,7 +136,7 @@ export default function AffiliateCampaigns() {
             <CheckCircle2 className="hidden md:block w-4 h-4 text-chart-2" />
           </CardHeader>
           <CardContent className="p-3 pt-0 md:p-6 md:pt-0">
-            <div className="text-lg md:text-2xl font-bold tabular-nums" data-testid="text-total-conversions">
+            <div className="mz-figure text-lg md:text-2xl" data-testid="text-total-conversions">
               {totalConversions.toLocaleString()}
             </div>
             <p className="hidden md:block text-xs text-muted-foreground">Successful purchases</p>
@@ -164,6 +161,7 @@ export default function AffiliateCampaigns() {
       ) : campaigns.length === 0 ? (
         <EmptyState
           icon={Video}
+          object="video-camera"
           title="No active campaigns"
           description="License a video from the Global Library and every sale it drives earns you a commission."
           action={{ label: "Browse the library", href: "/affiliate/library" }}
@@ -242,19 +240,19 @@ export default function AffiliateCampaigns() {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div>
                     <p className="text-sm text-muted-foreground">Clicks</p>
-                    <p className="text-xl font-semibold">{campaign.totalClicks}</p>
+                    <p className="mz-figure text-xl">{campaign.totalClicks}</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Conversions</p>
-                    <p className="text-xl font-semibold">{campaign.totalConversions}</p>
+                    <p className="mz-figure text-xl">{campaign.totalConversions}</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Revenue</p>
-                    <p className="text-xl font-semibold">${campaign.totalRevenue}</p>
+                    <p className="mz-figure text-xl">${campaign.totalRevenue}</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Earnings</p>
-                    <p className="text-xl font-semibold text-primary">${campaign.totalEarnings}</p>
+                    <p className="mz-figure text-xl text-primary">${campaign.totalEarnings}</p>
                   </div>
                 </div>
 

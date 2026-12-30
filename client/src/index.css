@@ -114,6 +114,8 @@
   --font-mono: 'Geist Mono Variable', ui-monospace, Menlo, monospace;
   --font-heading: 'Aileron', sans-serif;
   --font-accent: 'Lekton', monospace;
+  /* Figures: the number a card exists to show. Narrow and heavy, so a long amount fits a small card and still leads it. */
+  --font-figure: 'Archivo Variable', 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   /* CTA = the accent blue, matching --primary and the landing page (#1351aa).
      Was 141 22% 25%, i.e. the green #314d3b. Every default Button uses bg-cta,
      so that single token made every primary action in the app green — which is
@@ -419,14 +421,69 @@
  * checkboxes, radios, tabs, menu items) are excluded.
  */
 @media (pointer: coarse) {
-  main button:not([role="switch"]):not([role="checkbox"]):not([role="radio"]):not([role="tab"]):not([role="slider"]):not([data-radix-collection-item]),
-  main [role="button"] {
+  :is(main, .mz-touch, [role="dialog"]) button:not([role="switch"]):not([role="checkbox"]):not([role="radio"]):not([role="tab"]):not([role="slider"]):not([data-radix-collection-item]),
+  :is(main, .mz-touch, [role="dialog"]) [role="button"] {
     min-height: 2.25rem;
   }
-  main button:has(> svg:only-child):not([role="switch"]):not([role="checkbox"]):not([data-radix-collection-item]) {
-    min-width: 2.5rem;
-    min-height: 2.5rem;
+  :is(main, .mz-touch, [role="dialog"]) button:has(> svg:only-child):not([role="switch"]):not([role="checkbox"]):not([data-radix-collection-item]) {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
   }
+}
+
+/*
+ * Phone pass, 29 Dec 2026. A crawl of all 70 screens with a touch pointer
+ * emulated found the rules above never reached Admin (it is not inside
+ * <main>) or dialogs, and that fields and the main buttons stopped at 36px.
+ *
+ * 1. Fields, selects and default-size buttons are 44px on a touch screen,
+ *    the size the design kit and Apple's guidelines ask for. Small buttons,
+ *    chips and tabs keep 36px: at 44 they read as heavy (tried, 29 Dec).
+ * 2. A field's text is 16px on a touch screen. Below that an iPhone zooms the
+ *    page when the field takes focus and does not zoom back; 12px fields in
+ *    Admin and 14px fields on tablets did this. With that fixed, the viewport
+ *    no longer forbids zooming (index.html).
+ * 3. Tick boxes, switches and radios keep their size and take a 44px tap
+ *    area around them. .tap-link does the same for a line of link text.
+ * 4. The sidebar's rows and its toggle, 32 and 28px on a tablet, are 40px.
+ */
+@media (pointer: coarse) {
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]),
+    select, button[role="combobox"]
+  ) { min-height: 2.75rem; }
+  :is(main, .mz-touch, [role="dialog"]) button.min-h-10 { min-height: 2.75rem; }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select { font-size: 16px !important; }
+
+  :where([role="checkbox"], [role="switch"], [role="radio"], .tap-link) { position: relative; }
+  :where([role="checkbox"], [role="switch"], [role="radio"])::after {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    width: max(100%, 2.75rem); height: max(100%, 2.75rem); transform: translate(-50%, -50%);
+  }
+  .tap-link::after { content: ""; position: absolute; inset: -12px -8px; }
+  /* Footer links are a line of small type (policies, portals, socials). */
+  :where(footer a) { position: relative; }
+  footer a::after { content: ""; position: absolute; inset: -12px -5px; }
+
+  [data-sidebar="menu-button"] { min-height: 2.5rem; }
+  /* The collapsed rail hides its group labels but leaves them lying over the
+     row above, where they swallowed taps on its lower edge. */
+  [data-collapsible="icon"] [data-sidebar="group-label"] { pointer-events: none; }
+  [data-sidebar="trigger"] { min-width: 2.5rem; min-height: 2.5rem; }
+}
+
+/*
+ * What a browser adds to a tap that an app does not: the grey flash, the wait
+ * for a second tap before acting, and selecting a button's label on a long
+ * press. With the flash gone a control needs its own pressed state, so one
+ * that has none dims while a finger is on it.
+ */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+button, a, label, summary, [role="button"], [role="tab"] { touch-action: manipulation; }
+button, [role="button"], [role="tab"] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media (pointer: coarse) {
+  :where(main, .mz-touch) :where(button, a[href], [role="button"]):active { opacity: .78; }
 }
 
 /*
@@ -968,3 +1025,130 @@ input[type="checkbox"]:disabled { opacity: 0.5; cursor: not-allowed; }
   /* The title keeps its line, so the first labelled fact starts the next one. */
   table.mz-stack-lg tbody td.mz-stack-title { flex: 1 1 70%; }
 }
+
+/* Three figures in one row on a phone (Token Wallet). Display-only tiles sit
+   side by side so the screen's height goes to what people act on. */
+@media (max-width: 767.98px) {
+  .mz-stat-row .stat-card__body { padding: 14px 12px 13px !important; }
+  .mz-stat-row .stat-card__icon { display: none; }
+  .mz-stat-row .stat-card__label { font-size: 11.5px; line-height: 1.25; white-space: normal; }
+  /* Room for a two-line label, so the three figures share a baseline. */
+  .mz-stat-row .stat-card__head { min-height: 29px; align-items: flex-start; }
+  .mz-stat-row .stat-card__value { font-size: 1.0625rem; letter-spacing: -0.01em; }
+  .mz-stat-row .stat-card__meta { font-size: 11px; line-height: 1.3; -webkit-line-clamp: 3; }
+}
+
+/*
+ * Asset3D (components/ui/asset-3d.tsx): a rendered object with a ground
+ * shadow, so it sits on its card instead of looking pasted. From the
+ * component library, kit section 7.
+ */
+@keyframes ui-asset-float { from { transform: translate3d(0, 2%, 0); } to { transform: translate3d(0, -4%, 0); } }
+@keyframes ui-asset-ground { from { transform: scale(1); opacity: 1; } to { transform: scale(0.86); opacity: 0.7; } }
+@keyframes ui-asset-swell { 0% { transform: scale(1); } 40% { transform: scale(1.07); } 100% { transform: scale(1); } }
+.ui-asset { position: relative; display: inline-block; flex: none; user-select: none; -webkit-user-select: none; }
+.ui-asset-ground {
+  position: absolute; left: 14%; right: 14%; bottom: 1%; height: 13%;
+  background: radial-gradient(closest-side, hsl(var(--asset-shadow, 30 30% 6%) / 0.5), transparent);
+  filter: blur(3px);
+  transition: opacity 300ms ease;
+}
+.ui-asset-tilt { position: absolute; inset: 0; }
+/* Tripled class: this has to outrank the animation shorthands below, which reset play-state. */
+.ui-asset.ui-asset.ui-asset[data-away="true"] .ui-asset-floater, .ui-asset.ui-asset.ui-asset[data-away="true"] .ui-asset-ground { animation-play-state: paused; }
+.ui-asset-body { position: absolute; inset: 0; transition: filter 320ms ease, opacity 320ms ease; }
+.ui-asset-body > img, .ui-asset-body > svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+.ui-asset[data-off="true"] .ui-asset-body { filter: saturate(0.15) brightness(0.9); opacity: 0.72; }
+.ui-asset[data-off="true"] .ui-asset-ground { opacity: 0.5; }
+.ui-asset[data-swell="true"] .ui-asset-body { animation: ui-asset-swell 420ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: no-preference) {
+  .ui-asset[data-float="true"]:not([data-off="true"]) .ui-asset-floater { animation: ui-asset-float 4.6s ease-in-out infinite alternate; animation-delay: var(--asset-delay, 0s); }
+  .ui-asset[data-float="true"]:not([data-off="true"]) .ui-asset-ground { animation: ui-asset-ground 4.6s ease-in-out infinite alternate; animation-delay: var(--asset-delay, 0s); }
+}
+.ui-asset-floater { position: absolute; inset: 0; }
+
+/* Where an empty page's object stands. */
+.mz-object-stage {
+  /* The object stands on the page itself: no disc, only a ground glow in the brand blue,
+     which also lifts a charcoal object off a dark card. */
+  --asset-shadow: 214 85% 48%;
+  position: relative; display: grid; place-items: end center;
+  width: 112px; height: 112px;
+}
+.light .mz-object-stage, :root:not(.dark) .mz-object-stage { --asset-shadow: 214 60% 22%; }
+.mz-object-stage .ui-asset { margin-bottom: 4px; }
+
+/*
+ * Type by job (29 Dec 2026). Headings are Aileron, the brand face. Reading text
+ * and controls are Geist. A figure, the one number a card exists to show, is
+ * Archivo set narrow and heavy in the text colour: it is found first, a long
+ * amount still fits a phone card, and colour is left free to mean something
+ * (green up, red down, a metric's own hue only in its bar).
+ */
+.mz-figure, .stat-card__value {
+  font-family: var(--font-figure);
+  font-stretch: 86%;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  line-height: 1.1;
+}
+
+/* The change against the period before. */
+.mz-delta {
+  display: inline-flex; flex: none; align-items: center; gap: 1px;
+  padding: 2px 6px 2px 4px; border-radius: 9999px;
+  font: 600 11px/1.35 var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap;
+  color: hsl(var(--muted-foreground)); background: hsl(var(--foreground) / 0.06);
+}
+.mz-delta:not(.mz-delta--arrow) { padding-left: 6px; }
+.mz-delta--up { color: #047857; background: rgb(16 185 129 / 0.12); }
+.mz-delta--down { color: #b91c1c; background: rgb(239 68 68 / 0.1); }
+.dark .mz-delta--up { color: #6ee7b7; background: rgb(52 211 153 / 0.14); }
+.dark .mz-delta--down { color: #fca5a5; background: rgb(248 113 113 / 0.14); }
+
+/* Now against before: the bar is this period, the tick is the one before. */
+@keyframes mz-grow { from { transform: scaleX(0); } }
+.mz-bullet { position: relative; display: block; flex: 1 1 auto; min-width: 24px; height: 4px; border-radius: 9999px; background: hsl(var(--foreground) / 0.09); }
+.mz-bullet > i { position: absolute; inset: 0 auto 0 0; min-width: 4px; max-width: 100%; border-radius: inherit; background: var(--tl, hsl(var(--primary))); transform-origin: left; animation: mz-grow 600ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.dark .mz-bullet > i { background: var(--td, hsl(var(--primary))); }
+.mz-bullet > b { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: hsl(var(--foreground) / 0.5); }
+
+/* A value per day as a line, in the metric's own colour. */
+.mz-trend { display: block; flex: 1 1 auto; min-width: 24px; height: 26px; overflow: visible; }
+.mz-trend path { stroke: var(--tl, hsl(var(--primary))); }
+.dark .mz-trend path { stroke: var(--td, hsl(var(--primary))); }
+.mz-metric__change { min-height: 26px; }
+
+/* A whole and its parts on one line. */
+.mz-split { display: flex; gap: 3px; height: 10px; border-radius: 9999px; overflow: hidden; background: hsl(var(--foreground) / 0.09); }
+.mz-split > i { min-width: 6px; border-radius: 3px; transform-origin: left; animation: mz-grow 600ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.mz-split > i:first-child { border-radius: 9999px 3px 3px 9999px; }
+.mz-split > i:last-child { border-radius: 3px 9999px 9999px 3px; }
+.mz-split > i:only-child { border-radius: 9999px; }
+
+/* A metric's card answers the pointer with its own colour on the border, and nothing else moves. */
+.mz-metric { transition: border-color 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .mz-metric:hover { border-color: color-mix(in srgb, var(--tl) 55%, transparent); }
+  .dark .mz-metric:hover { border-color: color-mix(in srgb, var(--td) 55%, transparent); }
+}
+
+/*
+ * The figures after the first four. From 640px they are cards in the same
+ * grid. On a phone they are rows in one card (label, figure, change): eight
+ * more two-column cards were four more screens of scrolling.
+ */
+.mz-metric-list { display: contents; }
+@media (max-width: 639.98px) {
+  .mz-metric-list { display: block; grid-column: 1 / -1; border: 1px solid hsl(var(--border)); border-radius: 30px; background: hsl(var(--card)); padding: 6px 0; }
+  .mz-metric-list > .mz-metric { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .mz-metric-list > .mz-metric + .mz-metric { border-top: 1px solid hsl(var(--border) / 0.7); }
+  .mz-metric-list .mz-metric__body { display: grid; grid-template-columns: minmax(0, 1fr) auto 3.5rem; align-items: center; column-gap: 10px; padding: 11px 16px; }
+  .mz-metric-list .mz-metric__value { margin: 0; font-size: 1.0625rem; }
+  .mz-metric-list .mz-metric__change { display: contents; }
+  .mz-metric-list .mz-metric__change { min-height: 0; }
+  .mz-metric-list .mz-metric__change .mz-bullet, .mz-metric-list .mz-metric__change .mz-trend, .mz-metric-list .mz-metric__hint { display: none; }
+  .mz-metric-list .mz-delta { justify-self: end; }
+}
+@media (prefers-reduced-motion: reduce) { .mz-bullet > i, .mz-split > i { animation: none; } }

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import materializedLogo from "@assets/MTRLZD_Logo_white_transparent.png";
+import materializedLogo from "@/assets/mtrlzd-logo-white.webp";
 import { Eye, EyeOff } from "lucide-react";
 
 const schema = z
@@ -79,7 +79,7 @@ export default function ResetPassword() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#202120] px-4">
+    <div className="mz-touch min-h-screen flex flex-col items-center justify-center bg-[#202120] px-4">
       <div className="w-full max-w-sm">
         <div className="flex justify-center mb-8">
           <img src={materializedLogo} alt="Materialized" style={{ height: 40, width: "auto" }} />

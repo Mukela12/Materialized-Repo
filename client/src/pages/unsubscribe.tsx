@@ -9,7 +9,7 @@ import { useState } from "react";
 import { useParams, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import materializedLogo from "@assets/MTRLZD_Logo_white_transparent.png";
+import materializedLogo from "@/assets/mtrlzd-logo-white.webp";
 
 export default function Unsubscribe() {
   const { token } = useParams<{ token: string }>();

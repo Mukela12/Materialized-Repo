@@ -13,13 +13,11 @@ import { Label } from "@/components/ui/label";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import starIcon from "@assets/Materialized_Star_icon_1773416195409.png";
-import chromeBlobIcon from "@assets/2Iconography_Icons_1773417096477.png";
-import bagCartImage from "@assets/bag_cart_1773417992382.png";
-import celineBagImage from "@assets/celine_bag_1773420370038.png";
-import iphoneFrameTransparent from "@assets/iphone_frame_transparent.png";
-import tabletFrameTransparent from "@assets/tablet_frame_transparent.png";
-import chromeTabletFrame from "@/assets/chrome_tablet_frame_no_bg.png";
+import chromeBlobIcon from "@/assets/chrome-blob.webp";
+import bagCartImage from "@/assets/bag-cart.webp";
+import iphoneFrameTransparent from "@/assets/iphone-frame.webp";
+import tabletFrameTransparent from "@/assets/tablet-frame.webp";
+import chromeTabletFrame from "@/assets/chrome-tablet-frame.webp";
 import { Play, ChevronDown, Users, DollarSign, TrendingUp, ShoppingBag, Star, Smartphone, Monitor, Video, Volume2, VolumeX, CircleUserRound, Check } from "lucide-react";
 import { DemoPopup } from "@/components/DemoPopup";
 import { MarketplaceDemoSection } from "@/components/MarketplaceDemoSection";
@@ -28,7 +26,7 @@ import { SiInstagram, SiLinkedin } from "react-icons/si";
 const heroVideo = videoDeliveryUrl("https://vz-97d498f7-34a.b-cdn.net/9fb237db-48fe-42c2-91f5-8ef4190e8794/play_480p.mp4", "player");
 const discoveryPacksVideo = videoDeliveryUrl("https://vz-97d498f7-34a.b-cdn.net/88196ee2-d8ae-43e0-a76a-16ae04148bf9/play_720p.mp4", "player");
 const verticalDemoVideo = videoDeliveryUrl("https://vz-97d498f7-34a.b-cdn.net/35ef5d21-d027-4615-8c4f-9fff401d1ed6/play_480p.mp4", "player");
-import materializedLogo from "@assets/MTRLZD_Logo_white_transparent.png";
+import materializedLogo from "@/assets/mtrlzd-logo-white.webp";
 
 const streetStyleVideo = videoDeliveryUrl("https://vz-97d498f7-34a.b-cdn.net/a58e3861-3f77-464a-b89e-930859ea2d3f/play_720p.mp4", "player");
 const mtrlzdVideoBanner = videoDeliveryUrl("https://vz-97d498f7-34a.b-cdn.net/4e454e42-7487-49e4-8b59-a78ff27bb074/play_720p.mp4", "player");
@@ -1227,7 +1225,7 @@ export default function Landing() {
                   {item}
                 </span>
                 <img
-                  src="/blob-divider.png"
+                  src="/blob-divider.webp"
                   alt=""
                   aria-hidden="true"
                   className={`shrink-0${i % 2 === 1 ? " blob-spin-ccw" : ""}`}

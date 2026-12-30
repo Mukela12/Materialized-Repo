@@ -158,7 +158,7 @@ export default function BrandDashboard() {
           four lines (UI review, 28 Dec 2026). */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">{todayLabel()}</p>
+          <p className="text-sm text-muted-foreground">{todayLabel()}</p>
           <h1 className="mt-1 text-2xl md:text-3xl font-bold tracking-tight">{greeting(currentUser?.displayName, new Date(), { fullName: true })}</h1>
         </div>
         {/* Import first, and on a phone on a row of its own: it is the thing
@@ -314,7 +314,7 @@ export default function BrandDashboard() {
                   {products.map((product) => (
                     <div 
                       key={product.id} 
-                      className="flex items-center gap-4 p-3 border rounded-lg"
+                      className="flex items-center gap-4 p-3 border rounded-inner"
                       data-testid={`product-item-${product.id}`}
                     >
                       {product.imageUrl && (

@@ -55,7 +55,7 @@ function GimberCard({ side }: { side: "bottom-right" | "bottom-left" }) {
                 }}
               >
                 <img
-                  src="/gimber-original.png"
+                  src="/gimber-original.webp"
                   alt="Gimber Original"
                   className="h-full object-contain"
                   style={{ mixBlendMode: "multiply" }}
@@ -121,7 +121,7 @@ function ForbúriCard() {
                 }}
               >
                 <img
-                  src="/forburi-solstice.png"
+                  src="/forburi-solstice.webp"
                   alt="Forbúri Solstice Set"
                   className="h-full w-full object-cover"
                   style={{ borderRadius: 10 }}

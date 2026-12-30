@@ -1,7 +1,7 @@
-import heartIcon from "@assets/WISHLIST_ICON_materialized_saas_1773416652092.png";
+import heartIcon from "@/assets/wishlist-heart-chrome.webp";
 // The same chrome heart tinted red, for a saved video (4 Nov 2026): the old
 // saved state only brightened the black heart, which barely read as "on".
-import heartIconSaved from "@/assets/wishlist-heart-red.png";
+import heartIconSaved from "@/assets/wishlist-heart-red.webp";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";

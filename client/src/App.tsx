@@ -1,5 +1,5 @@
 import { Switch, Route, Redirect, useLocation, Link } from "wouter";
-import materializedLogo from "@assets/MTRLZD_Logo_white_transparent.png";
+import materializedLogo from "@/assets/mtrlzd-logo-white.webp";
 import { queryClient } from "./lib/queryClient";
 import { usePageViews } from "./lib/activity";
 import { QueryClientProvider } from "@tanstack/react-query";

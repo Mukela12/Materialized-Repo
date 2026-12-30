@@ -7,6 +7,7 @@
  * repost by its creator, brands and publishers counted together (client,
  * 3 Nov 2026), so that is the default ranking. Fed by engagementReport.
  */
+import { HowItWorks } from "@/components/HowItWorks";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { RefreshCw, Trophy } from "lucide-react";
@@ -72,12 +73,14 @@ export function EngagementBySource() {
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-lg"><Trophy className="h-4 w-4" /> Most engaged videos</CardTitle>
         <CardDescription>
-          For the Most Engaged Video competition: every creator's videos ranked by the number of sales made through the video (not
-          their value), with every repost by its creator, tagged brands and publishers counted together, and where each creator
-          came from. Refunded sales don't count. The
-          Competition period counts 19 Nov to 18 Dec (New York time) and only videos posted on MTRLZD by 19 Nov. Click rate counts
-          once a video has {MIN_VIEWS_FOR_RATE}+ views.
+          Videos ranked by number of sales, for the Most Engaged Video competition.
         </CardDescription>
+        <HowItWorks testId="engagement-how">
+          <p>Sales are ranked by number, not value, and refunded sales don't count.</p>
+          <p>A video's reposts by its creator, tagged brands and publishers are counted together.</p>
+          <p>The Competition period counts 19 Nov to 18 Dec (New York time) and only videos posted on MTRLZD by 19 Nov.</p>
+          <p>Click rate shows once a video has {MIN_VIEWS_FOR_RATE}+ views.</p>
+        </HowItWorks>
         <div className="flex flex-wrap gap-2 pt-2">
           <Select value={days} onValueChange={setDays}>
             <SelectTrigger className="h-9 w-48" data-testid="engagement-period"><SelectValue /></SelectTrigger>
@@ -122,7 +125,7 @@ export function EngagementBySource() {
                   <button
                     key={s.name}
                     onClick={() => setSource(source === s.name ? "all" : s.name)}
-                    className={`text-left rounded-lg border p-2.5 transition-colors ${source === s.name ? "border-primary bg-primary/5" : "hover:bg-muted/40"}`}
+                    className={`text-left rounded-inner border p-2.5 transition-colors ${source === s.name ? "border-primary bg-primary/5" : "hover:bg-muted/40"}`}
                   >
                     <p className="text-xs font-medium truncate" title={s.name}>{s.name}</p>
                     <p className="text-[11px] text-muted-foreground tabular-nums mt-0.5">
@@ -138,13 +141,13 @@ export function EngagementBySource() {
                   <span className={`w-6 shrink-0 text-center text-sm font-semibold tabular-nums ${i < 3 ? "text-primary" : "text-muted-foreground"}`}>{i + 1}</span>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium leading-snug line-clamp-2">{r.title}</p>
-                    <div className="text-[11px] text-muted-foreground truncate">{r.creator} · <Badge variant="outline" className="px-1.5 py-0 text-[10px] font-normal">{r.source}</Badge></div>
+                    <div className="text-[11px] text-muted-foreground truncate">{r.creator} · <Badge variant="outline" className="px-1.5 py-0 text-[11px] font-normal">{r.source}</Badge></div>
                   </div>
                   <div className="grid grid-cols-[1.6fr_1fr_1fr_1fr] gap-1 text-center w-full pl-9 sm:pl-0 sm:w-80 sm:shrink-0">
                     {[["Sales", r.sales], ["Clicks", r.clicks], ["Views", r.views], ["Rate", r.views >= MIN_VIEWS_FOR_RATE ? `${r.ctr}%` : "–"]].map(([l, v]) => (
                       <div key={l as string} className={`min-w-0 rounded-md py-1 ${sort === (l === "Rate" ? "ctr" : String(l).toLowerCase()) ? "bg-primary/10" : "bg-muted/50"}`}>
                         <p className="truncate px-1 text-xs font-semibold tabular-nums">{v}</p>
-                        <p className="truncate px-1 text-[9px] text-muted-foreground">{l}</p>
+                        <p className="truncate px-1 text-[11px] text-muted-foreground">{l}</p>
                       </div>
                     ))}
                   </div>

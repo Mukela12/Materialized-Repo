@@ -148,9 +148,6 @@ export default function Help() {
     <div className="space-y-6 pb-24 md:pb-6">
       <div>
         <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Help Center</h1>
-        <p className="text-muted-foreground mt-1">
-          Find answers and get support for your video commerce journey
-        </p>
       </div>
 
       {/* Filters the FAQ list below. Previously this input had no value and no
@@ -225,7 +222,7 @@ export default function Help() {
           <div className="flex-1 text-center sm:text-left">
             <h3 className="font-semibold text-lg">Still need help?</h3>
             <p className="text-muted-foreground mt-1">
-              Can't find what you're looking for? Email us and we'll come back to you.
+              Email us and we'll come back to you.
             </p>
           </div>
           <Button className="rounded-full gap-2" asChild data-testid="button-contact-support">

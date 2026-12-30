@@ -41,8 +41,7 @@ export default function Referrals() {
         <div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">My Brand Partners</h1>
           <p className="text-muted-foreground mt-1">
-            Upload your video, tag a brand, and monetize it. Tag a brand and you earn
-            tokens and in-app credits when they subscribe.
+            The brands you have tagged or referred, and where each invitation stands.
           </p>
         </div>
         {/* ?refer=1 lands with the form already open — see the note in crm.tsx. */}
@@ -56,60 +55,59 @@ export default function Referrals() {
         </Button>
       </div>
 
-      <Card className="bg-gradient-to-r from-primary/10 to-chart-2/10 border-0">
+      <Card className="bg-primary/[0.06]">
         <CardContent className="p-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className="h-14 w-14 rounded-2xl bg-primary/20 flex items-center justify-center flex-shrink-0">
               <TrendingUp className="h-7 w-7 text-primary" />
             </div>
             <div className="flex-1">
-              <h3 className="font-semibold text-lg">Grow the Network, Earn Rewards</h3>
+              <h3 className="font-semibold text-lg">Earn when your brands subscribe</h3>
               <p className="text-muted-foreground mt-1">
-                Every brand you refer that joins the platform earns you bonus commissions on their products. 
-                Help us build the biggest video commerce ecosystem.
+                5% of the brand's subscription, paid by MTRLZD, and 1 token on its first payment.
               </p>
             </div>
-            <Badge variant="secondary" className="text-lg px-4 py-2 bg-primary text-primary-foreground">
-              +5% Bonus
+            <Badge variant="outline" className="shrink-0 px-3 py-1 text-sm font-semibold">
+              5% bonus
             </Badge>
           </div>
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-4 gap-2 sm:gap-4">
         <Card>
-          <CardContent className="p-4 text-center">
-            <div className="h-10 w-10 mx-auto rounded-lg bg-yellow-500/10 flex items-center justify-center mb-2">
+          <CardContent className="px-1 py-3 text-center sm:p-4">
+            <div className="hidden h-10 w-10 mx-auto rounded-lg bg-yellow-500/10 items-center justify-center mb-2 sm:flex">
               <Clock className="h-5 w-5 text-yellow-600" />
             </div>
-            <p className="text-2xl font-bold">{statusCounts.pending}</p>
+            <p className="mz-figure text-xl sm:text-2xl">{statusCounts.pending}</p>
             <p className="text-xs text-muted-foreground">Pending</p>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4 text-center">
-            <div className="h-10 w-10 mx-auto rounded-lg bg-blue-500/10 flex items-center justify-center mb-2">
+          <CardContent className="px-1 py-3 text-center sm:p-4">
+            <div className="hidden h-10 w-10 mx-auto rounded-lg bg-blue-500/10 items-center justify-center mb-2 sm:flex">
               <Send className="h-5 w-5 text-blue-600" />
             </div>
-            <p className="text-2xl font-bold">{statusCounts.sent}</p>
+            <p className="mz-figure text-xl sm:text-2xl">{statusCounts.sent}</p>
             <p className="text-xs text-muted-foreground">Sent</p>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4 text-center">
-            <div className="h-10 w-10 mx-auto rounded-lg bg-green-500/10 flex items-center justify-center mb-2">
+          <CardContent className="px-1 py-3 text-center sm:p-4">
+            <div className="hidden h-10 w-10 mx-auto rounded-lg bg-green-500/10 items-center justify-center mb-2 sm:flex">
               <CheckCircle className="h-5 w-5 text-green-600" />
             </div>
-            <p className="text-2xl font-bold">{statusCounts.accepted}</p>
+            <p className="mz-figure text-xl sm:text-2xl">{statusCounts.accepted}</p>
             <p className="text-xs text-muted-foreground">Accepted</p>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4 text-center">
-            <div className="h-10 w-10 mx-auto rounded-lg bg-red-500/10 flex items-center justify-center mb-2">
+          <CardContent className="px-1 py-3 text-center sm:p-4">
+            <div className="hidden h-10 w-10 mx-auto rounded-lg bg-red-500/10 items-center justify-center mb-2 sm:flex">
               <XCircle className="h-5 w-5 text-red-600" />
             </div>
-            <p className="text-2xl font-bold">{statusCounts.declined}</p>
+            <p className="mz-figure text-xl sm:text-2xl">{statusCounts.declined}</p>
             <p className="text-xs text-muted-foreground">Declined</p>
           </CardContent>
         </Card>

@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -97,9 +97,6 @@ export default function AffiliateSettings() {
         <h1 className="text-2xl md:text-3xl font-bold tracking-tight" data-testid="text-page-title">
           Payout Settings
         </h1>
-        <p className="text-muted-foreground">
-          Manage your payout account and payment preferences
-        </p>
       </div>
 
       {isLoading ? (
@@ -123,9 +120,6 @@ export default function AffiliateSettings() {
                   <Wallet className="w-5 h-5" />
                   Account Overview
                 </CardTitle>
-                <CardDescription>
-                  Your affiliate account details
-                </CardDescription>
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -149,9 +143,6 @@ export default function AffiliateSettings() {
                   <Building2 className="w-5 h-5" />
                   Payout Account
                 </CardTitle>
-                <CardDescription>
-                  Connect your bank account to receive affiliate commissions
-                </CardDescription>
               </div>
               {stripeStatus?.onboarded ? (
                 <Badge className="bg-chart-2 text-white">
@@ -173,8 +164,7 @@ export default function AffiliateSettings() {
                     <div>
                       <p className="font-medium">Set Up Payouts</p>
                       <p className="text-sm text-muted-foreground mt-1">
-                        Connect your bank account through Stripe to receive automatic payouts 
-                        when you earn commissions. This is a one-time setup.
+                        Connect your bank through Stripe, once, to be paid your commissions.
                       </p>
                     </div>
                   </div>
@@ -233,9 +223,6 @@ export default function AffiliateSettings() {
                 <CreditCard className="w-5 h-5" />
                 Payout Schedule
               </CardTitle>
-              <CardDescription>
-                How and when you receive your earnings
-              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -268,8 +255,7 @@ export default function AffiliateSettings() {
               </div>
               <Separator />
               <div className="text-sm text-muted-foreground">
-                All payouts are processed securely through Stripe. Standard bank processing 
-                times apply (typically 2-5 business days).
+                Paid through Stripe. Banks usually take 2 to 5 business days.
               </div>
             </CardContent>
           </Card>

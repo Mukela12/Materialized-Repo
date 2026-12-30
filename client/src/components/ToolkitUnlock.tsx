@@ -148,7 +148,7 @@ export function UnlockDialog({ open, onOpenChange, offer, access }: {
   });
 
   const busy = card.isPending || token.isPending;
-  const option = "group/opt flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition-[transform,background-color,border-color,box-shadow] duration-150 ease-out active:scale-[0.97] disabled:pointer-events-none motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+  const option = "group/opt flex w-full items-center gap-3 rounded-inner px-4 py-3 text-left transition-[transform,background-color,border-color,box-shadow] duration-150 ease-out active:scale-[0.97] disabled:pointer-events-none motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!busy) onOpenChange(v); }}>
@@ -208,7 +208,7 @@ export function UnlockDialog({ open, onOpenChange, offer, access }: {
 /** The line where a tool's voucher code would be, for a locked viewer. */
 export function LockedVoucher() {
   return (
-    <span className="flex w-full items-center gap-2 rounded-lg border border-dashed px-3 py-2 text-left">
+    <span className="flex w-full items-center gap-2 rounded-inner border border-dashed px-3 py-2 text-left">
       <Ticket className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <span className="min-w-0">
         <span className="block text-[11px] text-muted-foreground">Voucher code</span>

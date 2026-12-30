@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import materializedLogo from "@assets/MTRLZD_Logo_white_transparent.png";
+import materializedLogo from "@/assets/mtrlzd-logo-white.webp";
 import { Eye, EyeOff } from "lucide-react";
 import type { CurrentUser } from "@/hooks/useCurrentUser";
 
@@ -65,7 +65,7 @@ export default function Login() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#202120] px-4">
+    <div className="mz-touch min-h-screen flex flex-col items-center justify-center bg-[#202120] px-4">
       <div className="w-full max-w-sm">
         <div className="flex justify-center mb-8">
           <img src={materializedLogo} alt="Materialized" style={{ height: 40, width: "auto" }} />
@@ -156,7 +156,7 @@ export default function Login() {
           <div className="mt-4 text-center">
             <Link
               href="/forgot-password"
-              className="text-sm text-[#1351aa] hover:underline"
+              className="tap-link text-sm text-primary hover:underline"
               data-testid="link-login-forgot-password"
             >
               Forgot password?
@@ -166,7 +166,7 @@ export default function Login() {
           <div className="mt-6 text-center">
             <p className="text-sm text-muted-foreground">
               Don't have an account?{" "}
-              <Link href="/register" className="text-primary hover:underline font-medium">
+              <Link href="/register" className="tap-link text-primary hover:underline font-medium">
                 Create one
               </Link>
             </p>
@@ -174,7 +174,7 @@ export default function Login() {
         </div>
 
         <div className="mt-6 text-center">
-          <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
+          <Link href="/" className="tap-link text-sm text-muted-foreground hover:text-foreground">
             ← Back to home
           </Link>
         </div>

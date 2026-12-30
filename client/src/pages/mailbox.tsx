@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/ui/skeleton";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { format, formatDistanceToNow } from "date-fns";
@@ -66,7 +67,7 @@ function NotifCard({
       disabled={!clickable}
       aria-label={clickable ? `${n.title}, mark as read` : n.title}
       data-testid={`notif-${n.id}`}
-      className={`w-full text-left flex gap-3 p-4 rounded-2xl transition-all ${
+      className={`w-full text-left flex gap-3 p-4 rounded-2xl transition ${
         !n.read
           ? clickable
             ? "bg-muted/30 border border-border/50 hover:bg-muted/50 cursor-pointer"
@@ -90,6 +91,23 @@ function NotifCard({
         <p className="text-xs text-muted-foreground mt-1 leading-relaxed line-clamp-2">{n.body}</p>
       </div>
     </button>
+  );
+}
+
+/** The shape of the list while it loads: rows, not an empty inbox. */
+function LoadingRows() {
+  return (
+    <div className="space-y-2" role="status" aria-label="Loading your activity">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="flex items-center gap-3 rounded-inner border p-3">
+          <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-3 w-2/5 rounded-full" />
+            <Skeleton className="h-3 w-4/5 rounded-full" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -176,19 +194,19 @@ export default function Mailbox() {
         <TabsList className="border border-border rounded-full p-1 mb-2 w-full h-10">
           <TabsTrigger
             value="unread"
-            className="flex-1 rounded-full text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground transition-all flex items-center gap-1.5"
+            className="flex-1 rounded-full text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground transition flex items-center gap-1.5"
           >
             <Bell size={12} />
             Unread
             {unread > 0 && (
-              <span className="bg-primary-foreground/20 text-primary-foreground dark:bg-foreground/20 dark:text-foreground text-[10px] px-1.5 py-0.5 rounded-full leading-none">
+              <span className="bg-primary-foreground/20 text-primary-foreground dark:bg-foreground/20 dark:text-foreground text-[11px] px-1.5 py-0.5 rounded-full leading-none">
                 {unread}
               </span>
             )}
           </TabsTrigger>
           <TabsTrigger
             value="activity"
-            className="flex-1 rounded-full text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground transition-all flex items-center gap-1.5"
+            className="flex-1 rounded-full text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground transition flex items-center gap-1.5"
           >
             <Activity size={12} />
             All Activity
@@ -197,7 +215,7 @@ export default function Mailbox() {
 
         <TabsContent value="unread" className="space-y-1">
           {isLoading ? (
-            <EmptyState label="Loading…" hint="Fetching your latest activity" />
+            <LoadingRows />
           ) : unreadList.length > 0 ? (
             unreadList.map((n) => (
               <NotifCard
@@ -217,7 +235,7 @@ export default function Mailbox() {
 
         <TabsContent value="activity" className="space-y-1">
           {isLoading ? (
-            <EmptyState label="Loading…" hint="Fetching your latest activity" />
+            <LoadingRows />
           ) : list.length > 0 ? (
             notifications.map((n) => (
               <NotifCard

@@ -1,3 +1,4 @@
+import { Asset3D } from "@/components/ui/asset-3d";
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -190,11 +191,9 @@ export default function MyVideos({ audience = "creator" }: { audience?: "creator
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{isBrand ? "My Videos" : "My Campaigns"}</h1>
-          <p className="text-muted-foreground mt-1">
-            {isBrand
-              ? "Upload your shoppable videos and list them in the Global Video Library"
-              : "Manage and track all your video campaigns"}
-          </p>
+          {isBrand && (
+            <p className="text-muted-foreground mt-1">Upload your shoppable videos and list them in the Global Video Library</p>
+          )}
         </div>
         <Button
           onClick={() => setUploadModalOpen(true)}
@@ -206,8 +205,10 @@ export default function MyVideos({ audience = "creator" }: { audience?: "creator
         </Button>
       </div>
 
-      {/* Search + status tabs + sort + view toggle */}
-      <div className="flex flex-col gap-3">
+      {/* Search + status tabs + sort + view toggle. Left out until there is a
+          first video: a search box and nine filters over nothing pushed the
+          one useful thing, "Upload your first video", off a phone's screen. */}
+      <div className={`flex flex-col gap-3${!isLoading && videos.length === 0 ? " hidden" : ""}`}>
         {/* One row from 1024 up: at 768 the tabs, sort and view toggle left the
             search box about 60px. */}
         <div className="flex flex-col lg:flex-row gap-3">
@@ -242,12 +243,12 @@ export default function MyVideos({ audience = "creator" }: { audience?: "creator
               </SelectContent>
             </Select>
 
-            <div className="flex border rounded-lg overflow-hidden">
+            <div className="flex gap-0.5 rounded-full border p-0.5">
               <Button
                 variant={viewMode === "grid" ? "secondary" : "ghost"}
                 size="icon"
                 onClick={() => setViewMode("grid")}
-                className="rounded-none"
+                className="rounded-full"
                 data-testid="button-view-grid"
               >
                 <Grid className="h-4 w-4" />
@@ -256,7 +257,7 @@ export default function MyVideos({ audience = "creator" }: { audience?: "creator
                 variant={viewMode === "list" ? "secondary" : "ghost"}
                 size="icon"
                 onClick={() => setViewMode("list")}
-                className="rounded-none"
+                className="rounded-full"
                 data-testid="button-view-list"
               >
                 <List className="h-4 w-4" />
@@ -302,9 +303,17 @@ export default function MyVideos({ audience = "creator" }: { audience?: "creator
         </div>
       ) : filteredVideos.length === 0 ? (
         <div className="text-center py-16">
-          <div className="h-20 w-20 mx-auto rounded-full bg-muted flex items-center justify-center mb-4">
-            <Video className="h-10 w-10 text-muted-foreground" />
-          </div>
+          {/* A first, empty page gets the camera object; a filter with no
+              matches keeps the plain icon, so the object means "start here". */}
+          {!searchQuery && statusFilter === "all" && categoryFilter === "all" ? (
+            <div className="mz-object-stage mx-auto mb-5" data-asset-zone>
+              <Asset3D icon="video-camera" size={104} />
+            </div>
+          ) : (
+            <div className="h-20 w-20 mx-auto rounded-full bg-muted flex items-center justify-center mb-4">
+              <Video className="h-10 w-10 text-muted-foreground" />
+            </div>
+          )}
           <h3 className="text-lg font-semibold mb-2">
             {statusFilter === "draft" ? "No drafts yet" :
              statusFilter === "archived" ? `No expired ${noun}` :
@@ -319,7 +328,7 @@ export default function MyVideos({ audience = "creator" }: { audience?: "creator
               ? "Try adjusting your search or filters"
               : isBrand
                 ? `Upload a shoppable video, then list it in the Global Video Library for ${CURRENCY_SYMBOL}${LICENSE_FEE}. Your first listing opens the library to you.`
-                : "Upload your first video to start generating revenue with product detection and affiliate tracking."}
+                : "Upload a video and tag its products to start earning."}
           </p>
           {!searchQuery && statusFilter === "all" && categoryFilter === "all" && (
             <Button onClick={() => setUploadModalOpen(true)} className="rounded-full gap-2">

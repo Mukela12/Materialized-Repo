@@ -111,9 +111,8 @@ export function AdminInviteCampaigns() {
         <div className="min-w-0 max-w-3xl">
           <h2 className="text-lg font-semibold flex items-center gap-2"><Mail className="h-4 w-4" /> Invite campaigns</h2>
           <p className="text-sm text-muted-foreground">
-            For people who don't have an MTRLZD account yet. Each person on the list gets one email with their own free pass,
-            a set number a day{data ? `, sent between ${windowLabel(data.window)} your time` : ""}, with an unsubscribe link.
-            Whoever signs up with their pass joins their email journey.
+            For people without an MTRLZD account. Each gets one email with their own free pass,
+            a set number a day{data ? `, sent between ${windowLabel(data.window)} your time` : ""}.
           </p>
         </div>
         <Button size="sm" variant="outline" className="gap-1.5 rounded-full" onClick={() => create.mutate()} disabled={create.isPending} data-testid="button-new-campaign">
@@ -139,8 +138,8 @@ function Stat({ label, value, sub }: { label: string; value: number; sub?: strin
   return (
     <div className="min-w-0 rounded-lg bg-muted/50 p-2 text-center">
       <p className="text-base sm:text-lg font-semibold tabular-nums leading-tight">{value.toLocaleString("en-US")}</p>
-      <p className="truncate text-[10px] sm:text-[11px] text-muted-foreground">{label}</p>
-      {sub && <p className="truncate text-[10px] text-muted-foreground">{sub}</p>}
+      <p className="truncate text-[11px] sm:text-[11px] text-muted-foreground">{label}</p>
+      {sub && <p className="truncate text-[11px] text-muted-foreground">{sub}</p>}
     </div>
   );
 }
@@ -350,7 +349,7 @@ function ContactList({ c }: { c: Campaign }) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border p-3 space-y-3" data-testid="campaign-upload">
+      <div className="rounded-inner border p-3 space-y-3" data-testid="campaign-upload">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm font-medium mr-auto">Add people from a CSV</p>
           <Label htmlFor={`default-type-${c.id}`} className="text-xs text-muted-foreground">Rows with no type are</Label>
@@ -372,7 +371,7 @@ function ContactList({ c }: { c: Campaign }) {
           />
         </div>
         {result && (
-          <div className="rounded-md bg-muted/50 p-3 text-sm space-y-1" data-testid="campaign-upload-result">
+          <div className="rounded-inner bg-muted/50 p-3 text-sm space-y-1" data-testid="campaign-upload-result">
             <p><span className="font-medium">{result.file}:</span> {result.added} added ({result.added_by_type.creator} creators, {result.added_by_type.brand} brands).</p>
             {result.skipped.length > 0 && (
               <p className="text-muted-foreground">

@@ -159,7 +159,7 @@ export function VoucherCode({ code }: { code: string }) {
     <button
       type="button"
       onClick={copy}
-      className="flex w-full items-center justify-between gap-2 rounded-lg border border-dashed px-3 py-2 text-left transition-colors hover:bg-muted/50"
+      className="flex w-full items-center justify-between gap-2 rounded-inner border border-dashed px-3 py-2 text-left transition-colors hover:bg-muted/50"
       data-testid="button-copy-voucher"
     >
       <span className="min-w-0">
@@ -280,7 +280,7 @@ function ChallengeCardView({ data, tone, onEnter }: { data: ToolkitView; tone: T
         </dl>
         <div className="mt-auto">
           {entered ? (
-            <p className="flex items-start gap-2 rounded-lg border px-3 py-2 text-sm" data-testid="text-challenge-entered">
+            <p className="flex items-start gap-2 rounded-inner border px-3 py-2 text-sm" data-testid="text-challenge-entered">
               <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
               <span className="min-w-0">You entered <span className="font-medium">{data.myEntries[0].title}</span>{data.myEntries.length > 1 ? ` and ${data.myEntries.length - 1} more` : ""}. Share it to climb the board.</span>
             </p>
@@ -392,7 +392,7 @@ export function AnnouncementBar({ a }: { a: Announcement }) {
       )}
     </div>
   );
-  const cls = "block rounded-xl bg-primary px-3 py-2 text-primary-foreground shadow-[0_10px_24px_-16px_hsl(var(--primary))]";
+  const cls = "block rounded-inner bg-primary px-3 py-2 text-primary-foreground shadow-[0_10px_24px_-16px_hsl(var(--primary))]";
   return a.linkUrl ? (
     <a href={a.linkUrl} target="_blank" rel="noopener noreferrer" className={cn(cls, "transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2")} data-testid="link-toolkit-announcement">
       {body}

@@ -528,7 +528,7 @@ export default function BrandCreators() {
                     </ScrollArea>
 
                     {passes && validCount > passes.remaining && (
-                      <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs" data-testid="text-passes-short">
+                      <p className="rounded-inner border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs" data-testid="text-passes-short">
                         {passes.remaining === 0
                           ? `You've used all ${passes.limit} creator passes, so these can't be sent yet.`
                           : `You have ${passes.remaining} creator ${passes.remaining === 1 ? "pass" : "passes"} left, so only the first ${passes.remaining} will be sent.`}
@@ -582,7 +582,7 @@ export default function BrandCreators() {
                   {invitations.map((invite) => (
                     <div 
                       key={invite.id}
-                      className="flex items-center gap-3 p-3 border rounded-lg"
+                      className="flex items-center gap-3 p-3 border rounded-inner"
                       data-testid={`invitation-item-${invite.id}`}
                     >
                       <Avatar className="h-10 w-10">
@@ -611,6 +611,7 @@ export default function BrandCreators() {
               <EmptyState
                 variant="inline"
                 icon={Users}
+                object="mail"
                 title="No invitations sent yet"
                 description="Invite creators who already feature your products. Their videos become your storefront."
                 action={{

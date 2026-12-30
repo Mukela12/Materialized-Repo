@@ -25,8 +25,8 @@ const day = (s: string) => new Date(s).toLocaleDateString(undefined, { day: "num
 function Tile({ label, value, sub, testId }: { label: string; value: string; sub: string; testId: string }) {
   return (
     <div className="min-w-0 rounded-inner border bg-background p-2.5 sm:p-4" data-testid={testId}>
-      <p className="truncate text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground sm:text-xs">{label}</p>
-      <p className="mt-0.5 truncate text-base font-semibold leading-tight tabular-nums sm:text-2xl">{value}</p>
+      <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="mz-figure mt-0.5 truncate text-base leading-tight sm:text-2xl">{value}</p>
       <p className="mt-0.5 truncate text-[11px] text-muted-foreground sm:text-xs">{sub}</p>
     </div>
   );
@@ -59,11 +59,11 @@ export function PartnerPayouts({ role }: { role: string | undefined }) {
           </div>
           <p className="text-sm text-muted-foreground">
             {pct != null
-              ? <>You earn {pct}% of the sales of the brands and creators you brought in, for {data?.deal.referralDays ?? 90} days from when each one joins. It is paid from MTRLZD's fee.</>
+              ? <>{pct}% of sales from the brands and creators you brought in, for {data?.deal.referralDays ?? 90} days after each joins. Paid from MTRLZD's fee.</>
               : <>Your partner commission is not set up yet. Talk to the MTRLZD team.</>}
           </p>
           {paused && (
-            <p className="rounded-lg border border-amber-300/60 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200" data-testid="partner-paused-notice">
+            <p className="rounded-inner border border-amber-300/60 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200" data-testid="partner-paused-notice">
               Your partner status is paused after 60 days with no activity. Talk to the MTRLZD team to restart it.
             </p>
           )}

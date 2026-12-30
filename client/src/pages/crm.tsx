@@ -52,7 +52,6 @@ import {
 import {
   Users,
   Building,
-  TrendingUp,
   UserPlus,
   Loader2,
   Send,
@@ -187,9 +186,6 @@ export default function CRMAnalytics() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">CRM Analytics</h1>
-          <p className="text-muted-foreground mt-1">
-            Manage brand relationships and track partnership performance
-          </p>
         </div>
         <Button 
           className="rounded-full gap-2" 
@@ -201,46 +197,27 @@ export default function CRMAnalytics() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                <Building className="h-6 w-6 text-primary" />
+      {/* Side by side on a phone too: these only show a number, so they take one
+          row instead of three screens of height. */}
+      <div className="grid grid-cols-2 gap-2 sm:gap-4">
+        {/* Only what this page can count. It used to show a Total Contacts of 0
+            and a Partnership Revenue of $0 for everyone: neither was ever worked out. */}
+        {([
+          [Building, "Brand partners", brands.length],
+          [Users, "With a contact", brands.filter((b) => b.prContactEmail).length],
+        ] as const).map(([Icon, label, value]) => (
+          <Card key={label}>
+            <CardContent className="flex items-center gap-4 p-3.5 sm:p-6">
+              <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 sm:flex">
+                <Icon className="h-6 w-6 text-primary" aria-hidden="true" />
               </div>
-              <div>
-                <p className="text-2xl font-bold">{brands.length}</p>
-                <p className="text-sm text-muted-foreground">Active Brands</p>
+              <div className="min-w-0">
+                <p className={`mz-figure text-xl sm:text-2xl ${value === 0 ? "text-foreground/40" : ""}`}>{value}</p>
+                <p className="mt-1 text-xs leading-tight text-muted-foreground sm:text-sm">{label}</p>
               </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-xl bg-chart-2/10 flex items-center justify-center">
-                <Users className="h-6 w-6 text-chart-2" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">0</p>
-                <p className="text-sm text-muted-foreground">Total Contacts</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-xl bg-green-500/10 flex items-center justify-center">
-                <TrendingUp className="h-6 w-6 text-green-500" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">$0</p>
-                <p className="text-sm text-muted-foreground">Partnership Revenue</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       <Card>
@@ -262,15 +239,13 @@ export default function CRMAnalytics() {
                 <SortableHeader label="Brand" sortKey="name" activeKey={sortKey} dir={sortDir} onSort={toggleSort} className="w-[250px]" />
                 <SortableHeader label="Category" sortKey="category" activeKey={sortKey} dir={sortDir} onSort={toggleSort} />
                 <TableHead>Contact</TableHead>
-                <TableHead>Videos</TableHead>
-                <TableHead>Revenue</TableHead>
                 <SortableHeader label="Status" sortKey="status" activeKey={sortKey} dir={sortDir} onSort={toggleSort} />
               </TableRow>
             </TableHeader>
             <TableBody>
               {brandRows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-32 text-center mz-stack-full">
+                  <TableCell colSpan={4} className="h-32 text-center mz-stack-full">
                     <div className="flex flex-col items-center gap-2 text-muted-foreground">
                       <Building className="h-8 w-8 opacity-50" />
                       <p>{brands.length === 0 ? "No brand partners yet" : "No brands match your search"}</p>
@@ -298,18 +273,8 @@ export default function CRMAnalytics() {
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell data-label="Category">
-                      {brand.category ? (
-                        <Badge variant="secondary">{brand.category}</Badge>
-                      ) : (
-                        <span className="text-muted-foreground">-</span>
-                      )}
-                    </TableCell>
-                    <TableCell data-label="Contact">
-                      {brand.prContactEmail || "-"}
-                    </TableCell>
-                    <TableCell data-label="Videos">0</TableCell>
-                    <TableCell data-label="Revenue">$0</TableCell>
+                    <TableCell data-label="Category">{brand.category && <Badge variant="secondary">{brand.category}</Badge>}</TableCell>
+                    <TableCell data-label="Contact">{brand.prContactEmail || null}</TableCell>
                     <TableCell className="mz-stack-status">
                       <Badge
                         variant="secondary"

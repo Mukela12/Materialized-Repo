@@ -41,7 +41,7 @@ function Stat({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="rounded-lg bg-muted/50 px-2 py-2 text-center">
       <p className="text-base font-semibold tabular-nums truncate">{value}</p>
-      <p className="text-[10px] text-muted-foreground leading-tight">{label}</p>
+      <p className="text-[11px] text-muted-foreground leading-tight">{label}</p>
     </div>
   );
 }
@@ -50,10 +50,10 @@ function Trend({ title, data, dataKey, kind, total }: {
   title: string; data: PersonReport["daily"]; dataKey: "views" | "clicks" | "visits"; kind: "area" | "bar"; total: number;
 }) {
   return (
-    <div className="rounded-xl border p-3">
+    <div className="rounded-inner border p-3">
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-xs font-medium text-muted-foreground">{title}</p>
-        <p className="text-sm font-semibold tabular-nums">{total.toLocaleString()} <span className="text-[10px] font-normal text-muted-foreground">in 30 days</span></p>
+        <p className="text-sm font-semibold tabular-nums">{total.toLocaleString()} <span className="text-[11px] font-normal text-muted-foreground">in 30 days</span></p>
       </div>
       <div className="h-24 mt-1">
         <ResponsiveContainer width="100%" height="100%">
@@ -80,7 +80,7 @@ function Trend({ title, data, dataKey, kind, total }: {
           )}
         </ResponsiveContainer>
       </div>
-      <div className="flex justify-between text-[10px] text-muted-foreground">
+      <div className="flex justify-between text-[11px] text-muted-foreground">
         <span>{data[0] ? format(new Date(data[0].day), "d MMM") : ""}</span>
         <span>Today</span>
       </div>
@@ -173,7 +173,7 @@ export function PersonSheet({ userId, onClose }: { userId: string; onClose: () =
                       <li key={v.id} className="p-3">
                         <div className="flex items-start justify-between gap-2">
                           <p className="text-sm font-medium leading-snug line-clamp-2">{v.title}</p>
-                          <Badge variant="secondary" className="shrink-0 text-[10px]">{v.status}</Badge>
+                          <Badge variant="secondary" className="shrink-0 text-[11px]">{v.status}</Badge>
                         </div>
                         <p className="text-[11px] text-muted-foreground mt-1 tabular-nums">
                           {v.views} views · {v.clicks} clicks · {v.views ? Math.round((v.clicks / v.views) * 1000) / 10 : 0}% click rate · {money(v.revenue)} · {v.brands} brand{v.brands === 1 ? "" : "s"} tagged

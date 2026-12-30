@@ -86,7 +86,7 @@ export default function AffiliateLibrary() {
           Global Video Library
         </h1>
         <p className="text-muted-foreground">
-          Browse and license videos from top creators. Click to select, then add to a playlist.
+          Select videos to add to a playlist.
         </p>
       </div>
 
@@ -109,7 +109,7 @@ export default function AffiliateLibrary() {
             key={cat.value}
             data-testid={`lib-filter-${cat.value}`}
             onClick={() => setCategoryFilter(cat.value)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition ${
               categoryFilter === cat.value
                 ? "bg-primary text-primary-foreground border-primary"
                 : "bg-muted/50 text-muted-foreground border-border hover:border-primary/50"
@@ -148,6 +148,7 @@ export default function AffiliateLibrary() {
         ) : (
           <EmptyState
             icon={ShoppingBag}
+            object="video-camera"
             title="The library is empty"
             description="New creator videos land here as they are listed. Check back soon for content to repost."
             action={undefined}
@@ -164,7 +165,7 @@ export default function AffiliateLibrary() {
             return (
               <div key={listing.id} className="relative">
                 <Card
-                  className={`overflow-hidden cursor-pointer transition-all ${
+                  className={`overflow-hidden cursor-pointer transition ${
                     isSelected ? "ring-2 ring-primary shadow-md" : "hover:shadow-md"
                   }`}
                   data-testid={`card-listing-${listing.id}`}
@@ -195,7 +196,7 @@ export default function AffiliateLibrary() {
                         <Users className="w-4 h-4" />
                         <span>{listing.totalLicenses} licenses sold</span>
                       </div>
-                      <div className="flex items-center gap-1 font-semibold text-primary">
+                      <div className="flex items-center gap-1 font-semibold tabular-nums">
                         <span>{CURRENCY_SYMBOL}{listing.licenseFee}</span>
                       </div>
                     </div>

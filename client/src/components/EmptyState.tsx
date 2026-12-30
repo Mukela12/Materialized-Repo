@@ -10,6 +10,8 @@ import type { LucideIcon } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Asset3D } from "@/components/ui/asset-3d";
+import type { Icon3DName } from "@/lib/assets-3d";
 import { cn } from "@/lib/utils";
 
 interface EmptyAction {
@@ -21,6 +23,12 @@ interface EmptyAction {
 
 interface EmptyStateProps {
   icon: LucideIcon;
+  /**
+   * A 3D object standing for what will fill the page, in place of the line
+   * icon. For the one empty state a whole page is about, never inside a card
+   * that sits among others: one object per view (design kit, section 7).
+   */
+  object?: Icon3DName;
   title: string;
   description?: string;
   action?: EmptyAction;
@@ -54,14 +62,20 @@ function ActionButton({ action, primary }: { action: EmptyAction; primary: boole
 }
 
 export function EmptyState({
-  icon: Icon, title, description, action, secondaryAction,
+  icon: Icon, object, title, description, action, secondaryAction,
   variant = "card", className, ...rest
 }: EmptyStateProps) {
   const inner = (
     <div className="mx-auto flex max-w-sm flex-col items-center text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 ring-1 ring-primary/15">
-        <Icon className="h-5 w-5 text-primary" />
-      </div>
+      {object ? (
+        <div className="mz-object-stage mb-5" data-asset-zone>
+          <Asset3D icon={object} size={104} />
+        </div>
+      ) : (
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 ring-1 ring-primary/15">
+          <Icon className="h-5 w-5 text-primary" />
+        </div>
+      )}
       <p className="text-base font-semibold text-foreground">{title}</p>
       {description && (
         <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{description}</p>

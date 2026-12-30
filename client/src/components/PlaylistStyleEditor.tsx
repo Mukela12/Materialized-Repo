@@ -206,7 +206,7 @@ export function PlaylistStyleEditor({
 
           {/* ── Frame ────────────────────────────────────────────────────── */}
           <TabsContent value="frame" className="space-y-3 mt-3">
-            <div className="rounded-lg border border-border p-3 space-y-2">
+            <div className="rounded-inner border border-border p-3 space-y-2">
               <Label className="text-xs font-medium">Frame</Label>
               <RadioGroup
                 value={style.frameShow ? "show" : "hide"}
@@ -267,7 +267,7 @@ export function PlaylistStyleEditor({
 
           {/* ── Controls ─────────────────────────────────────────────────── */}
           <TabsContent value="controls" className="space-y-3 mt-3">
-            <div className="rounded-lg border border-border p-3 space-y-2">
+            <div className="rounded-inner border border-border p-3 space-y-2">
               <Label className="text-xs font-medium">Playback</Label>
               <RadioGroup
                 value={style.playAutoplay ? "auto" : "button"}

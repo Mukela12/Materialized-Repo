@@ -145,7 +145,7 @@ export function VideoCarouselOverride({ videoId, videoUrl }: {
       {/* Which fields are this video's own. Without this, an inherited value
           and an overridden one are indistinguishable — and the difference
           decides whether a later Brand Kit change reaches this video. */}
-      <div className="rounded-lg border border-border p-2.5 flex items-start gap-2">
+      <div className="rounded-inner border border-border p-2.5 flex items-start gap-2">
         <Link2 className="h-3.5 w-3.5 mt-0.5 shrink-0 text-muted-foreground" />
         {overridden.length === 0 ? (
           <p className="text-xs text-muted-foreground" data-testid="text-override-summary">

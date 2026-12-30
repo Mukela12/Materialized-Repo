@@ -71,7 +71,7 @@ export function AdminWinkBookings() {
     <div data-testid="admin-wink-bookings">
       <p className="text-sm font-medium">Hotel bookings (WINK)</p>
       <p className="text-xs text-muted-foreground mt-1 mb-3">
-        Stays booked from creators' videos. The creator gets 5% of each stay, paid on the Monday run once WINK pays its commission, which is within a day of check-in. Bookings on WINK's test site are shown but never paid.
+        Stays booked from creators' videos. The creator gets 5% of each stay, on the Monday run after WINK pays. Test bookings are shown but never paid.
       </p>
       {flagged.length > 0 && (
         <Card className="shadow-none border border-red-500/30 mb-3">

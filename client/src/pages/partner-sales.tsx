@@ -4,9 +4,10 @@
  * 2026; promised to Clipur). Data from GET /api/program/sales, which only
  * ever returns the signed-in partner's own rows (server/partnerSales.ts).
  */
+import { Skeleton } from "@/components/ui/skeleton";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Download, Loader2, Receipt, Users } from "lucide-react";
+import { Download, Receipt, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -48,7 +49,7 @@ export default function PartnerSales() {
   const [tab, setTab] = useState("sales");
 
   if (isLoading) {
-    return <div className="flex items-center gap-2 py-24 justify-center text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading</div>;
+    return <div className="mx-auto w-full max-w-5xl space-y-4 p-4 md:p-8" role="status" aria-label="Loading"><Skeleton className="h-8 w-56 rounded-full" /><Skeleton className="h-4 w-80 max-w-full rounded-full" /><div className="grid grid-cols-3 gap-2 md:gap-4"><Skeleton className="h-20 rounded-inner" /><Skeleton className="h-20 rounded-inner" /><Skeleton className="h-20 rounded-inner" /></div><Skeleton className="h-64 rounded-panel" /></div>;
   }
   if (error || !data) {
     return (
@@ -90,13 +91,13 @@ export default function PartnerSales() {
         <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Partner sales</h1>
         <p className="mt-1 text-muted-foreground">
           {deal.pct != null
-            ? <>You earn {deal.pct}% of sales by the brands and creators you brought in, for {deal.referralDays} days from when each one joins{deal.until ? <>, until your deal ends on {day(new Date(new Date(deal.until).getTime() - 1).toISOString())}</> : null}. It comes out of MTRLZD's 15% fee, never the brand's share.</>
+            ? <>{deal.pct}% of sales from the brands and creators you brought in, for {deal.referralDays} days after each joins{deal.until ? <>, until your deal ends on {day(new Date(new Date(deal.until).getTime() - 1).toISOString())}</> : null}. Paid from MTRLZD's fee.</>
             : <>Every sale you earn on, and how it splits.</>}
         </p>
       </div>
 
       {(deal.pct == null || !deal.accountActive) && (
-        <div className="rounded-xl border border-amber-300/60 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200" data-testid="partner-deal-notice">
+        <div className="rounded-inner border border-amber-300/60 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200" data-testid="partner-deal-notice">
           {deal.pct == null
             ? "You don't have an active partner commission right now, so new sales won't earn you a share. Talk to the MTRLZD team to set one up."
             : "Your partner status is paused because there has been no activity for 60 days, so new sales won't earn you a share until it is switched back on. Talk to the MTRLZD team to restart it. Your referrals stay on MTRLZD either way."}
@@ -237,8 +238,8 @@ export default function PartnerSales() {
 function Tile({ label, value, sub, testid }: { label: string; value: string; sub: string; testid: string }) {
   return (
     <div className="min-w-0 rounded-panel border bg-card p-3 sm:p-4" data-testid={testid}>
-      <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground truncate">{label}</p>
-      <p className="mt-0.5 text-lg sm:text-2xl font-semibold tabular-nums leading-tight truncate">{value}</p>
+      <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="mz-figure mt-0.5 text-lg sm:text-2xl leading-tight truncate">{value}</p>
       <p className="mt-0.5 text-[11px] sm:text-xs text-muted-foreground truncate">{sub}</p>
     </div>
   );

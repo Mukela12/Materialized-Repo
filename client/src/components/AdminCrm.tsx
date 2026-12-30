@@ -8,6 +8,7 @@
  * numbers come from GET /api/admin/crm (server/crm.ts); the rules for Active,
  * Inactive and partner inactivity are in shared/crm.ts.
  */
+import { HowItWorks } from "@/components/HowItWorks";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Archive, ArchiveRestore, ArrowDown, ArrowUp, Download, Search } from "lucide-react";
@@ -239,18 +240,22 @@ export function AdminCrm() {
     <div className="space-y-4" data-testid="admin-crm">
       <div className="space-y-1">
         <h2 className="text-lg font-semibold tracking-tight">CRM</h2>
-        <p className="max-w-3xl text-sm text-muted-foreground">
-          Every account, with your own notes. An account is Inactive after {data?.rules.inactiveDays ?? 30} days without being used.
-          A partner is flagged Inactive after {data?.rules.inactiveDays ?? 30} days with no activity from them or the accounts they brought in,
-          and their partner status switches off after {data?.rules.deactivateDays ?? 60}. Nothing is emailed to them. Views, sales and revenue are all time, in US dollars. Perf. is sales performance: sales per 100 views.
-        </p>
+        <p className="max-w-3xl text-sm text-muted-foreground">Every account, with your own notes.</p>
+        <HowItWorks label="How status and figures work" testId="crm-how">
+          <p>An account is Inactive after {data?.rules.inactiveDays ?? 30} days without being used.</p>
+          <p>
+            A partner is flagged Inactive after {data?.rules.inactiveDays ?? 30} days with no activity from them or the accounts they brought in,
+            and their partner status switches off after {data?.rules.deactivateDays ?? 60}. Nothing is emailed to them.
+          </p>
+          <p>Views, sales and revenue are all time, in US dollars. Perf. is sales per 100 views.</p>
+        </HowItWorks>
       </div>
 
       {quietPartners > 0 && (
         <button
           type="button"
           onClick={() => { setType("partner"); setStatus("inactive"); }}
-          className="flex w-full items-center justify-between gap-3 rounded-xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-left text-sm text-amber-900 hover:bg-amber-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+          className="flex w-full items-center justify-between gap-3 rounded-inner border border-amber-300/60 bg-amber-50 px-4 py-3 text-left text-sm text-amber-900 hover:bg-amber-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
           data-testid="crm-quiet-partners"
         >
           <span>{quietPartners} {quietPartners === 1 ? "partner needs" : "partners need"} a follow-up: no activity for {data?.rules.inactiveDays ?? 30} days or more.</span>
@@ -390,7 +395,7 @@ export function AdminCrm() {
                     <div className="grid grid-cols-4 gap-1.5 text-center">
                       {[["Videos", num(r.videos)], ["Views", num(r.views)], ["Sales", num(r.sales)], ["Perf.", r.conversionPct == null ? "n/a" : `${r.conversionPct}%`]].map(([l, v]) => (
                         <div key={l} className="min-w-0 rounded-lg border px-1 py-1.5">
-                          <p className="truncate text-[10px] uppercase tracking-[0.06em] text-muted-foreground">{l}</p>
+                          <p className="truncate text-xs font-medium text-muted-foreground">{l}</p>
                           <p className="truncate text-sm font-semibold tabular-nums">{v}</p>
                         </div>
                       ))}

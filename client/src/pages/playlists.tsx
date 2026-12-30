@@ -99,7 +99,7 @@ function StatusBadge({ status }: { status: PlaylistSummary["status"] }) {
     published: { label: "Published", className: "bg-green-100 text-green-700 dark:bg-green-950/30 dark:text-green-400" },
   };
   const { label, className } = map[status] ?? map.draft;
-  return <span className={`text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full ${className}`}>{label}</span>;
+  return <span className={`text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full ${className}`}>{label}</span>;
 }
 
 /**
@@ -271,6 +271,7 @@ export default function PlaylistsPage() {
       ) : playlists.length === 0 ? (
         <EmptyState
           icon={ListVideo}
+          object="play"
           title="No playlists yet"
           description='In the Video Library, select videos and choose "Add to Playlist" to build your first one.'
           action={{
@@ -523,10 +524,10 @@ export default function PlaylistsPage() {
                 const creator = item.listing?.creator?.displayName ?? "Unknown";
                 const thumb = item.listing?.video?.thumbnailUrl;
                 const utmUrl = buildUtmUrl(`${window.location.origin}/watch/${item.listingId}`, item);
-                const platformLabel = PLATFORM_LABELS[item.utmSource ?? ""] ?? item.utmSource ?? "—";
+                const platformLabel = PLATFORM_LABELS[item.utmSource ?? ""] ?? item.utmSource ?? "Unknown";
 
                 return (
-                  <div key={item.id} className="rounded-xl border p-3 flex gap-3" data-testid={`playlist-item-${item.id}`}>
+                  <div key={item.id} className="rounded-inner border p-3 flex gap-3" data-testid={`playlist-item-${item.id}`}>
                     <div className="w-24 h-16 rounded-lg overflow-hidden bg-muted shrink-0 flex items-center justify-center">
                       {thumb ? (
                         <img src={thumb} alt={title} className="w-full h-full object-cover" />
@@ -540,14 +541,14 @@ export default function PlaylistsPage() {
                       <p className="text-xs text-muted-foreground">by {creator}</p>
 
                       <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                        <Badge variant="outline" className="text-[10px] py-0">
+                        <Badge variant="outline" className="text-[11px] py-0">
                           <BarChart2 className="h-2.5 w-2.5 mr-1" />
                           {platformLabel}
                         </Badge>
                         {item.utmCampaign && (
-                          <Badge variant="outline" className="text-[10px] py-0">{item.utmCampaign}</Badge>
+                          <Badge variant="outline" className="text-[11px] py-0">{item.utmCampaign}</Badge>
                         )}
-                        <span className="text-[10px] text-muted-foreground font-mono truncate max-w-[120px]">{item.utmCode}</span>
+                        <span className="text-[11px] text-muted-foreground font-mono truncate max-w-[120px]">{item.utmCode}</span>
                       </div>
 
                       <div className="flex items-center gap-1 mt-1">
